@@ -16,6 +16,42 @@ test('new clock and shopping answers independently recomputed within existing bo
  assert.equal(q.answer,answer);assert.equal(q.choices.filter(v=>v===answer).length,1);assert.equal(new Set(q.choices).size,q.choices.length);assert.ok(q.text&&q.hint);if(q.visualHTML)assert.match(q.visualHTML,/aria-label=/);
  }
 });
+test('mixed clock choices follow individual progress and give hand-specific retry hints',()=>{
+ const course=P.defs.find(d=>d.id==='lifeClock').courses[1];
+ for(const ok of [2,3]){
+  run('person().stats['+course+']={ok:'+ok+',total:3};view="quiz";session={auto:false,n:0,done:false,seen:{},i:'+course+'}');
+  let found=false;
+  for(let n=0;n<c.GardenQuestions.banks.lifeClock[1].length;n++){
+   const item=run('q=makeQuestion('+course+')');if(item.meta?.op!=='clockChoice')continue;
+   assert.equal(item.meta.shown.filter(x=>x.m===0).length,ok<3?0:1);found=true;
+   if(ok===3){
+    for(const choice of item.meta.shown.filter(x=>x.label!==item.answer)){
+     run('answer('+item.choices.indexOf(choice.label)+',document.createElement("button"))');
+     assert.ok(run('q.hint').startsWith(choice.m===0?'ながい':'みじかい'));assert.equal(run('session.done'),false);
+    }
+   }
+   break;
+  }
+  assert.ok(found);
+ }
+});
+test('change hint opens once and keeps the same five coins across moves and retries',()=>{
+ const item=L.banks.lifeShopping[1].find(x=>x.meta.op==='coinChange'&&x.meta.paid===50&&x.meta.prices[0]===30);
+ run('q='+JSON.stringify({...item,i:P.defs.find(d=>d.id==='lifeShopping').courses[1]})+';session={auto:false,done:false};view="quiz"');
+ const oldQuery=document.querySelector,oldCreate=document.createElement;
+ const pile=()=>({coins:[],appendChild(coin){if(coin.parentNode){const a=coin.parentNode.coins;a.splice(a.indexOf(coin),1)}this.coins.push(coin);coin.parentNode=this}});
+ const hand=pile(),plate=pile(),trays={querySelectorAll:()=>[hand,plate]},picture={replaceWith(node){assert.equal(node,trays);trays.isConnected=true}};
+ document.querySelector=s=>s==='[data-coin-picture]'?(trays.isConnected?null:picture):oldQuery(s);
+ document.createElement=tag=>tag==='div'?trays:oldCreate(tag);
+ try{
+  run('showHint()');assert.equal(run('session.help'),true);
+  for(let n=0;n<3;n++)hand.coins[0].onclick();
+  assert.deepEqual([hand.coins.length,plate.coins.length],[2,3]);
+  run('showHint()');plate.coins[0].onclick();
+  assert.deepEqual([hand.coins.length,plate.coins.length],[3,2]);
+  run('session.done=true');hand.coins[0].onclick();assert.equal(hand.coins.length,3);
+ }finally{document.querySelector=oldQuery;document.createElement=oldCreate}
+});
 test('fraction quantities and all distractors are mathematically distinct',()=>{
  assert.equal(F.items.length,72);assert.equal(new Set(F.items.map(x=>x.id)).size,72);
  for(const q of F.items){const m=q.meta;assert.ok(m.d>=2&&m.d<=10&&m.n>0&&m.n<m.d);assert.equal(m.whole,1);assert.equal(m.equalParts,true);const equal=x=>x.n*m.d===m.n*x.d;
