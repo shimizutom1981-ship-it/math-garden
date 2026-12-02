@@ -33,3 +33,8 @@
 .gw-errand-board .curriculum-choice{font-size:38px!important;min-height:62px}
 .gw-errand-board .answer-duo{display:none}
 @media(prefers-reduced-motion:reduce){.gw-hinted .gw-link,.gw-hinted .gw-unit,.gw-delivery.gw-handed{animation:none;opacity:1}.gw-hinted .gw-sample:not(.gw-sounding) .gw-beat{animation:none;background:#f8d277}}
+
+.coin-trays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:360px;margin:auto;font-size:15px}
+.coin-trays>div{padding:5px;border:2px solid #92704a;border-radius:12px;background:#fff8e9}
+.coin-pile{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:44px}
+.coin-pile button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:2px solid #8c5429;border-radius:50%;background:#f5d8b5;color:#49301a;font-weight:bold;font-size:15px}
