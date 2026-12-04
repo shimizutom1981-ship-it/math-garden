@@ -119,15 +119,21 @@ const GardenWorkshop = (() => {
       speak(message);
     }
   };
+  function fieldChoices(total,per){
+    // Vary the rank of the answer, using one plant or one row as the error.
+    const offsets=[[-per,-1],[-per,per],[-1,1],[1,per]][rand(0,3)];
+    return shuffle([total,...offsets.map(delta=>total+delta)]);
+  }
   function seedlings(stage){
     const per=stage===1?lowerGradePick('gw-factors',[2,5]):rand(2,stage?6:4);
     const rows=rand(1,stage?4:Math.min(3,Math.floor(12/per)-1)),total=(rows+1)*per;
-    const line='<div class="gw-seed-row">'+'<span>🌱</span>'.repeat(per)+'</div>';
-    return {id:'gw-seeds-'+stage+'-'+rows+'-'+per,rows,per,answer:total,choices:shuffle([total,rows*per,rows*per+1]),
+    const sprouts='<span>🌱</span>'.repeat(per);
+    const line='<div class="gw-seed-row">'+sprouts+'</div>';
+    return {id:'gw-seeds-'+stage+'-'+rows+'-'+per,rows,per,answer:total,choices:fieldChoices(total,per),
       text:'ひとれつに '+per+'ほんずつ。もう ひとれつ うえると、ぜんぶで なんぼん？',
       hint:'ふえるのは、いまの れつと おなじ '+per+'ほんだよ。',
       visualHTML:'<div class="gw-field" role="group" aria-label="'+rows+'れつに '+per+'ほんずつ">'+line.repeat(rows)+
-        (stage<2?'<button class="gw-add-row" onclick="GardenWorkshop.plant(this)">＋ ひとれつ うえる</button>':'')+'</div>',
+        (stage<2?'<button class="gw-add-row" onclick="GardenWorkshop.plant(this)">＋ ひとれつ うえる</button>':'<div hidden class="gw-seed-row gw-extra">'+sprouts+'</div>')+'</div>',
       reviewText:per+'ほんずつ '+(rows+1)+'れつで、'+total+'ほん。'};
   }
 
@@ -192,6 +198,12 @@ const GardenWorkshop = (() => {
     baseHint();
     if(view!=='quiz' || !session || session.done || !q?.workshop)return;
     document.querySelector('.board')?.classList.add('gw-hinted');
+    if(q.workshop==='seedlings'){
+      const add=document.querySelector('.gw-add-row');
+      if(add)plant(add);
+      const extra=document.querySelector('.gw-extra');
+      if(extra)extra.hidden=false;
+    }
     if(q.workshop==='acorns'){
       const b=document.querySelector('.gw-acorns + button');if(b)b.disabled=true;
     }

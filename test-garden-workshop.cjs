@@ -66,6 +66,17 @@ for(const audible of [false,true]){
  assert.deepEqual(Array.from(color.choices,w=>w[1]).sort(),['🍎','🍏'].sort());
  const steps=run("EnglishSteps.entry(person(),'color').attempts");run("practiceClock.start-=2000;englishAnswer(englishSession.choices.findIndex(x=>x[0]===englishSession.word[0]),document.createElement('button'))");
  assert.equal(run("EnglishSteps.entry(person(),'color').attempts"),steps+1);
+ run("EnglishSteps.entry(person(),'color').recent[1]=[{ok:1},{ok:1},{ok:1}]");
+ focus('enDescribe',0,1);
+ const mixed=run('englishSession');
+ assert.deepEqual(Array.from(mixed.choices,x=>x[0]).sort(),['a green apple','a green ball','a red apple','a red ball']);
+ assert.equal(mixed.audioTarget,'A '+mixed.word[0].slice(2)+', please!');
+ assert.equal(mixed.readingAlternative,!audible);
+ run("practiceClock.start-=2000;englishAnswer(englishSession.choices.findIndex(x=>x[0]!==englishSession.word[0]),document.createElement('button'))");
+ assert.equal(mixed.done,false);
+ run("englishAnswer(englishSession.choices.findIndex(x=>x[0]===englishSession.word[0]),document.createElement('button'))");
+ assert.equal(mixed.done,true);
+ focus('enDescribe',0,1);assert.equal(run('englishSession.choices.length'),2);
 }
 console.log('PASS spoken and silent errands, picture-word replay, single-tap delivery, and separate color-step scoring');
 focus('letters',2,2);
@@ -82,4 +93,25 @@ for(const expected of ['1/2 m','1/2 m','1/4 m','3/4 m','3/4 L']){
  run("practiceClock.start-=2000;answer(q.choices.indexOf(q.answer),document.createElement('button'));advance()");
 }
 assert.equal(run('view'),'result');
+for(const stage of [0,1,2]){
+ focus('multiply',stage,2);
+ const ranks=new Set(),original=Math.random;
+ for(let mode=0;mode<4;mode++){
+  Math.random=()=>mode/4;
+  const item=run("GardenActivities.early(q.i)");
+  assert.equal(new Set(item.choices).size,3);
+  ranks.add(item.choices.filter(n=>n<item.answer).length);
+ }
+ Math.random=original;
+ assert.deepEqual([...ranks].sort(),[0,1,2]);
+ const query=document.querySelector,add=button(),extra={hidden:true};
+ document.querySelector=s=>s==='.gw-add-row'?(stage<2?add:null):s==='.gw-extra'?(stage===2?extra:null):query(s);
+ if(stage===1)W.plant(add);
+ for(const wrong of run('q.choices.filter(x=>x!==q.answer)')){
+  run('answer(q.choices.indexOf('+wrong+'),document.createElement("button"))');
+  if(stage<2)assert.equal(add.innerHTML.split('🌱').length-1,run('q.per'));
+  else assert.equal(extra.hidden,false);
+ }
+ document.querySelector=query;
+}
 `)(require);

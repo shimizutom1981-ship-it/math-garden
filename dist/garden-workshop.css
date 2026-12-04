@@ -38,3 +38,8 @@
 .coin-trays>div{padding:5px;border:2px solid #92704a;border-radius:12px;background:#fff8e9}
 .coin-pile{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:44px}
 .coin-pile button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:2px solid #8c5429;border-radius:50%;background:#f5d8b5;color:#49301a;font-weight:bold;font-size:15px}
+
+.gw-extra[hidden]{display:none}
+.gw-hinted .gw-add-row:disabled,.gw-hinted .gw-extra{background:#fff29b;box-shadow:0 0 0 2px #ac7517,0 0 10px #ffcf46;border-radius:10px}
+.gw-errand-board .choices:has(.choice:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gw-errand-board .choices:has(.choice:nth-child(4)) svg{width:58px;height:50px}

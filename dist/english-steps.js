@@ -102,13 +102,23 @@
   return step<plans[key].length?{key,step,kind:plans[key][step]}:null;
  }
  api.entry=entry;api.stageFor=stageFor;
+ function errandBank(step){
+  const recent=(entry(person(),step.key).recent[step.step]||[]).slice(-3);
+  const apples=GardenWorkshop.appleRequests;
+  if(recent.length<3||!recent.every(x=>x.ok))return apples;
+  const items=[...apples,...banks.phrase.filter(x=>['a red ball','a green ball'].includes(x.text))];
+  return items.map(target=>({
+   ...target,id:'mixed-'+target.id,
+   choices:[target,...items.filter(x=>x!==target)].map(x=>[x.text,x.choices[0][1],x.meaning])
+  }));
+ }
  const build=buildCurriculumEnglish;
  buildCurriculumEnglish=function(e,item){
   e.englishStep=null;
   const step=stageFor(person(),item,e.n);
   if(!step)return build(e,item);
   const errand=e.n===1&&step.kind==='phrase'&&typeof GardenWorkshop!=='undefined';
-  const bank=errand?GardenWorkshop.appleRequests:banks[step.kind],unused=bank.filter(x=>!e.seen.includes('english-step:'+x.id)),pool=unused.length?unused:bank;
+  const bank=errand?errandBank(step):banks[step.kind],unused=bank.filter(x=>!e.seen.includes('english-step:'+x.id)),pool=unused.length?unused:bank;
   const row=pool[rand(0,pool.length-1)];e.seen.push('english-step:'+row.id);
   e.thinking=null;e.englishStep={...step,id:row.id};item.englishStep=e.englishStep;
   const target=row.text.replaceAll(' / ',' ');
@@ -116,7 +126,7 @@
   e.extensionQuestion={id:'english-step:'+row.id};e.answerAudio=row.text.replaceAll(' / ',' ');
   e.readingAlternative=data.noListening||!data.sound||!('speechSynthesis'in window);
   e.curriculumKind='すこしずつ えいご · '+labels[step.kind];
-  if(errand){GardenWorkshop.errand(e,target,'たのまれた りんごを わたそう。');return true}
+  if(errand){GardenWorkshop.errand(e,target,row.choices.length===4?'いろと ものを よく みて わたそう。':'たのまれた りんごを わたそう。');return true}
   const text=row.text.split(' / ').map(x=>'<span lang="en">'+esc(x)+'</span>').join('<span aria-hidden="true"> / </span>');
   renderCurriculumEnglish(e,'あう えを えらぼう。',text,e.curriculumKind,e.answerAudio);
   document.querySelector('.board')?.classList.add('english-step-board');
