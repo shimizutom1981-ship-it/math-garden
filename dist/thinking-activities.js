@@ -31,8 +31,39 @@ const ThinkingActivities=(()=>{
  }
  const previousEarly=GardenActivities.early;
  GardenActivities.early=function(course){const item=early(course);return item?{...item,type:item.type==='jp'?'jp':'mental',i:course,variant:item.thinkingKind}:previousEarly(course)};
+ function remainderStory(stage,used){
+  const bank=C.banks.gardenRemainder[stage],pair=session?.remainderPair;
+  let item;
+  if(stage===1&&pair&&pair.next===session.n){
+   item=bank.find(x=>x.meta.kind==='bag'&&x.meta.total===pair.total&&x.meta.each===pair.each);
+  }
+  if(!item){
+   const pool=bank.filter(x=>!used.includes(x.id)&&(!stage||session.n===4||x.meta.kind==='car'));
+   item=pool.length?C.shuffle(pool)[0]:C.shuffle(bank)[0];
+  }
+  used.push(item.id);
+  const {total,each,kind,value}=item.meta,rest=total%each,car=kind==='car';
+  session.remainderPair=rest&&car?{next:session.n+1,total,each}:null;
+  const unit=car?'だい':'ふくろ';
+  const result={...item,choices:C.shuffle(C.storyChoices(value,Math.random()).map(n=>n+unit))};
+  if(rest){
+   const icon=car?'🧒':'🍬',label=car?'にん':'こ';
+   result.visualHTML='<div class="th-rest"><div class="th-groups">'+
+    ('<span>'+icon.repeat(each)+'</span>').repeat(Math.floor(total/each))+
+    '</div><button class="sub" aria-expanded="false" onclick="ThinkingActivities.exploreRest(this)">のこり '+rest+label+' '+icon.repeat(rest)+' を タップ</button>'+
+    '<div hidden aria-live="polite">'+(car?'🚗 '+icon.repeat(rest)+'  この子たちにも もう1だい いるね。':'🍬'.repeat(rest)+'□'.repeat(each-rest)+'  あと '+(each-rest)+'こで ひとふくろだね。')+'</div></div>';
+  }
+  return result;
+ }
+ function exploreRest(button){
+  if(view!=='quiz'||!session||session.done||q?.thinkingKind!=='remainder')return;
+  const note=button.nextElementSibling;
+  note.hidden=!note.hidden;
+  button.setAttribute('aria-expanded',String(!note.hidden));
+ }
  function question(id,stage){
-  const seen=session?(session.thinkingSeen??={}):{},item=C.pick(id,stage,seen[id+':'+stage]??=[]);
+  const seen=session?(session.thinkingSeen??={}):{},used=seen[id+':'+stage]??=[];
+  const item=id==='gardenRemainder'&&session?remainderStory(stage,used):C.pick(id,stage,used);
   item.variant=item.thinkingKind;item.interactive=interactive(session?.n);
   if(item.interactive&&['detective','evidence'].includes(item.thinkingKind)){
    item.responseChoices=item.choices;item.responseAnswer=item.answer;
@@ -135,5 +166,5 @@ const ThinkingActivities=(()=>{
   const sentence=item.selectedTokens.map(i=>item.tokens[i]).join(' ');englishAnswer(sentence===item.answer?0:1,button);
   if(e.done)document.querySelectorAll('#thinking-english button,.th-en-confirm').forEach(b=>b.disabled=true);else button.disabled=false;
  }
- return {interactive,question,early,custom,markup,token,toggle,select,detail,back,submit,value,record,englishToken,englishSubmit};
+ return {interactive,exploreRest,question,early,custom,markup,token,toggle,select,detail,back,submit,value,record,englishToken,englishSubmit};
 })();

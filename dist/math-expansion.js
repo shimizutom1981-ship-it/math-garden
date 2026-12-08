@@ -41,7 +41,12 @@
     }else if(id==='mathQuotient'){
       const b=stage===2?r(12,29):r(2,9),q=stage===2?r(11,29):r(2,9),remainder=stage===1?r(1,b-1):0,a=b*q+remainder;
       text=`${a} ÷ ${b} ＝ ？${stage===1?'（あまりも答えよう）':''}`;meta={op:'divide',a,b,remainder};hint=`${b} × 答え ＋ あまり が ${a} になるよ。あまりは${b}より小さくしよう。`;
-      if(stage===1){answer=`${q} あまり ${remainder}`;choices=[answer,`${q-1} あまり ${remainder}`,`${q+1} あまり ${remainder}`,`${q} あまり ${(remainder+1)%b}`];}else numeric(q);
+      if(stage===1){
+        const otherQ=q+(r(0,1)?1:-1);
+        const otherR=b===2?0:1+(remainder-1+r(1,b-2))%(b-1);
+        answer=`${q} あまり ${remainder}`;
+        choices=[q,otherQ].flatMap(n=>[remainder,otherR].map(rem=>`${n} あまり ${rem}`));
+      }else numeric(q);
     }else if(id==='mathOrder'){
       const a=r(2,12),b=r(2,9),c=r(2,9);meta={op:'order',a,b,c,variant:stage};
       if(stage===0){text=`${a} ＋ ${b} × ${c} ＝ ？`;numeric(a+b*c);hint='たし算より、かけ算を先に計算しよう。';}

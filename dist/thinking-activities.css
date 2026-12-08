@@ -21,3 +21,9 @@
 .th-object{display:block;margin:auto;width:90px;height:90px;max-width:100%}.th-scene{display:block;max-width:100%;width:215px;height:160px;margin:auto}
 #thinking-work,#thinking-english{width:100%;min-width:0}#ga-review{line-height:1.7;overflow-wrap:anywhere}
 @media(max-width:390px){.th-card{padding:8px 10px;font-size:20px}.th-lines .th-card{font-size:17px}.th-plate{padding:8px;gap:5px}.th-pattern .th-tile{width:32px;height:32px}}
+
+.th-rest,.th-check{max-width:100%;text-align:center;font-size:16px;line-height:1.5}
+.th-rest button{min-height:48px;margin:6px 0;max-width:100%;white-space:normal}
+.th-rest .th-groups,.th-check .th-groups{gap:5px;margin:4px 0}
+.th-rest .th-groups>span,.th-check .th-groups>span{padding:3px 6px;font-size:15px;white-space:nowrap}
+.th-check .th-groups>.th-left{background:#fff1bc;border-style:dashed}

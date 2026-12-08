@@ -51,6 +51,14 @@ for(const d of defs){
    assert.equal(new Set(fractions.map(rat)).size,fractions.length,'Equivalent distractors');
    if(m.op==='add')assert.ok(m.a%10+m.b%10>=10,'must carry');
    if(m.op==='subtract'){assert.ok(m.a%10<m.b%10,'must borrow');assert.ok(m.a>=m.b);}
+   if(m.op==='divide'&&stage===1){
+    for(const column of [0,1]){
+     const values=q.choices.map(x=>Number(x.split(' あまり ')[column]));
+     assert.equal(new Set(values).size,2);
+     assert.equal(values.filter(x=>x===values[0]).length,2);
+     if(column===1)assert.ok(values.every(x=>x>=0&&x<m.b));
+    }
+   }
    if(m.op==='divide')assert.ok(m.remainder<m.b);
    if(q.visualHTML){assert.match(q.visualHTML,/width="100%"/);assert.match(q.visualHTML,/role="img" aria-label=/);const filled=(q.visualHTML.match(/fill="#357f65"/g)||[]).length;assert.equal(filled,m.n);}
    prompts.add(JSON.stringify(m));count++;
