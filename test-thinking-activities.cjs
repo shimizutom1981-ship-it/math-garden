@@ -68,6 +68,31 @@ function focus(id,stage,set=0,n=0){
  if(n)run(d.subject==='en'?'englishSession.n='+n+';englishNext()':'session.n='+n+';nextQuestion()');
  assert.equal(run('practiceItem.skill'),id);
 }
+for(const roll of [0,0.4,0.9])assert.equal(C.storyChoices(4,roll).indexOf(4),Math.floor(roll*3));
+focus('gardenRemainder',1);
+for(let n=0;n<4;n+=2){
+ const car=run('q');
+ assert.equal(car.meta.kind,'car');assert.match(car.visualHTML,/のこり/);
+ const toggle=btn();toggle.nextElementSibling={hidden:true};
+ T.exploreRest(toggle);assert.equal(toggle.nextElementSibling.hidden,false);
+ T.exploreRest(toggle);assert.equal(toggle.nextElementSibling.hidden,true);
+ run("practiceClock.start-=2000;answer(q.choices.indexOf(q.answer),document.createElement('button'));advance()");
+ const bag=run('q');assert.equal(bag.meta.kind,'bag');assert.equal(car.meta.total,bag.meta.total);
+ assert.equal(car.meta.each,bag.meta.each);assert.equal(car.meta.value,bag.meta.value+1);
+ assert.match(bag.visualHTML,/ひとふくろ/);
+ run("practiceClock.start-=2000;answer(q.choices.indexOf(q.answer),document.createElement('button'));advance()");
+}
+focus('mathQuotient',1);
+const division=run('q'),hintNode=btn(),oldQuery=document.querySelector;
+let check='';
+hintNode.insertAdjacentHTML=(_,html)=>check=html;
+document.querySelector=s=>s==='#hint'?hintNode:oldQuery(s);
+run('showHint()');assert.equal(check,'');
+run("answer(q.choices.findIndex(x=>x!==q.answer),document.createElement('button'))");
+const {a:dividend,b:divisor}=division.meta;
+assert.ok(check.includes(divisor+' × '+Math.floor(dividend/divisor)+' ＋ '+dividend%divisor+' ＝ '+dividend),check);
+assert.equal(check.split('●').length-1,dividend);
+document.querySelector=oldQuery;
 focus('number',0,2,2);assert.equal(run('q.thinkingKind'),'match');
 let q=run('q'),total=run('Practice.skill(person(),foundationById("number")).total');
 T.submit(btn());assert.equal(run('session.done'),false);assert.equal(run('Practice.skill(person(),foundationById("number")).total'),total+1);

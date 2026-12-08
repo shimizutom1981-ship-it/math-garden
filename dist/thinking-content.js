@@ -55,10 +55,14 @@ for(const [stage,op,facts] of [[0,'＋',[[23,18],[34,27],[46,15],[27,16],[35,28]
    visualHTML:'<div class="th-equation">🌱 '+a+' '+op+' '+b+' ＝ '+shown+'</div>',reviewText:a+' '+op+' '+b+' ＝ '+correct+'。'+(error==='ok'?'にわっちの こたえは あっていたね。':error==='tens'?'じゅうの くらいを たしかめよう。':'いちの くらいを たしかめよう。')}));
  }
 }
+function storyChoices(value,roll){
+ const first=Math.max(1,value-Math.floor(roll*Math.min(3,value)));
+ return [first,first+1,first+2];
+}
 for(let stage=0;stage<2;stage++)for(const [quotient,each,rest] of [[3,4,2],[4,3,1],[2,5,3],[5,4,1],[3,6,2],[4,5,4]])for(const kind of ['car','bag']){
  const total=quotient*each+(stage?rest:0),value=kind==='car'?Math.ceil(total/each):Math.floor(total/each),unit=kind==='car'?'だい':'ふくろ';
  const text=kind==='car'?total+'にんで、1だいに '+each+'にんまで のれる くるまに のります。みんなが のるには、なんだい いる？':total+'この あめを、1ふくろに '+each+'こずつ いれます。'+each+'こ そろった ふくろは、いくつ できる？';
- add('gardenRemainder',stage,base('remainder','remainder-'+stage+'-'+total+'-'+each+'-'+kind,{text,hint:kind==='car'?'あまった ひとも、くるまに のる ひつようが あるね。':'あまった あめだけで、ひとふくろぶん そろうかな。',answer:value+unit,choices:[value,value+1,value-1].map(n=>n+unit),meta:{total,each,kind,value},
+ add('gardenRemainder',stage,base('remainder','remainder-'+stage+'-'+total+'-'+each+'-'+kind,{text,hint:kind==='car'?'あまった ひとも、くるまに のる ひつようが あるね。':'あまった あめだけで、ひとふくろぶん そろうかな。',answer:value+unit,choices:storyChoices(value,((total+each+stage)%3)/3).map(n=>n+unit),meta:{total,each,kind,value},
   reviewText:total+' ÷ '+each+' ＝ '+Math.floor(total/each)+(total%each?' あまり '+total%each:'')+'。'+(kind==='car'?'みんなが のれるように ':'そろった ふくろは ')+value+unit+'。',
   reviewHTML:'<div class="th-groups">'+Array.from({length:Math.ceil(total/each)},(_,i)=>'<span>'+ (kind==='car'?'●':'🍬').repeat(Math.min(each,total-i*each))+'</span>').join('')+'</div>'}));
 }
@@ -126,6 +130,6 @@ for(let stage=0;stage<2;stage++)for(const animal of animals)for(const place of p
  add('gardenEnglishBuild',stage,{id:'thinking-en-build-'+stage+'-'+animal[0]+'-'+place[0],thinkingKind:'englishBuild',tokens,answer:tokens.join(' '),meaning:animal[1]+'が つくえの '+place[1]+'に いる',visualHTML:scene(animal,place),hint:'だれが → is → どこに、の じゅんに ならべよう。'});
 }
 function pick(id,stage,seen=[],rng=Math.random){const bank=banks[id][stage];let pool=bank.filter(q=>!seen.includes(q.id));if(!pool.length)pool=bank;const q=JSON.parse(JSON.stringify(pool[Math.floor(rng()*pool.length)]));seen.push(q.id);if(q.choices)q.choices=shuffle(q.choices,rng);return q}
-const api={defs,banks,match,hidden,assemble,tile,objectPicture,pick,shuffle,esc,time};
+const api={defs,banks,storyChoices,match,hidden,assemble,tile,objectPicture,pick,shuffle,esc,time};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.ThinkingContent=api;
 })(typeof globalThis==='object'?globalThis:this);
