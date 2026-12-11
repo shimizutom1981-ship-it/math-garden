@@ -82,7 +82,7 @@ const ThinkingActivities=(()=>{
  }
  function cards(item,english=false){
   const selected=item.selectedTokens||[],method=english?'ThinkingActivities.englishToken':'ThinkingActivities.token';
-  return '<div class="th-slots" aria-label="ならべた ことば">'+Array.from({length:item.requiredLength||item.tokens.length},(_,i)=>selected[i]===undefined?'<span class="th-slot">□</span>':'<button class="th-card" onclick="'+method+'('+selected[i]+')" aria-label="'+C.esc(item.tokens[selected[i]])+'を もどす">'+C.esc(item.tokens[selected[i]])+'</button>').join('')+'</div>'+
+  return '<div class="th-slots" aria-label="ならべた ことば">'+Array.from({length:item.requiredLength||item.tokens.length},(_,i)=>selected[i]===undefined?'<span class="th-slot">□</span>':'<button class="th-card" onclick="'+method+'('+selected[i]+')" aria-label="'+C.esc(item.tokens[selected[i]])+(english?'を もどす':'から ならべなおす')+'">'+C.esc(item.tokens[selected[i]])+'</button>').join('')+'</div>'+
    '<div class="th-cards">'+item.tokens.map((token,i)=>'<button class="th-card" '+(selected.includes(i)?'disabled':'')+' onclick="'+method+'('+i+')">'+C.esc(token)+'</button>').join('')+'</div>';
  }
  function work(item){
@@ -108,7 +108,13 @@ const ThinkingActivities=(()=>{
  function active(){return view==='quiz'&&session&&!session.done&&q?.thinkingKind&&custom(q)}
  function refresh(){document.querySelector('#thinking-work').innerHTML=work(q);const b=document.querySelector('.th-confirm');b.disabled=!complete(q);b.textContent=confirmLabel(q)}
  function toggle(i){if(!active()||q.thinkingKind!=='match'||typeof q.matchSlots[i]!=='boolean')return;q.matchSlots[i]=!q.matchSlots[i];refresh()}
- function token(i){if(!active()||q.thinkingKind!=='assemble'||!Number.isInteger(i)||!q.tokens[i])return;const at=q.selectedTokens.indexOf(i);if(at>=0)q.selectedTokens.splice(at,1);else if(q.selectedTokens.length<q.requiredLength)q.selectedTokens.push(i);refresh()}
+ function token(i){
+  if(!active()||q.thinkingKind!=='assemble'||!Number.isInteger(i)||!q.tokens[i])return;
+  const at=q.selectedTokens.indexOf(i);
+  if(at>=0)q.selectedTokens.splice(at);
+  else if(q.selectedTokens.length<q.requiredLength)q.selectedTokens.push(i);
+  refresh();
+ }
  function select(i){if(!active()||!Number.isInteger(i))return;const values=q.responseChoices||q.choices;if(values[i]===undefined)return;q.selection=i;q.detail=null;refresh()}
  function detail(i){if(!active()||q.phase!==1||!Number.isInteger(i))return;const values=q.thinkingKind==='evidence'?q.passage:q.corrections;if(values[i]===undefined)return;q.detail=i;refresh()}
  function back(){if(!active())return;q.phase=0;q.detail=null;refresh()}

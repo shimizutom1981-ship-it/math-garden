@@ -108,11 +108,27 @@ for(const [id,stage,set,kind] of [['subtraction',0,1,'hidden'],['letters',1,1,'a
   else{
    assert.equal(q.requiredLength,2);assert.ok(q.tokens.length===2);
    const chosen=[];for(const ch of q.answer){const i=q.tokens.findIndex((x,k)=>x===ch&&!chosen.includes(k));chosen.push(i);T.token(i)}
-   T.token(chosen[0]);assert.equal(q.selectedTokens.length,1);T.token(chosen[0]);
-   q.selectedTokens=[];for(const i of chosen)T.token(i);T.submit(btn());assert.equal(run('session.done'),true);
+   T.token(chosen[0]);assert.equal(q.selectedTokens.length,0);
+   for(const i of chosen)T.token(i);T.submit(btn());assert.equal(run('session.done'),true);
   }
  }
 }
+focus('letters',2,1,2);
+Object.assign(run('q'),C.assemble('🍎','りんご','あ'));
+for(const i of [0,2,1])T.token(i);
+assert.equal(T.value(run('q')),'りごん');
+T.submit(btn());assert.equal(run('session.done'),false);
+T.token(2);assert.equal(T.value(run('q')),'り');
+T.submit(btn());assert.equal(run('session.done'),false);
+T.token(1);T.token(2);T.submit(btn());assert.equal(run('session.done'),true);
+focus('subtraction',0,1,2);
+const originalSpeak=c.speak,spoken=[];
+c.speak=text=>spoken.push(text);
+for(let count=2;count<=5;count++){
+ Object.assign(run('q'),C.hidden(count,1));run('speakQuestion()');
+ assert.equal(spoken.at(-1),'いちごは、ぜんぶで '+count+'こ。かごの そとを かぞえてね。かごの なかには、なんこ かくれている？');
+}
+c.speak=originalSpeak;
 console.log('PASS age limits, first-attempt accounting, one interactive early item per gentle set, reversible touch and kana cards');
 for(const id of ['gardenDetective','gardenEvidence']){
  focus(id,0,0,2);q=run('q');assert.ok(q.interactive);const s=P.skill(run('person()'),def(id)),before=s.total;
