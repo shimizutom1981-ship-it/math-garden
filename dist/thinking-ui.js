@@ -9,7 +9,13 @@
  };
  const priorSpeech=speakQuestion;
  speakQuestion=function(){
-  if(view==='quiz'&&session&&!session.done&&q?.thinkingKind){speak((q.passage?q.passage.join('。')+'。':'')+q.text);return}
+  if(view==='quiz'&&session&&!session.done&&q?.thinkingKind){
+   const intro=q.thinkingKind==='hidden'
+    ? 'いちごは、ぜんぶで '+q.meta.total+'こ。かごの そとを かぞえてね。'
+    : q.passage?q.passage.join('。')+'。':'';
+   speak(intro+q.text);
+   return;
+  }
   return priorSpeech();
  };
  const priorEnglishHint=englishHint;
