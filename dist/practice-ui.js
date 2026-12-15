@@ -42,7 +42,7 @@ learningStageReport=function(){return '<section class="panel"><h2>じぶんに�
 function practiceSettings(){return `<section class="panel practice-settings"><h2>はじめの むずかしさ（任意）</h2><p>大人も子どもも、じぶんのペースで。年齢は保存せず、少しやさしい開始位置の目安にだけ使います。未回答の技能にだけ適用し、記録や持ち物は残ります。</p><label for="practiceAge">年齢（空欄でもOK）</label><input id="practiceAge" type="number" inputmode="numeric" min="3" max="120" autocomplete="off"><div class="actions"><button class="sub" onclick="practiceSeed(false)">目安から はじめる</button><button class="sub" onclick="practiceSeed(true)">やさしく はじめる</button></div><p id="practiceSeedStatus" role="status"></p></section>`}
 function practiceSeed(easy){const raw=document.querySelector('#practiceAge').value,age=raw===''?null:Number(raw);Practice.configure(person(),age,easy);save();home()}
 const practiceHome=home;
-home=function(){practiceContinuation=null;practiceItem=null;practiceClock=null;practiceHome();app.insertAdjacentHTML('beforeend','<p class="muted" style="text-align:center;font-size:12px">数の庭 v2026.11.19.1 · 更新 2026-11-19</p>')};
+home=function(){practiceContinuation=null;practiceItem=null;practiceClock=null;practiceHome();app.insertAdjacentHTML('beforeend','<p class="muted" style="text-align:center;font-size:12px">数の庭 v2026.12.15.1 · 更新 2026-12-15</p>')};
 const practiceParents=parents;
 parents=function(){practiceParents();app.insertAdjacentHTML('beforeend',practiceSettings())};
 document.querySelector('#parent').onclick=parents;
@@ -109,7 +109,7 @@ function continuePractice(){
 const practiceSubjectOrder=['math','jp','en'];
 function renderSubjectContinuation(){
  const target=practiceContinuation;if(!target)return;
- const next=practiceSubjectOrder[(practiceSubjectOrder.indexOf(target.subject)+1)%3];
+ const next=practiceFlow().next;
  const name={math:'算数',jp:'国語',en:'英語'}[next];
  app.querySelector('.actions')?.insertAdjacentHTML('afterbegin','<button class="primary" onclick="nextSubjectPractice()">次は'+name+'へ →</button>');
 }
@@ -124,14 +124,14 @@ function rememberPracticeSubject(kind){practiceFlow().next=kind;save()}
 function completePracticeSubject(kind){practiceFlow().next=practiceSubjectOrder[(practiceSubjectOrder.indexOf(kind)+1)%3];save()}
 function setFreeSubjectChoice(on){if(view!=='parent')return;practiceFlow().freeChoice=on===true;practiceContinuation=null;save();parents()}
 const subjectChoiceParents=parents;
-parents=function(){subjectChoiceParents();app.insertAdjacentHTML('beforeend',`<section class="panel"><h2>教科の進め方</h2><p>${esc(person().name)}さんの設定です。</p><label style="display:flex;align-items:center;gap:12px"><input id="freeSubjectChoice" type="checkbox" ${freeSubjectChoice()?'checked':''} onchange="setFreeSubjectChoice(this.checked)">教科・分野を自由に選べるようにする</label><p class="muted">OFFでは算数 → 国語 → 英語の順に5問ずつ進みます。途中でやめても、次は取り組み中の教科から再開できます。ONではホームで好きな教科・分野を選べます。結果画面はどちらの設定でも次の教科へ進みます。難易度・持ち物・報酬は変わりません。</p></section>`)};
+parents=function(){subjectChoiceParents();app.insertAdjacentHTML('beforeend',`<section class="panel"><h2>教科の進め方</h2><p>${esc(person().name)}さんの設定です。</p><label style="display:flex;align-items:center;gap:12px"><input id="freeSubjectChoice" type="checkbox" ${freeSubjectChoice()?'checked':''} onchange="setFreeSubjectChoice(this.checked)">教科・分野を自由に選べるようにする</label><p class="muted">OFFでは算数 → 国語 → 英語の順に5問ずつ進みます。途中でやめても、次は取り組み中の教科から再開できます。ONではホームで好きな教科・分野を選べます。結果画面では、このクールで終えた教科を飛ばして次へ進みます。難易度・持ち物・報酬は変わりません。</p></section>`)};
 document.querySelector('#parent').onclick=parents;
 document.head.insertAdjacentHTML('beforeend','<style>.subject-home-choices[hidden]{display:none!important}</style>');
 function nextSubjectPractice(){
  const target=practiceContinuation;
  if(view!=='result'||!target||person()!==target.profile)return;
  practiceContinuation=null;cancelAutoNext();curriculumRequestedFocus=null;
- const next=practiceSubjectOrder[(practiceSubjectOrder.indexOf(target.subject)+1)%3];
+ const next=practiceFlow().next;
  // A selected category belongs only to its original subject. Each new subject
  // uses its own skill rotation and mastery, with the existing reward policy.
  if(next==='en')startEnglish();else start(recommendationFor(next),true);
