@@ -58,6 +58,8 @@ const RainbowWorld = (() => {
       lastRound:Number.isSafeInteger(r.lastRound) && r.lastRound>=0 ? r.lastRound : -1,
       lastFlower:index(r.lastFlower,flowers.length), lastPet:index(r.lastPet,animals.length),
       stamps:events.map((_,i)=>!!r.stamps?.[i]), day:stamp(r.day), visit:stamp(r.visit),
+      // Two columns for each of the ten jobs and the three teacher subjects.
+      rounds:Array.from({length:13},(_,i)=>[0,1].map(l=>count(r.rounds?.[i]?.[l]))),
       badges:count(r.badges)&1023, lessons:count(r.lessons),
       story:r.story!==false
     };
@@ -96,9 +98,7 @@ const RainbowWorld = (() => {
     return true;
   }
   // A different encounter each day, in a shuffled order per six-day block.
-  function eventFor(d) {
-    const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
-    const block=Math.floor(day/6);
+  function schedule(block) {
     const order=[0,1,2,3,4,5];
     let seed=block+753;
     for(let n=5;n>0;n--){
@@ -106,6 +106,12 @@ const RainbowWorld = (() => {
       const k=seed%(n+1);
       [order[n],order[k]]=[order[k],order[n]];
     }
+    return order;
+  }
+  function eventFor(d) {
+    const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+    const block=Math.floor(day/6),order=schedule(block);
+    if(order[0]===schedule(block-1)[5])[order[0],order[1]]=[order[1],order[0]];
     return order[day%6];
   }
   function progress(c) {return subjects.filter(k=>c.done.includes(k)).length}

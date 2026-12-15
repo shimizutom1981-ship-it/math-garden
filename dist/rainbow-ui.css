@@ -171,6 +171,8 @@ body.quiz-mode .quiz:has(.rw-strip) .board:not(.lesson-board){justify-content:sa
 .rw-stamps span{background:#f4efdc;padding:6px;font-size:clamp(17px,4vw,30px);border-radius:50%;aspect-ratio:1}
 .rw-prize{font-size:72px}
 .rw-games{gap:12px}
+.rw-games button>span{width:auto;min-width:23px;padding-inline:4px;border-radius:14px}
+.rw-games strong,.rw-games small{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .rw-games button{position:relative;background:#f4f8ed}
 .rw-games button:nth-child(3n+1){background:#fff2df}
 .rw-games button:nth-child(3n+2){background:#edf7fc}

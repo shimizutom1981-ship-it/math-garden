@@ -396,7 +396,16 @@ const RainbowTown = (() => {
     render(s) {
       const marks=s.order.slice(0,s.step).map(id=>body[id].points.map(([x,y])=>
         `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#26826f" stroke-width="3"/>`).join('')).join('');
-      const patient=svg(`${animal(s.patient,undefined,undefined,s.won)}${marks}${s.won?heart(10,30)+heart(116,93):''}`,'0 0 128 147',animals[s.patient].name);
+      // Mirror the labelled buttons on the picture. The five hit areas share
+      // boundaries but never overlap, even when the drawing is scaled.
+      const hitAreas=[
+        'M0 0H128V40H0Z',
+        'M0 40H128V88H78V56H50V88H0Z',
+        'M50 56H78V88H50Z',
+        'M0 88H128V122H0Z',
+        'M0 122H128V147H0Z'
+      ].map((d,i)=>`<path d="${d}" aria-hidden="true" class="rt-exam" data-play="body:${i}"/>`).join('');
+      const patient=svg(`${animal(s.patient,undefined,undefined,s.won)}${marks}${s.won?heart(10,30)+heart(116,93):hitAreas}`,'0 0 128 147',animals[s.patient].name);
       return prompt(this.tell(s))+
         `<div class="rt-clinic">${patient}
           <div><p lang="en">${s.won?'Thank you!':phrase(s)}</p>${!s.won && canSpeakEnglish()?'<button data-play="listen">▶ えいごを きく</button>':''}</div>
@@ -410,7 +419,8 @@ const RainbowTown = (() => {
       if (action==='listen' && canSpeakEnglish()) return englishSay(phrase(s));
       if (s.won) return;
       const id=Number(action.split(':')[1]);
-      if (!action.startsWith('see:') || !s.options.includes(id) || s.order.slice(0,s.step).includes(id)) return;
+      if (!body[id] || !(action.startsWith('body:') || (action.startsWith('see:')&&s.options.includes(id))))return;
+      if(s.order.slice(0,s.step).includes(id))return {message:'そこは もう みたね。つぎは '+body[s.order[s.step]].word+' だよ。'};
       const chosen=body[id], goal=body[s.order[s.step]];
       if (id!==s.order[s.step]) return {message:`${chosen.name}は ${chosen.word}。${s.step?'つぎ':'いま'}は ${goal.word}を さがそう。`};
       s.step++;

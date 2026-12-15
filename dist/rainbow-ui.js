@@ -234,6 +234,7 @@
     const w=getWorld(),c=learningCycle();
     const [key,arg]=el.dataset.play!=null?['play',el.dataset.play]:el.dataset.rw.split(':');
     const i=Number(arg);
+    if(el.getAttribute('aria-pressed')==='true' && ['teacher','level'].includes(key))return;
     let fresh=false;
     if(key==='home'){home();return;}
     if(key==='pat'){pat();return;}
@@ -247,8 +248,8 @@
       leaveQuizScreen();session=null;englishSession=null;practiceContinuation=null;
       fresh=screen!==key;
       screen=key;view='rainbow';selection=null;
-      if(key==='game')P.start(i,-1);
-      if(key==='teacher')P.start(-1,i);
+      if(key==='game')P.start(i,-1,w);
+      if(key==='teacher')P.start(-1,i,w,fresh?0:P.level());
       if(key==='friend')activePet=i;
       if(key==='event')openEvent();
     }else if(screen==='teacher'||screen==='game'){
@@ -347,11 +348,11 @@
   const parentView=parents;
   parents=function(){
     parentView();
-    const w=person().rainbow=W.read(getWorld());
+    const w=W.read(getWorld());
     app.insertAdjacentHTML('afterbegin',`<section class="panel"><h2>にじの冒険</h2>
       <label><input type="checkbox" id="rainbowStory" ${w.story?'checked':''}> 問題の上に冒険の絵を表示する</label>
       <p>各教科5問でひと区切りです。3教科で花が咲き、たまごがかえります。途中の教科は最初から再開します。「せんせい」と「おしごと」は、成績やコインに影響しない自由な練習です。休んでも花や仲間は減りません。</p></section>`);
-    document.querySelector('#rainbowStory').onchange=e=>{w.story=e.target.checked;save();};
+    document.querySelector('#rainbowStory').onchange=e=>{person().rainbow={...W.read(getWorld()),story:e.target.checked};save();};
   };
   document.querySelector('#parent').onclick=parents;
   if(view==='home')home();

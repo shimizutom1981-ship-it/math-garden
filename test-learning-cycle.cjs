@@ -16,11 +16,21 @@ const run=s=>vm.runInContext(s,c);
 
 run("data.sound=false;data.music=false");
 function complete(kind){run(kind==='en'?'startEnglish()':`start(recommendationFor('${kind}'),true)`);for(let n=0;n<5;n++){if(kind==='en')run("englishAnswer(englishSession.choices.findIndex(x=>x[0]===englishSession.word[0]),document.createElement('button'));englishAdvance()");else run("answer(q.choices.indexOf(q.answer),document.createElement('button'));advance()")}assert.equal(run('view'),'result')}
-complete('math');complete('math');assert.equal(run('learningCycle().done.length'),1);assert.equal(run('learningCycle().pending'),false);
+complete('math');
+assert.equal(run('person().rainbow.harvests'),0);
+complete('math');assert.equal(run('learningCycle().done.length'),1);assert.equal(run('learningCycle().pending'),false);
 complete('jp');complete('en');assert.equal(run('learningCycle().pending'),true);assert.equal(run('learningCycle().level'),1);
 run('englishFinish()');assert.equal(run('learningCycle().done.length'),3);
+assert.equal(run('person().rainbow.harvests'),1);
+run("person().rainbow.book[0].name='みみ';save();data=JSON.parse(localStorage.getItem(KEY));home();home()");
+assert.equal(run('person().rainbow.book[0].name'),'みみ');
+assert.equal(run('person().rainbow.harvests'),1);
+assert.equal(run('person().rainbow.stock[0]'),1);
 run('startEnglish()');assert.equal(run('view'),'tileReward');
-run('data.current=1;home()');assert.equal(run('learningCycle().pending'),false);
+run('data.current=1;home()');
+assert.equal(run('person().rainbow.harvests'),0);
+assert.equal(run('person().rainbow.book[0]'),null);
+assert.equal(run('learningCycle().pending'),false);
 run('data.current=0;home()');assert.equal(run('learningCycle().pending'),true);
 // Reload preserves the earned reward and keeps profiles separate.
 const saved=JSON.parse(storage.get('kazunoniwa-v1'));assert.equal(saved.profiles[0].tileCycle.pending,true);assert.notEqual(saved.profiles[1].tileCycle?.pending,true);
@@ -33,4 +43,7 @@ event('komorebi:save',completed,'wrong-token');assert.equal(run('learningCycle()
 event('komorebi:save',completed);event('komorebi:complete');assert.equal(run('learningCycle().pending'),false);assert.equal(run('learningCycle().level'),2);assert.equal(run('practiceFlow().next'),'math');assert.equal(run('learningCycle().done.length'),0);
 event('komorebi:complete');assert.equal(run('learningCycle().level'),2);
 complete('math');complete('jp');complete('en');assert.equal(run('learningCycle().pending'),true);assert.equal(run('learningCycle().level'),2);
+assert.equal(run('person().rainbow.harvests'),2);
+assert.equal(run('person().rainbow.stock[4]'),1);
+assert.equal(run('person().rainbow.book[0].name'),'みみ');
 console.log('PASS real 15-question cycle, no duplicate rewards, profile isolation, persistence, valid completion, replay rejection, next cycle');

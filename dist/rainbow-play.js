@@ -16,13 +16,21 @@ const RainbowPlay = (() => {
     const j=rand(0,rows.length-1);
     const options=[rows[j],rows[(j+1)%6],rows[(j+4)%6]];
     const animal=options[0];
-    const key=kind===2?'en':level?'action':'sound';
-    const clue=kind===2?'えいごで なんて いうの？':level?'どんな ことを するの？':'さいしょの おとは なに？';
+    if(kind===1 && level){
+      const [lead,friend]=options, order=ThinkingContent.shuffle([lead,friend]);
+      const story=order.map(r=>r.ja+'は '+r.action+'。').join(' ');
+      return {clue:'おはなしで '+lead.ja+'は なにを する？',picture:A.animal(lead.animal),
+        label:story,answers:options.map(r=>r.action),
+        help:'「'+lead.ja+'は」の あとの ことばを よもう。',
+        why:lead.ja+'は '+lead.action+'よ。'};
+    }
+    const key=kind===2?'en':'sound';
+    const clue=kind===2?'えいごで なんて いうの？':'さいしょの おとは なに？';
     const choices=options.map(r=>key==='en'&&level?'It is '+(/^[aeiou]/.test(r.en)?'an ':'a ')+r.en+'.':r[key]);
     return {clue,picture:A.animal(animal.animal),label:animal.ja,answers:choices,
       help:key==='en'?'「'+animal.ja+'」は '+animal.en[0].toUpperCase()+' で はじまるよ。':
-        key==='sound'?Array.from(animal.ja).join('・')+'。はじめの おとだよ。':'「'+animal.ja+'」の まねを してみよう。',
-      why:animal.ja+(key==='en'?' は '+animal.en+'。':key==='sound'?' の はじめは「'+animal.sound+'」。':' は '+animal.action+'よ。')};
+        Array.from(animal.ja).join('・')+'。はじめの おとだよ。',
+      why:animal.ja+(key==='en'?' は '+animal.en+'。':' の はじめは「'+animal.sound+'」。')};
   }
   function countRows(level) {
     const a=rand(level?2:1,level?5:3),b=rand(1,level?4:2);
@@ -37,7 +45,7 @@ const RainbowPlay = (() => {
   function newLesson(kind,level,n) {
     const item=kind===0?countRows(level):pictureRows(level,kind);
     const answer=item.answers[0];
-    const guess=item.answers[n%3===2?0:rand(1,2)];
+    const guess=item.answers[[1,4,5].includes(n%7)?0:rand(1,2)];
     const choices=ThinkingContent.shuffle(item.answers);
     return {...item,answer,guess,choices,fix:false};
   }
@@ -49,7 +57,7 @@ const RainbowPlay = (() => {
         const btn=(a,v)=>'<button data-play="'+a+'">'+v+'</button>';
         const content=s.fix?s.choices.map((v,i)=>btn('fix'+i,v)).join(''):btn('yes','○ あってる')+btn('no','ちがうよ');
         return `<div class="rw-teach">
-          <h2>${s.label}・${s.clue}</h2>
+          <h2>${s.label}<br>${s.clue}</h2>
           <div class="rw-props ${kind===0?'rw-count':''}">${s.picture}</div>
           <div class="rw-talk"><div class="rw-pet">${petArt(FRIENDS[0],false)}</div>
           <div>${s.solved?'わかった！<br>'+s.why:'「<b>'+s.guess+'</b>」かな？<br>'+(s.fix?'おしえて、せんせい！':'あってる？')}</div></div>
@@ -75,14 +83,22 @@ const RainbowPlay = (() => {
   function menu(w) {
     const cards=games.map((g,i)=>`<button data-rw="game:${i}">
       ${g.icon}<strong>${g.title}</strong><small>${g.topic}</small>
-      ${w.badges&(1<<i)?'<span aria-label="できた">★</span>':''}</button>`).join('');
-    return '<p class="rw-intro">すきな おしごとを えらんでね。できたら ★ が つくよ。</p><div class="rw-games">'+cards+'</div>';
+      ${w.badges&(1<<i)?'<span aria-label="できた">'+(w.rounds[i].every(Boolean)?'★★':'★')+'</span>':''}</button>`).join('');
+    const wins=games.filter((_,i)=>w.badges&(1<<i)).length;
+    const both=games.filter((_,i)=>w.rounds[i].every(Boolean)).length;
+    const cheer=both===games.length?'どちらの むずかしさも ぜんぶ できたね！':
+      wins===games.length?'ぜんぶの おしごとが できたね！':'できたら ★、ふたつの むずかしさで ★★！';
+    return `<p class="rw-intro">${cheer}</p>
+      <p class="rw-tally">★ ${wins} / ${games.length}　★★ ${both} / ${games.length}</p>
+      <div class="rw-games">${cards}</div>`;
   }
   let current;
-  function start(index,kind,level=0,round=0){
+  function start(index,kind,w,level=0){
+    const slot=kind>=0?games.length+kind:index;
+    const round=w.rounds[slot][level];
     const game=kind>=0?teacher(kind):games[index];
     const s=game.create(level,round);
-    current={game,index,kind,level,round,s,initial:JSON.stringify(s),won:false,message:''};
+    current={game,index,kind,level,slot,s,initial:JSON.stringify(s),won:false,message:''};
   }
   function render(){
     const {game,level,kind,s,won,message}=current;
@@ -97,11 +113,11 @@ const RainbowPlay = (() => {
       <div class="rw-bar">${data.sound&&!data.noListening&&'speechSynthesis'in window?'<button data-rw="hear">きく</button>':''}${actions}</div>`;
   }
   function act(key,value,w){
-    const {s,index,kind,level,round,game,won}=current;
+    const {s,index,kind,level,slot,game,won}=current;
     switch(key){
       case 'retry': current.s=JSON.parse(current.initial);current.message='';break;
-      case 'again': if(won)start(index,kind,level,round+1);break;
-      case 'level': if(level!==value)start(index,kind,value);break;
+      case 'again': if(won)start(index,kind,w,level);break;
+      case 'level': if(level!==value)start(index,kind,w,value);break;
       case 'help': current.message=game.hint(s);speak(current.message);break;
       case 'hear': speak(won?current.message:game.tell(s));return;
       case 'play': {
@@ -110,6 +126,7 @@ const RainbowPlay = (() => {
         current.message=outcome?.message||'';
         if(outcome?.won){
           current.won=true;
+          w.rounds[slot][level]++;
           if(kind>=0)w.lessons++;
           else w.badges|=1<<index;
           speak(current.message);
@@ -118,5 +135,5 @@ const RainbowPlay = (() => {
       }
     }
   }
-  return {start,act,render,menu,title:()=>current.game.title};
+  return {start,act,render,menu,title:()=>current.game.title,level:()=>current.level};
 })();

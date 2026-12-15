@@ -124,3 +124,5 @@
   .rt-built {animation:rt-pop .45s ease-out}
   @keyframes rt-pop {from {scale:.3} 75% {scale:1.08}}
 }
+
+.rt-clinic .rt-exam{fill:transparent;pointer-events:all;cursor:pointer;touch-action:manipulation}

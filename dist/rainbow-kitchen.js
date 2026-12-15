@@ -299,7 +299,7 @@ const RainbowKitchen = (() => {
       (top?group(36,11,.97,recipe[2][1])+star(58,13,.63):'');
   }
   const cooking = {
-    id:'cooking',title:'おりょうり',topic:'かけざん・じゅんばん',
+    id:'cooking',title:'おりょうり',topic:'じゅんばん・かず',
     icon:icon(group(1,5,.69,glass(recipes[1],true,4,true))+group(35,0,.76,glass(recipes[0],true,3,true))+star(12,12,.8)),
     create(level,round){
       const [cups,each]=at(level?[[3,4],[4,3],[3,5],[4,4],[4,5],[3,3]]:[[2,2],[3,1],[2,3],[3,2],[2,1]],round);
