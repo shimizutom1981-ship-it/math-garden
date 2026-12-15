@@ -23,6 +23,7 @@
   const c=cycle();
   if(!c.pending&&!c.done.includes(kind))c.done.push(kind);
   if(subjects.every(s=>c.done.includes(s)))c.pending=true;
+  else if(c.done.includes(practiceFlow().next))practiceFlow().next=subjects.find(s=>!c.done.includes(s));
   save();
  };
  function bouquetMarkup(){

@@ -10,6 +10,7 @@
   const refreshHost=refresh;
   refresh=function(){
     refreshHost();
+    document.body.classList.toggle('rw-no-voice',!canSpeak());
     if(view==='rainbow' && ['map','game','teacher'].includes(screen))draw();
   };
   const petName=(w,i)=>w.book[i]?.name||W.animals[i][0];
@@ -47,7 +48,7 @@
       ${btn('plot',plants||A.seed,'rw-patch '+(!plants?'empty':''),'aria-label="はなばたけを ひらく"')}
       ${btn('pat',petArt(FRIENDS[0],false),'rw-pet rw-hero '+(wasAway?'returning':hour<10?'sleepy':''),'aria-label="にわっちを なでる"')}
       ${btn('book',egg,'rw-egg','aria-label="'+(c.pending?'うまれた なかまに あう':'たまごを みる')+'"')}
-      ${w.companion>=0&&!c.pending?btn('friend:'+w.companion,pet(w,w.companion),'rw-pal','aria-label="'+esc(petName(w,w.companion))+'に あう"'):''}
+      ${w.companion>=0&&(!c.pending||w.companion!==w.lastPet)?btn('friend:'+w.companion,pet(w,w.companion),'rw-pal','aria-label="'+esc(petName(w,w.companion))+'に あう"'):''}
       ${available?btn('event','<span>'+W.events[id][3]+'</span>','rw-secret','aria-label="きょうの おたのしみ"'):''}
       ${plants?'<span class="rw-butterfly" aria-hidden="true">🦋</span>':''}
     </div>`;
@@ -86,6 +87,10 @@
     // Use one start control. Preserve free choice, wardrobe, pet room and bouquet.
     app.querySelector('.subject-home > .primary')?.remove();
     if(c.pending)app.querySelector('#learningCycle')?.remove();
+    if(freeSubjectChoice()&&!c.pending){
+      const options=app.querySelector('.subject-home-choices');
+      if(options)app.querySelector('.rw-journey')?.after?.(options);
+    }
     const title=app.querySelector('.home-avatar-heading h1');
     if(title)title.textContent='きせかえと おせわ';
     window.scrollTo?.(0,0);
@@ -99,7 +104,7 @@
         <span>${tag((done?'✓ ':now?'つぎ ・ ':'')+W.lessons[s]+' '+(offset+1)+'〜'+(offset+len)+'もんめ')}
           <b>${name}</b>${done?end:prompt}</span></div>`;
     }).join('');
-    return `<p class="rw-intro">にじが きえちゃった！ にわっちと いっしょに とりもどそう。<br>5もんずつ すすむと、ちずに のこるよ。</p>
+    return `<p class="rw-intro">${c.pending?'にじを とりもどしたよ！ みんなに あいに いこう。':'にじが きえちゃった！ にわっちと いっしょに とりもどそう。<br>5もんずつ すすむと、ちずに のこるよ。'}</p>
       ${supplies(c)}
       ${btn('adventure',nextLabel()+' →','rw-main')}
       <div class="rw-route">${rows}</div>
@@ -126,11 +131,12 @@
   }
   function book(w,c) {
     const n=W.progress(c),type=w.harvests%5;
-    const label=c.pending?'あたらしい なかま！':W.eggs[type]+' たまご';
+    const label=c.pending?(w.book[w.lastPet]?.visits>1?'いろが かわったよ！':'あたらしい なかま！'):W.eggs[type]+' たまご';
     return `<div class="rw-nest">${c.pending?pet(w,w.lastPet):A.egg(type,n)}
       <div><h2>${label}</h2>${c.pending?btn('friend:'+w.lastPet,esc(petName(w,w.lastPet))+'に あう','rw-main'):'あと '+(3-n)+'きょうかで うまれるよ！<br>5もんずつ、べつの きょうかで あたためよう。'}</div></div>
       ${supplies(c)}${btn('start',nextLabel()+' →','rw-main')}
       <h2>いきものずかん ・ ${w.book.filter(Boolean).length} / ${w.book.length}</h2>
+      <p class="rw-note">${w.book.every(Boolean)?'★ みんな そろったね！ ずかん はかせだ！<br>':''}${w.harvests?'すきな こを おして、にわに よんでね。':'まずは しろい たまごを あたためよう。'}</p>
       <div class="rw-book">${w.book.map((entry,i)=>entry?btn('friend:'+i,pet(w,i)+esc(petName(w,i))+(i===w.companion?'<small>いっしょ</small>':'')):'<div>'+A.egg(i%5)+'<span>'+W.eggs[i%5]+' たまご</span></div>').join('')}</div>
       <p>おなじ こが また うまれると いろが かわるよ。</p>`;
   }
@@ -140,7 +146,7 @@
       ${tag(W.eggs[i%5]+' たまご ・ '+b.visits+'かいめ')}
       <h2>${W.animals[i][0]}</h2><p>${W.animals[i][1]}</p>
       <label>なまえ <input id="rw-name" maxlength="12" placeholder="${W.animals[i][0]}" value="${esc(b.name)}" autocomplete="off"></label>
-      <div class="rw-bar">${btn('name','なまえを ほぞん','rw-main')}${w.companion===i?'<span>いま にわに いるよ</span>':btn('companion','にわに よぶ')}</div>
+      <div class="rw-bar">${btn('name','なまえを ほぞん','rw-main')}${w.companion===i?'<span>いま にわに いるよ</span>':btn('companion','ほぞんして にわに よぶ')}</div>
       <p class="rw-note" role="status"></p>`;
   }
   function eventScreen(w) {
@@ -267,13 +273,13 @@
         else {app.querySelector('.rw-note').textContent='さきに はなを えらんでね。';return;}
       }
     }else if(screen==='friend'){
-      if(key==='name'){
+      if(key==='name'||key==='companion'){
         w.book[activePet].name=W.name(app.querySelector('#rw-name').value);
+        if(key==='companion'){w.companion=activePet;home();return;}
         app.querySelector('#rw-name').value=w.book[activePet].name;
         app.querySelector('.rw-note').textContent=petName(w,activePet)+'、よろしくね！';
         save();return;
       }
-      if(key==='companion'){w.companion=activePet;home();return;}
     }else if(key==='find')find(w,i);
     save();draw(fresh);
     const feedback=app.querySelector('.rw-message:not(:empty)');
@@ -300,11 +306,12 @@
     let result;
     if(c.pending){
       const id=w.lastPet;
+      const repeated=w.book[id].visits>1;
       result=`<div class="rw-hatch">${A.rainbow}${pet(w,id)}${A.flower(w.lastFlower)}</div>
         <h2>にじが もどった！</h2>
-        <b>${esc(petName(w,id))}が うまれたよ！</b>
-        <p>${W.flowers[w.lastFlower]}も さいたよ。</p>
-        ${btn('friend:'+id,'なまえを つける')}`;
+        <b>${esc(petName(w,id))}が ${repeated?'いろを かえて もどったよ！':'うまれたよ！'}</b>
+        <p>${W.flowers[w.lastFlower]}${w.bonus?'と にじの はな':''}が さいたよ。</p>
+        ${btn('friend:'+id,repeated?'あいに いく':'なまえを つける')}`;
     }else{
       const message=repeatSubject?'もう いちど できたね！ べつの きょうかに すすもう。':W.supplies[index]+'を みつけた！';
       result=`<div class="rw-nest">${A.egg(w.harvests%5,progress)}
@@ -313,9 +320,25 @@
     app.querySelector('.result-panel')?.insertAdjacentHTML('afterbegin','<section class="rw rw-result">'+result+'</section>');
     app.querySelector('.result-panel')?.scrollIntoView?.({block:'start'});
   };
+  const cheered=new WeakMap();
+  function celebrateReturn(w,s,english){
+    if(cheered.get(s)===s.n)return;
+    cheered.set(s,s.n);
+    const key=english?['en',s.level,s.word?.[0]]:[subject,q.i,q.id||q.text,q.answer];
+    const helped=s.wrong||s.help;
+    const recovered=W.remember(w,JSON.stringify(key),helped);
+    if(recovered||helped)save();
+    if(recovered){
+      const status=app.querySelector(english?'#englishFeedback':'#feedback');
+      status?.insertAdjacentHTML('beforeend','<span class="rw-cheer rw-comeback">★ まえの もんだい、こんどは ヒントなしで できたね！</span>');
+      app.querySelector('.answer-duo')?.classList.add('rw-delight');
+    }
+  }
   function strip(english,answered=false){
     const w=getWorld(),s=english?englishSession:session;
-    if(!w?.story||!s||view!=='quiz'||s.rewarded||s.n>=5)return;
+    if(!w||!s||view!=='quiz'||s.rewarded||s.n>=5)return;
+    if(answered && s.done)celebrateReturn(w,s,english);
+    if(!w.story)return;
     const kind=english?'en':subject;
     const id=W.chapter(kind,s.n);
     if(id<0)return;

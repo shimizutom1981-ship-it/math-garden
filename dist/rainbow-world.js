@@ -45,6 +45,7 @@ const RainbowWorld = (() => {
       return count(pet?.visits) ? {visits:count(pet.visits),name:name(pet.name)} : null;
     });
     const companion = index(r.companion,animals.length);
+    const lastPet=index(r.lastPet,animals.length);
     const stock = flowers.map((_,i)=>count(r.stock?.[i]));
     const available = stock.slice();
     const plots = Array.from({length:12},(_,i)=>{
@@ -55,12 +56,13 @@ const RainbowWorld = (() => {
     return {
       version:1, book, companion:book[companion]?companion:-1, stock, plots,
       seed:Math.max(0,index(r.seed,4)), harvests:count(r.harvests),
-      lastRound:Number.isSafeInteger(r.lastRound) && r.lastRound>=0 ? r.lastRound : -1,
-      lastFlower:index(r.lastFlower,flowers.length), lastPet:index(r.lastPet,animals.length),
+      lastRound:book[lastPet] && Number.isSafeInteger(r.lastRound) && r.lastRound>=0 ? r.lastRound : -1,
+      lastFlower:Math.max(0,index(r.lastFlower,4)), lastPet, bonus:r.bonus===true,
       stamps:events.map((_,i)=>!!r.stamps?.[i]), day:stamp(r.day), visit:stamp(r.visit),
       // Two columns for each of the ten jobs and the three teacher subjects.
       rounds:Array.from({length:13},(_,i)=>[0,1].map(l=>count(r.rounds?.[i]?.[l]))),
       badges:count(r.badges)&1023, lessons:count(r.lessons),
+      review:Array.isArray(r.review)?Array.from(r.review).filter(k=>typeof k==='string'&&k.length<=128).slice(-20):[],
       story:r.story!==false
     };
   }
@@ -92,7 +94,8 @@ const RainbowWorld = (() => {
     w.companion=w.lastPet=id;
     w.lastFlower=w.seed;
     grow(w,w.seed);
-    if(rainbowPair(w))grow(w,4);
+    w.bonus=rainbowPair(w);
+    if(w.bonus)grow(w,4);
     w.seed=(w.seed+1)%4;
     w.harvests++;
     return true;
@@ -114,9 +117,21 @@ const RainbowWorld = (() => {
     if(order[0]===schedule(block-1)[5])[order[0],order[1]]=[order[1],order[0]];
     return order[day%6];
   }
+  // Only remember the most recent helped questions. This does not change
+  // learning scores, the order of questions or the rewards for a set.
+  function remember(w,key,helped){
+    if(!key || key.length>128)return false;
+    const seen=w.review.indexOf(key);
+    if(seen>=0)w.review.splice(seen,1);
+    if(helped){
+      w.review.push(key);
+      if(w.review.length>20)w.review.shift();
+    }
+    return seen>=0&&!helped;
+  }
   function progress(c) {return subjects.filter(k=>c.done.includes(k)).length}
   function chapter(kind,n) {
     return chapters.findIndex(([, , ,s,start,length])=>subjects[s]===kind && n>=start && n<start+length);
   }
-  return {read,name,lessons,subjects,supplies,flowers,eggs,animals,chapters,events,seasons,loose,place,move,rainbowPair,hatch,eventFor,progress,chapter};
+  return {read,name,lessons,subjects,supplies,flowers,eggs,animals,chapters,events,seasons,loose,place,move,rainbowPair,hatch,eventFor,remember,progress,chapter};
 })();

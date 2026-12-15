@@ -47,3 +47,13 @@ assert.equal(run('person().rainbow.harvests'),2);
 assert.equal(run('person().rainbow.stock[4]'),1);
 assert.equal(run('person().rainbow.book[0].name'),'みみ');
 console.log('PASS real 15-question cycle, no duplicate rewards, profile isolation, persistence, valid completion, replay rejection, next cycle');
+
+// Free subject selection: the default continuation should skip a finished subject.
+run("data.current=1;home();practiceFlow().freeChoice=true");
+complete('en');complete('jp');
+assert.equal(run('practiceFlow().next'),'math');
+run('nextSubjectPractice()');
+assert.equal(run('view'),'quiz');
+assert.equal(run('subject'),'math');
+assert.equal(run('person().rainbow.harvests'),0);
+console.log('PASS free-choice English, then Japanese, continues to the remaining math set');

@@ -270,3 +270,26 @@ body:has(.rw-home,.rw-page,.rw-result,#tileRewardFrame) .brand{flex:none;white-s
   height:clamp(450px, calc(100dvh - 78px), 850px)!important;
   scroll-margin-top:72px;
 }
+.rw-home .subject-home-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.rw-home .subject-home-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;padding:5px 2px;min-height:50px}
+.rw-home .subject-home-card strong{font-size:clamp(14px,3.4vw,18px)}
+.rw-home .subject-home-card span{font-size:19px}
+.rw-home .subject-home-card small{display:none}
+#app:has(.rw-home)>.subject-home>p:not(:last-child){display:none}
+.rw-comeback{display:block;background:#fff1bd;padding:5px 10px;border-radius:12px}
+.rw-delight{box-shadow:0 0 0 4px #ffd77d,0 0 30px #ffc866}
+
+.rw-no-voice .garden-story button[onclick^="speak("],
+.rw-no-voice .board button[onclick="speakQuestion()"]{display:none}
+@media(max-width:460px){
+  .rw-home .subject-home-card{flex-direction:column;gap:0}
+  .result-panel:has(.rw-result) [aria-label="きょうの はなたば"]{padding:12px 6px}
+  .result-panel:has(.rw-result) [aria-label="きょうの はなたば"] h2{font-size:18px;text-wrap:balance}
+}
+/* Fallback for tablet browsers without CSS typed arithmetic. */
+@supports not (transform:scale(calc(100px / 100px))){
+  .rw-land .rw-pet>.pet-scene{transform:translateX(-50%) scale(.92)}
+  @container (max-width:590px){.rw-land .rw-pet>.pet-scene{transform:translateX(-50%) scale(.64)}}
+  @container (max-width:430px){.rw-land .rw-pet>.pet-scene{transform:translateX(-50%) scale(.46)}}
+  @container (max-width:330px){.rw-land .rw-pet>.pet-scene{transform:translateX(-50%) scale(.37)}}
+}
