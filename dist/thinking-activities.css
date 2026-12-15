@@ -27,3 +27,15 @@
 .th-rest .th-groups,.th-check .th-groups{gap:5px;margin:4px 0}
 .th-rest .th-groups>span,.th-check .th-groups>span{padding:3px 6px;font-size:15px;white-space:nowrap}
 .th-check .th-groups>.th-left{background:#fff1bc;border-style:dashed}
+
+.th-pattern-unit {
+ display: inline-flex;
+ gap: inherit;
+ align-items: center;
+ border-radius: 9px;
+}
+.board:has(#hint:not(.hidden)) .th-pattern-unit {
+ outline: 3px solid #246448;
+ outline-offset: 1px;
+ background: #fff3bd;
+}

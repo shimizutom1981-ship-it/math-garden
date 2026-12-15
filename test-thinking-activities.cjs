@@ -8,6 +8,9 @@ for(const d of C.defs)for(const [stage,bank] of C.banks[d.id].entries()){
   items++;assert.ok(!ids.has(q.id));ids.add(q.id);
   if(q.choices){const keys=q.choices.map(x=>Array.isArray(x)?x[0]:x);assert.equal(new Set(keys).size,keys.length,q.id);assert.equal(keys.filter(x=>x===q.answer).length,1,q.id)}
   if(q.thinkingKind==='pattern'){
+   const group=q.visualHTML.match(/<span class="th-pattern-unit">(.*?)<\/span>/)[1];
+   const expected=q.meta.sequence.slice(0,q.meta.pattern.length).map(n=>C.tile(q.meta.kind,n)).join('');
+   assert.equal(group,expected);
    const {pattern,sequence}=q.meta;const offsets=pattern.map((_,offset)=>offset).filter(offset=>sequence.every((x,i)=>x===pattern[(i+offset)%pattern.length]));
    assert.ok(offsets.length);assert.ok(offsets.every(offset=>pattern[(sequence.length+offset)%pattern.length]===q.answer));
   }
@@ -46,6 +49,19 @@ for(const d of C.defs)for(const [stage,bank] of C.banks[d.id].entries()){
  }
 }
 console.log('PASS '+items+' new items: independent arithmetic, remainders, schedules, patterns, unique answers, kana and English');
+for(const [stage,bank] of C.banks.gardenDetective.entries()){
+ for(const [index,source] of bank.entries()){
+  const positions=new Set();
+  for(const roll of [0,0.4,0.9]){
+   const rolls=[(index+0.5)/bank.length,roll,roll,roll,roll];
+   const item=C.pick('gardenDetective',stage,[],()=>rolls.shift());
+   assert.equal(item.id,source.id);
+   assert.deepEqual([...item.corrections].sort(),[...source.corrections].sort());
+   positions.add(item.corrections.indexOf(item.meta.correct));
+  }
+  assert.equal(positions.size,3);
+ }
+}
 const setup=fs.readFileSync('test-foundations.cjs','utf8').split("if(process.argv.includes('--inspect'))")[0];
 new Function('require',setup+String.raw`
 const T=run('ThinkingActivities'),C=run('ThinkingContent'),def=id=>P.defs.find(d=>d.id===id),btn=()=>document.createElement('button');
@@ -132,9 +148,11 @@ c.speak=originalSpeak;
 console.log('PASS age limits, first-attempt accounting, one interactive early item per gentle set, reversible touch and kana cards');
 for(const id of ['gardenDetective','gardenEvidence']){
  focus(id,0,0,2);q=run('q');assert.ok(q.interactive);const s=P.skill(run('person()'),def(id)),before=s.total;
+ const initialOrder=q.corrections?.slice();
  T.select(q.responseChoices.findIndex(x=>x!==q.responseAnswer));T.submit(btn());assert.equal(q.phase,1);assert.equal(s.total,before);
  T.detail(0);T.submit(btn());assert.equal(s.total,before+1);assert.equal(run('session.done'),false);assert.equal(q.phase,0);
  T.select(q.responseChoices.indexOf(q.responseAnswer));T.submit(btn());T.back();assert.equal(q.phase,0);T.submit(btn());
+ assert.deepEqual(q.corrections,initialOrder);
  T.detail(id==='gardenEvidence'?q.evidence:q.corrections.indexOf(q.meta.correct));T.submit(btn());assert.equal(run('session.done'),true);T.submit(btn());assert.equal(s.total,before+1);assert.equal(s.stages[0].recent.at(-1).ok,0);
 }
 focus('gardenPattern',2,0,2);q=run('q');T.select(q.choices.indexOf(q.answer));T.submit(btn());assert.equal(run('session.done'),true);
