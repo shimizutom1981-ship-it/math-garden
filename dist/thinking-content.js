@@ -44,8 +44,12 @@ function add(id,stage,q){q.skill=id;q.stage=stage;banks[id][stage].push(q)}
 for(let stage=0;stage<3;stage++)for(let pair=0;pair<3;pair++)for(let end=0;end<4;end++){
  const pattern=stage===2?[pair,pair,(pair+1)%3]:[pair,(pair+1)%3],sequence=Array.from({length:(stage===2?6:4)+end%2},(_,i)=>pattern[(i+Math.floor(end/2))%pattern.length]);
  const answer=pattern[(sequence.length+Math.floor(end/2))%pattern.length],kind=stage===1?'shape':'flower',choices=[...new Set(pattern)];
+ const tiles=sequence.map(n=>tile(kind,n));
+ const firstGroup=tiles.slice(0,pattern.length).join('');
+ const following=tiles.slice(pattern.length).join('');
  add('gardenPattern',stage,base('pattern','pattern-'+stage+'-'+pair+'-'+end,{text:'つぎは どれ？ もようの つづきを つくろう。',hint:'さいしょから、くりかえしている ならびを たしかめよう。',answer,choices,meta:{pattern,sequence,kind},
-  visualHTML:'<div class="th-pattern">'+sequence.map(n=>tile(kind,n)).join('')+'<span class="th-blank">？</span></div>',choicePictures:Object.fromEntries(choices.map(n=>[n,tile(kind,n)])),reviewText:'おなじ ならびが くりかえされているね。',reviewHTML:'<div class="th-pattern">'+[...sequence,answer].map(n=>tile(kind,n)).join('')+'</div>'}));
+  visualHTML:'<div class="th-pattern"><span class="th-pattern-unit">'+firstGroup+'</span>'+following+'<span class="th-blank">？</span></div>',
+  choicePictures:Object.fromEntries(choices.map(n=>[n,tile(kind,n)])),reviewText:'おなじ ならびが くりかえされているね。',reviewHTML:'<div class="th-pattern">'+[...sequence,answer].map(n=>tile(kind,n)).join('')+'</div>'}));
 }
 for(const [stage,op,facts] of [[0,'＋',[[23,18],[34,27],[46,15],[27,16],[35,28],[48,24]]],[1,'−',[[42,17],[53,28],[61,24],[74,36],[82,45],[93,57]]]]){
  for(const [a,b] of facts)for(const error of ['ok','tens','ones']){
@@ -129,7 +133,16 @@ for(let stage=0;stage<2;stage++)for(const animal of animals)for(const place of p
  const tokens=stage?['The '+animal[0],'is',place[0]+' the table.']:['The '+animal[0],'is '+place[0]+' the table.'];
  add('gardenEnglishBuild',stage,{id:'thinking-en-build-'+stage+'-'+animal[0]+'-'+place[0],thinkingKind:'englishBuild',tokens,answer:tokens.join(' '),meaning:animal[1]+'が つくえの '+place[1]+'に いる',visualHTML:scene(animal,place),hint:'だれが → is → どこに、の じゅんに ならべよう。'});
 }
-function pick(id,stage,seen=[],rng=Math.random){const bank=banks[id][stage];let pool=bank.filter(q=>!seen.includes(q.id));if(!pool.length)pool=bank;const q=JSON.parse(JSON.stringify(pool[Math.floor(rng()*pool.length)]));seen.push(q.id);if(q.choices)q.choices=shuffle(q.choices,rng);return q}
+function pick(id,stage,seen=[],rng=Math.random){
+ const bank=banks[id][stage];
+ let pool=bank.filter(q=>!seen.includes(q.id));
+ if(!pool.length)pool=bank;
+ const q=JSON.parse(JSON.stringify(pool[Math.floor(rng()*pool.length)]));
+ seen.push(q.id);
+ if(q.choices)q.choices=shuffle(q.choices,rng);
+ if(q.corrections)q.corrections=shuffle(q.corrections,rng);
+ return q;
+}
 const api={defs,banks,storyChoices,match,hidden,assemble,tile,objectPicture,pick,shuffle,esc,time};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.ThinkingContent=api;
 })(typeof globalThis==='object'?globalThis:this);
