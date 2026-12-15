@@ -13,31 +13,19 @@ const RainbowArt = (() => {
   const branch='<path d="M-10 4L-5 -32 -28 -62 -20 -66 0 -46 19 -77 25 -69 6 -35 11 4Z" fill="#925843"/>';
   const tree=branch+dot(-22,-67,29,'#3f9570')+dot(26,-62,23,'#408c62')+dot(14,-83,35,'#64ad60')+dot(-22,-89,28,'#76b95d')+dot(-6,-108,25,'#97c85d')+
     [[-22,-80],[14,-99],[25,-63],[-3,-52]].map(([x,y])=>dot(x,y,6,'#ec7052')+dot(x-2,y-2,1.8,'#fff2cd')).join('');
-  const pine='<path fill="#387e67" d="M-4 0v-10h-17l12-18h-8l11-17h-6L0-66 13-45h-7l11 17h-7l12 18H4V0Z"/><path fill="#5ea677" d="M0-66v56h-21l12-18h-8l11-17h-6Z"/>';
   const cottage='<path fill="#ffe8b0" d="M0 0V-58L46-89 96-58V0Z"/><path fill="#bd6b48" d="M70-69v-31h15v43Z"/><path fill="#cf5a46" d="M-10-54Q25-83 43-103Q77-68 105-57L100-48 46-82 -6-44Z"/><path fill="#f88d52" d="M-10-54Q27-89 43-103Q77-68 105-57L47-89Z"/><path fill="#8f5237" d="M32 0v-24a14 14 0 0 1 28 0V0Z"/>'+dot(53,-13,2.5,'#ffe074')+dot(45,-57,10,'#fffaf0')+dot(45,-57,7,'#68b4c4')+
     [16,78].map(x=>`<rect fill="#66a2a9" stroke="#fff9db" stroke-width="4" x="${x-8}" y="-36" width="16" height="21" rx="6"/>`).join('');
   const bushes=(x,y,c)=>at(x,y,1,dot(0,0,21,c)+dot(22,-5,31,c)+dot(57,4,24,c));
   const rainbow=svg(arch()+at(15,60,.46,cloud)+at(104,59,.42,cloud),120,76);
   function meadow(night,rain,win){
-    const sky=night?'#364877':rain?'#9bc7d7':'#a3def0';
-    return svg(`<path fill="${sky}" d="M0 0H640V300H0Z"/>`+
-      (night?repeat(16,i=>star(i*69%640,i*39%103,.25+i%3/8,'#ffeab0'))+dot(486,48,26,'#fff2b0')+dot(496,39,23,sky):
-      dot(496,53,35,'#ffed9c')+dot(496,53,27,'#ffce56'))+
-      (win?at(181,10,2.25,arch()):'')+
-      at(146,44,1.12,cloud)+at(421,62,1.15,cloud)+at(574,22,.65,cloud)+
-      '<path fill="#82c3b4" d="M0 130Q90 40 180 120Q260 60 365 120Q519 22 640 120V200H0Z"/>'+
-      '<path fill="#69b396" d="M0 174Q152 72 328 147Q560 60 640 147V200H0Z"/>'+
-      repeat(16,i=>at(i*45,163+(i*47)%19,.63+i%4/8,pine))+
-      '<path fill="#a4d576" d="M0 143Q140 160 300 141T640 138V300H0Z"/>'+
-      '<path fill="#ffe1a6" d="M540 136Q342 151 380 180Q427 214 202 300H434Q540 212 430 177Q386 154 550 140Z"/>'+
-      at(498,145,.97,cottage)+bushes(575,151,'#69ad61')+bushes(452,153,'#589e5f')+
-      at(33,174,1.55,tree)+at(133,150,.82,tree)+at(632,163,1.12,tree)+
-      '<path fill="#c6e486" d="M0 217Q110 184 280 209Q513 171 640 200V300H0Z"/>'+
-      repeat(50,i=>at((i*179)%637,163+(i*33)%135,.5+i%3/5,'<path fill="#8aba63" d="M0 0L-4-7 2-3 6-9 5 0Z"/>'))+
-      repeat(9,i=>at(11+i*77,274+(i*31)%27,.34,blossom(i%3)))+
-      bushes(-4,279,'#6eae61')+bushes(581,297,'#6eae61')+
-      (night?'<rect width="640" height="300" fill="#1a355c" opacity=".22"/>':'')+
-      (rain?repeat(38,i=>`<path d="M${i*87%640} ${i*29%160}l-4 10" stroke="#e2fcff" stroke-width="3" stroke-linecap="round"/>`):''),640,300);
+    // One painted field, with the existing weather, clock and reward layers.
+    const tint=night?'#132352':rain?'#4f708e':'none';
+    const sky=night?repeat(22,i=>star(150+i*79%437,8+i*37%105,.26+i%3/8,'#fff6bf'))+
+      '<path d="M483 22a24 24 0 1 0 20 34A25 25 0 0 1 483 22" fill="#fff4bd"/>':'';
+    const drops=rain?repeat(46,i=>`<path d="M${i*87%640} ${i*29%212}l-4 10" stroke="#e2fcff" stroke-width="3" stroke-linecap="round"/>`):'';
+    return svg('<image href="./art/meadow.webp" width="640" height="340" preserveAspectRatio="xMidYMid slice"/>'+
+      `<rect width="640" height="340" fill="${tint}" opacity="${night?.6:.28}"/>`+
+      sky+drops+(win?at(253,12,1.86,arch()):''),640,340);
   }
   function blossom(f) {
     const petals=['#ffc23c','#fa797d','#7e99ee','#fffdf0'];
