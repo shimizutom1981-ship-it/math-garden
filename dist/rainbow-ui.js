@@ -46,6 +46,8 @@
     return `<div class="rw-land">
       ${A.meadow(hour<6||hour>=18,id===0&&available,c.pending)}
       ${btn('plot',plants||A.seed,'rw-patch '+(!plants?'empty':''),'aria-label="はなばたけを ひらく"')}
+      ${btn('closet',avatarArt(),'fg-traveller','aria-label="じぶんの きせかえ"')}
+      ${btn('stroll','おさんぽ','fg-stroll','aria-label="にわっちと おさんぽ"')}
       ${btn('pat',petArt(FRIENDS[0],false),'rw-pet rw-hero '+(wasAway?'returning':hour<10?'sleepy':''),'aria-label="にわっちを なでる"')}
       ${btn('book',egg,'rw-egg','aria-label="'+(c.pending?'うまれた なかまに あう':'たまごを みる')+'"')}
       ${w.companion>=0&&(!c.pending||w.companion!==w.lastPet)?btn('friend:'+w.companion,pet(w,w.companion),'rw-pal','aria-label="'+esc(petName(w,w.companion))+'に あう"'):''}
@@ -220,11 +222,17 @@
     const lines=['なでなで、だいすき！','えへへ、おはなを あたまに のせちゃった。','つぎは きみが せんせいに なってね。','くすぐったいよー！'];
     const line=person().name+'、'+lines[patCount++%lines.length];
     app.querySelector('.rw-bubble').textContent=line;
-    speak(line);
     const el=app.querySelector('.rw-hero');
     el.classList.remove('sleepy','returning');
     el.classList.toggle('rw-prank',patCount%4===2);
-    if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)el.animate?.([{translate:'0 0'},{translate:'0 -14px',rotate:'8deg'},{translate:'0 0'}],{duration:450});
+    if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+      el.querySelector('.fg-fur')?.animate?.([
+        {transform:'rotateY(0)'},
+        {transform:'translateY(-12%) rotateY(165deg)',offset:.36},
+        {transform:'translateY(-4%) rotateY(195deg)',offset:.71},
+        {transform:'rotateY(360deg)'}
+      ],{duration:790,easing:'ease-in-out'});
+    }
     speak(line);
   }
   function startSet(c){
@@ -244,6 +252,8 @@
     let fresh=false;
     if(key==='home'){home();return;}
     if(key==='pat'){pat();return;}
+    if(key==='closet'){avatarRoom();return;}
+    if(key==='stroll'){ForestWalk.open();return;}
     if(key==='start'||key==='adventure'){startSet(c);return;}
     if(key==='narrate'){
       speak('きえた にじを とりもどそう。'+W.chapters.map(([name,prompt,end,s])=>name+'。'+(c.done.includes(W.subjects[s])?end:prompt)).join('。'));return;

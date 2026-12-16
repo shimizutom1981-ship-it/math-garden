@@ -27,7 +27,7 @@ function friendState(id){
 function selectedFriend(){friendState();return FRIENDS.find(f=>f.id===game().activeFriend)}
 function petLevel(){return 1+Math.floor(friendState().growth/3)}
 function selectFriend(id){if(!FRIENDS.some(f=>f.id===id&&mainPetLevel()>=f.at))return;game().activeFriend=id;friendState();save();petRoom()}
-function friendPicker(){friendState();return '<div class="friend-picker">'+FRIENDS.map(f=>mainPetLevel()>=f.at?`<button class="sub" aria-pressed="${game().activeFriend===f.id}" onclick="selectFriend('${f.id}')">${f.icon} ${f.name}<small>レベル ${f.id==='main'?mainPetLevel():1+Math.floor(game().friends[f.id].growth/3)}</small></button>`:`<div class="friend-locked">🔒 ${f.icon}<small>にわっちが レベル${f.at}で あえるよ</small></div>`).join('')+'</div>'}
+function friendPicker(){friendState();return '<div class="friend-picker">'+FRIENDS.map(f=>mainPetLevel()>=f.at?`<button class="sub" aria-pressed="${game().activeFriend===f.id}" onclick="selectFriend('${f.id}')">${petArt(f,false)} ${f.name}<small>レベル ${f.id==='main'?mainPetLevel():1+Math.floor(game().friends[f.id].growth/3)}</small></button>`:`<div class="friend-locked">🔒 ${f.icon}<small>にわっちが レベル${f.at}で あえるよ</small></div>`).join('')+'</div>'}
 
 const PET_FOODS=[
  {id:'apple',name:'りんご',emoji:'🍎',reaction:'しゃきしゃき！ おいしいね！',motion:'pet-fed'},
@@ -37,20 +37,6 @@ const PET_FOODS=[
 PET_FOODS.push(...(window.NiwatchiContent?.foods||[]));
 function petWish(){return '<aside class="pet-wish"><strong>🌱 にわっちから おねがい</strong><p>いっしょに おはなを そだてよう！<br>すきな ステージを 5もん やると、おはなが ひとつ さくよ。</p><div aria-label="そだてた おはな">'+ '🌷'.repeat(Math.min(12,Math.max(0,Number(person().flowers)||0)))+'</div><small>そだてた おはな：'+(Number(person().flowers)||0)+'こ · いつ あそびに きても だいじょうぶ</small></aside>'}
 function petLevelBadge(){const g=friendState(),lv=petLevel();return `<div class="pet-level-badge">${lv>=100?'🌈':'🌱'} レベル <b>${lv}</b></div><div class="pet-growth-track" role="progressbar" aria-label="つぎのレベルまでのせいちょう" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${g.growth%3}"><span style="width:${g.growth%3/3*100}%"></span></div><p>レベル ${lv+1} まで、あと ${3-g.growth%3}かい ごはんを あげよう！</p>`}
-
-let rainbowSilhouetteNumber=0;
-function friendSilhouette(id,level){
- if(id==='main')return '';
- const paths={
- momo:'M90 30C114 0 149 19 143 48C183 42 197 80 167 100C197 125 170 164 139 150C131 185 90 192 76 157C42 180 10 151 29 122C-5 110 0 67 36 64C23 31 61 5 90 30Z',
- sora:'M39 144C-8 142-8 84 29 78C25 39 69 21 92 50C119 17 164 42 156 77C197 74 203 139 160 145Z',
- hoshi:'M90 8Q96 8 100 20L119 61L164 65Q180 66 167 80L134 112L143 158Q147 174 132 167L90 144L48 167Q33 174 37 158L46 112L13 80Q0 66 16 65L61 61L80 20Q84 8 90 8Z'
- };
- const gradient=level>=100?'friend-rainbow-'+ ++rainbowSilhouetteNumber:'';
- const defs=gradient?`<defs><linearGradient id="${gradient}" x2="1" y2="1"><stop stop-color="#ffd3e5"/><stop offset=".35" stop-color="#ffe5a3"/><stop offset=".65" stop-color="#bfe9ff"/><stop offset="1" stop-color="#e1caff"/></linearGradient></defs>`:'';
- const outline={momo:'#c883a5',sora:'#83aabc',hoshi:'#d7ac52'}[id];
- return `<svg class="friend-silhouette" viewBox="0 0 180 180" aria-hidden="true">${defs}<path d="${paths[id]}" fill="${gradient?'url(#'+gradient+')':'var(--pet-fill)'}" stroke="${outline}" stroke-width="4" stroke-linejoin="round"/></svg>`;
-}
 
 function petCostume(equipped){
  const parts={hat:'',bow:'',badge:'',hand:'',necklace:''};
@@ -63,14 +49,7 @@ function petCostume(equipped){
 function petArt(friend=selectedFriend(),interactive=true){
  const state=friendState(friend.id);
  if(!state)return '';
- const level=1+Math.floor(state.growth/3),growth=Math.min(12,state.growth),season=Math.floor((level-1)/5);
- const hue=(42+growth+season*29+FRIENDS.indexOf(friend)*65)%360;
- const fill=level>=100?'linear-gradient(135deg,#ffd3e5,#ffe5a3,#d8f3bc,#bfe9ff,#e1caff)':`hsl(${hue},78%,${72-growth*.4}%)`;
- const leaf=friend.id!=='main'?friend.icon:growth>=12?['🌸','🌻','🌺','🌼','🌷'][season%5]:growth>=9?'🌷':growth>=6?'🌿':'🌱';
- const costume=petCostume(state.equipped);
- const controls=interactive?`role="button" tabindex="0" onclick="petNiwatchi()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();petNiwatchi()}"`:'role="img"';
- const label=`レベル${level}の ${friend.name}${interactive?'を なでる':''}`;
- return `<span class="pet-scene ${level>=100?'pet-rainbow':''}" ${controls} aria-label="${label}"><span class="pet-body friend-${friend.id}" style="--scale:${.83+growth*.022};--pet-fill:${fill};background:var(--pet-fill);">${friendSilhouette(friend.id,level)}<span class="pet-leaf" style="transform:scale(${.75+growth*.035})">${leaf}</span>${costume.hand}${costume.necklace}<span class="pet-face">• •</span><span class="pet-mouth"></span><span class="cheek left"></span><span class="cheek right"></span>${costume.hat}${costume.bow}</span>${costume.badge}</span>`;
+ return ForestArt.pet(friend,1+Math.floor(state.growth/3),state.equipped,avatarState(),interactive);
 }
 let musicCtx=null,musicTimer=null,musicNodes=[],musicGeneration=0;
 if(typeof data.music!=='boolean')data.music=true;
@@ -198,9 +177,8 @@ function petReaction(motion,emoji){
  scene.classList.remove('pet-fed','pet-hop','pet-dance','pet-petted','pet-evolved');
  scene.querySelector('.feed-hearts')?.remove();
  void scene.offsetWidth;scene.classList.add(motion);
- const face=scene.querySelector('.pet-face');if(face)face.textContent='⌒ ⌒';
  const hearts=document.createElement('span');hearts.className='feed-hearts';hearts.textContent=emoji;hearts.setAttribute('aria-hidden','true');scene.appendChild(hearts);
- petReactionTimer=setTimeout(()=>{scene.classList.remove(motion);hearts.remove();if(face)face.textContent='• •'},1800);
+ petReactionTimer=setTimeout(()=>{scene.classList.remove(motion);hearts.remove()},1800);
 }
 function petNiwatchi(){
  if(view!=='pet')return;
@@ -212,35 +190,35 @@ function feedPet(id='apple'){
  let g=game(),pet=friendState(),before=petLevel(),oldMain=mainPetLevel();
  if(g.coins<10||pet.growth>=Number.MAX_SAFE_INTEGER)return;
  g.coins-=10;pet.growth++;
- friendState();save();let levelUp=petLevel()>before,evolved=before<100&&petLevel()>=100;
- petRoom(evolved?'🌈 おめでとう！ レベル100！ にじいろの '+selectedFriend().name+'に しんかしたよ！':food.emoji+' '+food.reaction+(levelUp?' ✨ レベルアップ！':' せいちょうしたよ！'));
+ friendState();save();const levelUp=petLevel()>before;
+ const unlocked=ForestArt.unlock(oldMain,mainPetLevel());
+ const evolved=before<100&&petLevel()>=100;
+ petRoom(unlocked||(evolved?'🌈 おめでとう！ レベル100！':food.emoji+' '+food.reaction+(levelUp?' ✨ レベルアップ！':' せいちょうしたよ！')));
  const joined=FRIENDS.find(f=>f.id!=='main'&&oldMain<f.at&&mainPetLevel()>=f.at);
- if(joined){const status=app.querySelector('.game-status');if(status)status.textContent+=' '+joined.icon+' '+joined.name+'が あそびに きたよ！'}
+ if(joined){const status=app.querySelector('.game-status');if(status)status.textContent+=' '+joined.icon+joined.name+'が きたよ！'}
  playFeedSound(levelUp);petReaction(evolved?'pet-evolved':food.motion,evolved?'🌈 ✨ 🌈':levelUp?'✨ 🌸 ✨':'♥ '+food.emoji+' ♥');
 }
 const feedingStyle=document.createElement('style');
 feedingStyle.textContent=`
 .pet-room-cast{display:flex;align-items:center;justify-content:center;width:100%;min-height:240px;gap:4px}.pet-room-cast>.pet-scene{flex:1;min-width:0}.pet-company{display:flex;flex-direction:column;gap:3px;flex-shrink:0}.pet-companion{position:relative;background:#ffffffa8;border:1px solid #d6e2c6;border-radius:14px;width:84px;height:77px;padding:0;overflow:hidden}.pet-room-preview .pet-companion .pet-scene{position:absolute;left:0;top:0;width:84px;height:59px;min-height:0;margin:0;background:transparent;overflow:visible;pointer-events:none}.pet-companion .pet-body{scale:.3}.pet-companion .pet-badge{font-size:15px;bottom:0;right:5px}.pet-companion>.pet-companion-name{position:absolute;bottom:3px;left:0;right:0;font-size:11px}.pet-companion:focus-visible{outline:3px solid #739654}.pet-room-preview .pet-company:empty{display:none}@media(max-width:650px){.pet-room-preview .pet-room-cast{position:absolute;left:0;top:0;width:45%;height:205px;min-height:0;display:flex;flex-direction:column;gap:0}.pet-room-preview .pet-room-cast>.pet-scene{position:relative;left:auto;top:auto;width:100%;height:135px;min-height:135px;flex:none;margin:0}.pet-room-cast>.pet-scene>.pet-body{scale:.7}.pet-company{flex-direction:row;justify-content:center;width:100%;gap:1px}.pet-companion{width:32%;max-width:65px;height:65px}.pet-room-preview .pet-companion .pet-scene{width:100%;height:48px;min-height:0;top:0}.pet-companion .pet-body{scale:.23}.pet-companion>.pet-companion-name{font-size:9px}}
 
-.friend-silhouette{position:absolute;inset:-20px;width:180px;height:180px;overflow:visible;z-index:-1;filter:drop-shadow(0 7px 0 #9cac7d33)}.pet-body.friend-momo,.pet-body.friend-sora,.pet-body.friend-hoshi{isolation:isolate;border-color:transparent;background:transparent!important;box-shadow:none}.friend-momo .pet-leaf,.friend-sora .pet-leaf,.friend-hoshi .pet-leaf{display:none}.friend-sora .friend-silhouette{inset:-10px -28px;width:196px;height:170px}.friend-hoshi .friend-silhouette{inset:-25px;width:190px;height:190px}.friend-hoshi .pet-hat{top:-42px}.pet-rainbow .friend-silhouette{filter:drop-shadow(0 0 12px #e9c3ee)}
-
 .pet-room{position:fixed;inset:10px;z-index:50;max-width:none;height:auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin:0;padding:16px}.pet-room-top{flex-shrink:0;margin-bottom:10px}.pet-room-layout{display:grid;grid-template-columns:minmax(230px,42%) minmax(0,1fr);gap:20px;flex:1;min-height:0}.pet-room-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;background:#f1f5e9;border-radius:24px;padding:12px;overflow:hidden}.pet-room-preview h1{font-size:22px;margin:0 0 4px}.pet-room-preview .pet-scene{flex-shrink:1;min-height:220px;height:240px;width:100%;max-width:300px;margin:4px auto}.pet-room-preview .pet-level-badge{font-size:18px;padding:4px 16px}.pet-room-preview .pet-level-badge b{font-size:27px}.pet-room-preview .pet-growth-track{margin-top:6px;height:9px}.pet-room-level>p{font-size:13px;margin:6px 0}.pet-room-preview .game-status{min-height:2.6em;font-size:15px;margin:6px 0;line-height:1.3}.pet-room-preview .rainbow-title{font-size:16px;margin:0}.pet-room-controls{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:2px 10px 20px 4px;scrollbar-gutter:stable}.pet-room-controls h2{font-size:20px;margin:12px 0}.pet-room-controls .friend-picker{grid-template-columns:repeat(2,1fr);margin:8px 0}.pet-room-controls .wardrobe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pet-room-controls .pet-foods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pet-room-controls .pet-foods button{min-width:0;padding:10px 4px;min-height:100px}.pet-room-controls .shop-item{min-width:0}.pet-room-controls .shop-item button{min-height:48px}@media(max-width:650px){.pet-room{padding:10px;inset:5px}.pet-room-layout{grid-template-columns:1fr;grid-template-rows:205px minmax(0,1fr);gap:10px}.pet-room-preview{position:relative;padding:8px 8px 8px 46%;justify-content:center}.pet-room-preview .pet-scene{position:absolute;left:0;top:4px;width:45%;height:195px;min-height:195px;margin:0;overflow:visible}.pet-room-preview h1{font-size:17px}.pet-room-preview .game-status{font-size:13px}.pet-room-level>p{font-size:12px}.pet-room-controls .friend-picker{grid-template-columns:repeat(2,1fr)}}
 
 .friend-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.friend-picker button,.friend-locked{padding:12px 8px;border-radius:16px;min-height:80px}.friend-picker small{display:block;font-size:12px;margin-top:6px}.friend-picker [aria-pressed=true]{outline:3px solid #739654;background:#e1edce}.friend-locked{background:#f1f1e8;color:#666}@media(max-width:600px){.friend-picker{grid-template-columns:repeat(2,1fr)}}
-.rainbow-title{color:#77548e;font-size:23px;font-weight:800;margin-top:14px}.rainbow-title p{font-size:15px;font-weight:400}.pet-rainbow{background:radial-gradient(ellipse,#fff8ce,#f8e4ff 55%,#d9efff)}.pet-rainbow:before{content:'✧ ✨ ✧';position:absolute;top:25px;left:0;right:0;text-align:center;font-size:32px;color:#9f78c7;pointer-events:none}.pet-rainbow .pet-body{border-color:#c599d0;box-shadow:0 0 25px 10px #fff9,0 12px 0 #c3a1d644}.pet-evolved .pet-body{animation:petHop .6s ease-in-out 3}
+.rainbow-title{color:#77548e;font-size:23px;font-weight:800;margin-top:14px}.rainbow-title p{font-size:15px;font-weight:400}.pet-evolved .pet-body{animation:petHop .6s ease-in-out 3}
 .pet-level-badge{display:inline-flex;align-items:center;gap:10px;background:#fff0b8;color:#67511c;border:2px solid #e5c66e;border-radius:24px;padding:10px 24px;font-size:24px}.pet-level-badge b{font-size:40px}.pet-growth-track{height:14px;border-radius:12px;background:#e4e9d9;max-width:300px;margin:14px auto 0;overflow:hidden}.pet-growth-track span{display:block;height:100%;background:#84b75c;transition:width .4s}.subject-home-card.english{background:#e9efff;border-color:#b9c8e7}.subject-home{max-width:850px;margin:20px auto}.subject-home-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:28px 0}.subject-home-card{display:grid;place-items:center;gap:14px;min-height:190px;border:3px solid #bad2ad;border-radius:28px;background:#eaf2df}.subject-home-card.language{background:#fff0df;border-color:#e6c99e}.subject-home-card span{font-size:58px}.subject-home-card strong{font-size:32px}.subject-home-pet{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:18px;margin-top:24px}@media(max-width:500px){.subject-home-choices{gap:12px;grid-template-columns:1fr}.subject-home-card{min-height:145px;padding:14px}.subject-home-card strong{font-size:25px}.subject-home-card span{font-size:44px}}
 .pet-wish{background:#edf4e5;border:2px solid #d1dfbd;border-radius:22px;padding:18px 22px;margin:16px 0;color:#36513d}.pet-wish p{margin:8px 0}.pet-wish div{font-size:28px;overflow-wrap:anywhere}
 .pet-foods{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.pet-foods button{display:grid;gap:6px;min-width:130px;min-height:110px}.pet-foods span{font-size:36px}.pet-foods small{font-size:12px}
 .pet-scene[role=button]{cursor:pointer;touch-action:manipulation}.pet-scene:focus-visible{outline:4px solid #587e51;outline-offset:4px}
 .pet-hop .pet-body{animation:petHop .5s ease-in-out 3}.pet-dance .pet-body{animation:petDance .45s ease-in-out 4}.pet-petted .pet-body{animation:petMunch .6s ease-in-out 3}
-@keyframes petHop{0%,100%{transform:scale(var(--scale))}50%{transform:translateY(-22px) scale(var(--scale))}}
-@keyframes petDance{0%,100%{transform:rotate(-10deg) scale(var(--scale))}50%{transform:rotate(10deg) scale(var(--scale))}}
-.pet-body,.pet-leaf{transition:background .4s,transform .4s}
+@keyframes petHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10%)}}
+@keyframes petDance{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.pet-body{transition:transform .4s}
 .pet-fed .pet-body{animation:petMunch .35s ease-in-out 4}
 .feed-hearts{position:absolute;top:22px;left:0;right:0;font-size:30px;color:#d97887;pointer-events:none;animation:feedFloat 1.8s ease-out forwards}
-@keyframes petMunch{0%,100%{transform:scale(var(--scale))}50%{transform:translateY(-8px) scale(calc(var(--scale)*1.06),calc(var(--scale)*.96))}}
+@keyframes petMunch{0%,100%{transform:scale(1)}50%{transform:translateY(-3%) scale(1.06,.96)}}
 @keyframes feedFloat{0%{opacity:0;transform:translateY(30px)}20%,75%{opacity:1}100%{opacity:0;transform:translateY(-15px)}}
-@media(prefers-reduced-motion:reduce){.pet-fed .pet-body,.pet-hop .pet-body,.pet-dance .pet-body,.pet-petted .pet-body,.pet-evolved .pet-body,.feed-hearts{animation:none}.pet-body,.pet-leaf{transition:none}}
+@media(prefers-reduced-motion:reduce){.pet-fed .pet-body,.pet-hop .pet-body,.pet-dance .pet-body,.pet-petted .pet-body,.pet-evolved .pet-body,.feed-hearts{animation:none}.pet-body{transition:none}}
 `;
 feedingStyle.textContent+=`
 /* Miniatures use an explicit center; shrinking a grid item does not shrink its layout box. */
@@ -545,46 +523,6 @@ function avatarDecoration(o) {
  }
  return `<g data-decoration="${o.kind}" stroke-linejoin="round" stroke-linecap="round">${shape}</g>`;
 }
-const AVATAR_BASE_OUTFITS={
- everyday:['#80b9a9','overalls'], driver:['#284b77','uniform'], conductor:['#478184','uniform'],
- flower:['#e9a8b7','dress'], star:['#809bcd','stripe'], royal:['#ae97d2','royal'],
- rainbow:['#e9adc8','aurora'], sport:['#e79b64','stripe'], marine:['#78afc6','sailor'],
- berry:['#d38394','dress'], forest:['#86a578','jacket'], magic:['#8f7ab6','royal'],
- space:['#788ca9','jacket'], angel:['#d3cbe9','dress']
-};
-const AVATAR_OUTFIT_TRIMS={
- collar:'<path d="M77 122q-6 9 5 13l8-7 8 7q11-4 5-13l-13 3Z" fill="#fff2d9"/>',
- stripe:'<path d="M67 142h46m-47 8h48" stroke="#fff4d7" stroke-width="4"/><path d="M74 122q16 15 32 0" stroke="#fff0d0" stroke-width="3" fill="none"/>',
- dress:'<path d="M75 122q2 11 15 12 13-1 15-12l-15 4Z" fill="#fff5e2"/><path d="M67 149q23 4 46 0" fill="none" stroke="#fff0d9" stroke-width="3"/><path d="m75 154-5 13m35-13 5 13" fill="none" stroke="#714d64" opacity=".25" stroke-width="1.6"/>',
- sailor:'<path d="M72 122l18 13 18-13 5 6-23 16-23-16Z" fill="#fff6df"/><path d="m73 128 17 12 17-12" fill="none" stroke="#577f95" stroke-width="1.7"/><path d="m87 138 5-1 4 10-6 6-4-5Z" fill="#bc7476"/>',
- jacket:'<path d="m77 122 13 7-10 10-6-10Zm26 0-13 7 10 10 6-10Z" fill="#fff1cb"/><path d="M90 132v37m-21-21h12v7q-7 5-12 0Zm30 0h12v7q-6 5-12 0Z" fill="none" stroke="#faf1d4" stroke-width="2"/>',
- uniform:'<path d="m76 122 14 6 14-6-3 12-11 7-12-7Z" fill="#fff1d5"/><path d="m88 127 4 0 2 9-4 5-4-5Z" fill="#c87d69"/><path d="m72 125 13 17-7-1-9-12m39-4-13 17 7-1 9-12" fill="#fff" opacity=".23"/><path d="M104 145h8" stroke="#f7ce78" stroke-width="3"/><g fill="#f7ce78"><circle cx="87" cy="151" r="1.8"/><circle cx="94" cy="151" r="1.8"/><circle cx="87" cy="161" r="1.8"/><circle cx="94" cy="161" r="1.8"/></g>',
- apron:'<path d="m76 122 5 1 2 12h14l2-12 5-1-1 13 9 36q-22 6-44 0l9-36Z" fill="#fff5df"/><path d="M81 150h18v7q-9 8-18 0Z" fill="#e7c9a6" stroke="#ba967d" stroke-width="1.4"/>',
- overalls:'<path d="m73 122 6 0 2 15h18l2-15h6l-2 22 7 24q-22 6-44 0l7-24Z" fill="#568e80"/><path d="M82 145h16v8q-8 7-16 0Z" fill="#82b5a0" stroke="#427568" stroke-width="1.4"/><path d="m79 165 1-5m20 5-1-5" stroke="#a3c8b0" stroke-width="1.5"/><g fill="#f7da9d"><circle cx="78" cy="138" r="2.4"/><circle cx="102" cy="138" r="2.4"/></g>',
- royal:'<path d="m73 123 17 9 17-9-2 7-15 12-15-12Z" fill="#f8dfa1"/><path d="m88 135 3-2 3 3-3 4Z" fill="#bd879a"/><path d="M66 168q24 7 48 0" fill="none" stroke="#fbe4ad" stroke-width="3"/>',
- kimono:'<path d="m74 123 28 27m5-27-29 29" fill="none" stroke="#fcf0d1" stroke-width="5"/><path d="M67 150q23 4 46 0v10q-23 4-46 0Z" fill="#d5899e"/><path d="M68 155q22 4 44 0" stroke="#f4ce9e" fill="none" stroke-width="2"/>',
- aurora:'<path d="M74 123q16 10 32 0l-4 9q-12 7-24 0Z" fill="#fff4db"/><path d="m76 153-7 15m15-16-3 19m15-19 3 19m5-18 7 15" fill="none" stroke-width="5" stroke="#f7dbca"/><path d="m81 154-5 16m23-16 5 16" fill="none" stroke-width="4" stroke="#ade0cb"/>'
-};
-function avatarOutfitDetails(style,id){
- let embroidery='';
- if(['sprout','forest','gardenroyal'].includes(id))embroidery='<g transform="translate(90 155)"><path d="M0 7V0q-7 0-8-7Q0-7 0 0q2-8 9-7Q8-1 1 1" fill="#476f59" stroke="#f9e9bd" stroke-width="1.4"/></g>';
- if(['flower','flowerdress','sunflower','berrydress','berry'].includes(id))embroidery='<g transform="translate(91 160)" fill="#fff3dc"><circle cy="-3" r="3.4"/><circle cx="3" cy="-1" r="3.4"/><circle cx="2" cy="3" r="3.4"/><circle cx="-2" cy="3" r="3.4"/><circle cx="-3" cy="-1" r="3.4"/><circle r="2.3" fill="#d89b58"/></g>';
- if(['star','magic','wizardrobe','moonpilot','space','jeweldress','snowdress'].includes(id))embroidery='<path d="m91 151 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff1b7"/>';
- if(id==='heart')embroidery='<path d="M90 165q-13-8-7-12 4-3 7 2 4-5 7-2 6 5-7 12Z" fill="#b96781"/>';
- return AVATAR_OUTFIT_TRIMS[style]+embroidery;
-}
-function avatarGarment(id){
- const extra=AVATAR_EXTRA_OUTFITS.find(o=>o.id===id);
- const [color,style]=extra?[extra.color,extra.style]:AVATAR_BASE_OUTFITS[id];
- const flared=['dress','royal','aurora','kimono'].includes(style);
- const hem=flared?'M75 121q15 6 30 0 4 10 5 19l13 31q-33 12-66 0l13-31q1-9 5-19Z':'M75 121q15 6 30 0l7 18 4 30q-26 8-52 0l4-30Z';
- return `<g data-outfit="${id}" stroke-linejoin="round" stroke-linecap="round">
- <path d="M74 122q-12 1-17 13l-7 13 13 7 14-23Zm32 0q12 1 17 13l7 13-13 7-14-23Z" fill="${color}" stroke="#635952" stroke-width="1.8"/>
- <path d="m53 146 12 6m50 0 12-6" fill="none" stroke="#fff3da" stroke-width="3"/>
- <path d="${hem}" fill="${color}" stroke="#635952" stroke-width="1.9"/>
- <path d="M67 167q23 6 46 0" fill="none" stroke="#574c4c" stroke-opacity=".18" stroke-width="2"/>
- ${avatarOutfitDetails(style,id)}</g>`;
-}
 function avatarAccessoryArt(id, hair = '#634235') {
  if(id==='none')return '';
  if(id==='bowblue')return avatarRibbon('#68afe8',id);
@@ -627,9 +565,10 @@ function avatarAccessoryArt(id, hair = '#634235') {
 
 function avatarOptionIcon(key, id, a = avatarState()) {
  let frame, art;
- const hair=AVATAR_HAIR_COLORS[a.color], skin=AVATAR_SKIN_COLORS[a.skin];
+ const hair=AVATAR_HAIR_COLORS[a.color];
  switch(key) {
  case 'accessory': {
+  if(id==='theme')return ForestArt.headpiece(a,true);
   const kind=AVATAR_EXTRA_ACCESSORIES.find(o=>o.id===id)?.kind || id;
   const smallPins=['leaf','heart','star','sunflower','paw','shell','drop','planet','flower','moon','gem','sparkle'];
   frame=smallPins.includes(kind)?'90 3 58 52':'32 -3 116 69';
@@ -642,9 +581,9 @@ function avatarOptionIcon(key, id, a = avatarState()) {
   }
   break;
  }
- case 'outfit': frame='44 115 92 68';art=avatarGarment(id);break;
- case 'hair': frame='13 5 154 144';art=avatarHead(id,a.face,hair,skin);break;
- case 'face': frame='42 48 96 81';art=avatarHead(a.hair,id,hair,skin);break;
+ case 'outfit': case 'hair': case 'face':
+ case 'pair': case 'form': case 'shoes': case 'socks':
+  return ForestArt.preview(key,id,a,mainPetLevel());
  case 'color':
   frame='0 0 66 46';
   art=`<path d="M14 31C14 12 33 7 53 8Q44 13 44 21Q43 36 21 39L25 31Q21 33 14 33Z" fill="${AVATAR_HAIR_COLORS[id]}" stroke="#64534f" stroke-width="1.7"/><path d="M21 29Q26 17 41 13" fill="none" stroke="#fff" opacity=".4" stroke-width="2" stroke-linecap="round"/>`;break;
@@ -670,74 +609,8 @@ function avatarState(p=person()){
 }
 const AVATAR_HAIR_COLORS={brown:'#735141',black:'#45414b',gold:'#d4a75b',pink:'#c78399',blue:'#6687a6',purple:'#9981aa',silver:'#a7a9b4',red:'#a96651'};
 const AVATAR_SKIN_COLORS={light:'#ffddbc',warm:'#dfaa80',deep:'#ae795d'};
-const AVATAR_HAIR_BACK={
- bob:'M48 64q0-39 43-41 40 0 44 40l1 37q1 9 5 14-16 13-32 5H68q-15 5-27-6 6-10 7-49Z',
- long:'M47 62q0-39 43-40 42 0 44 40-1 42 10 76-12 12-27 7l-6-6q-23 12-45 1l-7 6q-16 4-25-7 13-41 13-77Z',
- twin:'M53 56q-23-12-29 14-1 12 1 23 2 14-8 25 16 4 26-11 8-14 8-30Zm74 0q23-12 29 14 1 12-1 23-2 14 8 25-16 4-26-11-8-14-8-30Z',
- pony:'M111 49q7-26 29-19 19 6 13 34-7 32 6 45-26 1-31-23-3-15-2-24Z',
- bun:'M53 55c-18-1-24-17-16-31 7-13 23-16 34-7 12 11 7 29-2 35Zm74 0c18-1 24-17 16-31-7-13-23-16-34-7-12 11-7 29 2 35Z',
- wave:'M46 63q-2-41 44-42 44-1 46 42 15 16 4 32 16 16 1 31 4 15-11 19-12 5-22-3-15 10-36 0-14 8-24-1-17 2-18-15-12-16 2-29-10-15 14-34Z'
-};
-const AVATAR_HAIR_FRINGE={
- bob:'M46 77q-1-51 34-55 33-9 47 15 13 18 7 51l-7 14-5-40q-21 4-33-7l1 6q-15-1-25-10-7 14-8 48l-9-11Z',
- short:'M48 79Q36 49 53 33q14-14 32-14l-1-5q12 0 21 8 24-2 31 25 3 13-5 31l-8-19-13-12q-5 10-22 15l5-12q-9 11-25 13l3-9q-10 7-17 29Z',
- crop:'M47 71q-6-21 10-36l-7 2q11-19 31-17l-2-6q12-1 21 7 19-1 26 13l5-4q9 20 1 41l-8-13-6-12-8 7-11-10-13 9-4-7-13 10-3-5Z',
- long:'M47 78q-4-28 11-45 13-14 34-13 39-1 43 40l-1 39-10-9-4-38q-8 12-22 13l4-10q-12 8-28 6l6-10q-17 4-24 30l-5 14Z',
- twin:'M47 78q-4-28 12-45 13-14 34-13 38 0 42 40l-4 26-10-32q-15 7-29 3l2 5q-12 0-23-13-6 12-15 18l-5 17Z',
- pony:'M48 80q-4-32 14-49 16-14 39-9 36 7 34 46l-5 15-10-36q-10 13-26 17l7-12q-16 13-33 13l5-11q-12 7-19 29Z',
- bun:'M48 79q-4-33 15-49 15-13 37-8 34 4 35 45l-6 17-9-32q-11 7-23 7l-11-11-5 10q-7 1-16-4l-9 27-4 6Z',
- wave:'M46 79q-7-30 9-45 9-9 22-10 13-11 33-2 29 4 28 36l-5 25-11-13q3-12-6-18-3 11-17 13l2-8q-13 8-25 0-15-10-17 8l-6 16Z'
-};
-function avatarHairBack(style,color){
- const shape=AVATAR_HAIR_BACK[style];
- if(!shape)return '';
- const lines={
-  bob:'M52 82q0 18-4 28m79-25q1 16 6 24',long:'M51 88q-1 30-7 47m87-41q1 25 6 40',
-  twin:'M40 66q-8 4-7 18t-4 18m111-36q8 4 7 18t4 18',pony:'M135 40q13 1 10 17t0 33',
-  bun:'M42 37q-1-13 12-16m73 0q10 3 11 13',wave:'M44 84q-4 7 1 14t-4 16m98-33q3 10-2 16t3 15'
- };
- return `<g stroke-linecap="round" stroke-linejoin="round"><path d="${shape}" fill="${color}" stroke="#584c4b" stroke-width="1.9"/><path d="${lines[style]}" fill="none" stroke="#fff2cf" stroke-opacity=".28" stroke-width="3"/></g>`;
-}
-function avatarExpression(face){
- const openEye=x=>`<ellipse cx="${x}" cy="81" rx="4.6" ry="6.1"/><circle cx="${x-1.1}" cy="78.7" r="1.65" fill="#fff7df"/>`;
- const wink='<path d="M102 81q5-5 11-1" fill="none" stroke="#4c4041" stroke-width="3.3" stroke-linecap="round"/>';
- const smiles={happy:'M82 97q8 3 16 0-2 13-11 9-4-2-5-9Z',surprise:'M95 100q0 5-5 5t-5-5q0-4 5-4t5 4Z'};
- let eyes;
- switch(face){
- case 'happy':eyes='<path d="M66 82q6-9 12 0m24 0q6-9 12 0" fill="none" stroke="#4c4041" stroke-width="3.7"/>';break;
- case 'sleepy':eyes='<path d="M66 81q6 6 12 0m24 0q6 6 12 0" fill="none" stroke="#4c4041" stroke-width="3.2"/>';break;
- case 'wink':eyes=openEye(72)+wink;break;
- case 'spark':eyes=[72,108].map(x=>`<ellipse cx="${x}" cy="81" rx="5.7" ry="7"/><path d="m${x} 75 1.2 3.8 3.4 1.3-3.4 1.3-1.2 3.7-1.1-3.7-3.4-1.3 3.4-1.3Z" fill="#ffedb4"/>`).join('');break;
- case 'surprise':eyes='<g stroke="#594846" stroke-width="1.4" fill="#fff7e7"><ellipse cx="72" cy="80" rx="6.7" ry="8"/><ellipse cx="108" cy="80" rx="6.7" ry="8"/></g>'+openEye(72)+openEye(108);break;
- default:eyes=openEye(72)+openEye(108);
- }
- const mouth=smiles[face]?`<path d="${smiles[face]}" fill="#ae706e" stroke="#956563" stroke-width="1.5"/>`:'<path d="M82 98q8 8 16-1" fill="none" stroke="#a66b68" stroke-width="2.7"/>';
- return `<g fill="#4c4041" stroke-linecap="round">${eyes}<path d="M66 71q4-3 9-2m30 0q5-1 9 2" stroke="#705447" stroke-opacity=".6" stroke-width="1.8" fill="none"/><path d="M89 88q-1 2 2 2" fill="none" stroke="#ac785f" stroke-width="1.5"/>${mouth}</g>`;
-}
-function avatarHead(hairId,faceId,hairColor,skinColor,includeBack=true){
- return `${includeBack?avatarHairBack(hairId,hairColor):''}<g stroke-linejoin="round" stroke-linecap="round">
- <path d="M56 75q-12-6-12 5 0 10 13 13m66-18q12-6 12 5 0 10-13 13" fill="${skinColor}" stroke="#a77b68" stroke-width="1.8"/>
- <path d="M90 33c23 0 39 15 40 41 1 22-11 40-29 46q-11 4-22 0c-18-6-31-23-30-44 1-26 16-43 41-43Z" fill="${skinColor}" stroke="#9c7766" stroke-width="2"/>
- <path d="M54 75q-2 15 7 27 4 8 17 14-17-4-23-17-4-8-4-18Z" fill="#a86d5c" opacity=".13"/>
- <path d="${AVATAR_HAIR_FRINGE[hairId]}" fill="${hairColor}" stroke="#584c4b" stroke-width="2.1"/>
- <path d="M59 47q7-12 22-16m6-1 5-1" fill="none" stroke="#fff0cf" stroke-opacity=".36" stroke-width="3.2"/>
- <g fill="#d98584" opacity=".57"><ellipse cx="63" cy="92" rx="7" ry="3.6"/><ellipse cx="117" cy="92" rx="7" ry="3.6"/></g>
- ${avatarExpression(faceId)}</g>`;
-}
 function avatarArt(p=person()){
- const a=avatarState(p),hair=AVATAR_HAIR_COLORS[a.color],skin=AVATAR_SKIN_COLORS[a.skin];
- return `<svg class="avatar-art" viewBox="0 0 180 210" role="img" aria-label="じぶんの アバター">
- <ellipse cx="90" cy="197" rx="42" ry="4.5" fill="#5d7054" opacity=".16"/>
- ${avatarHairBack(a.hair,hair)}
- <g stroke-linecap="round" stroke-linejoin="round">
- <path d="M72 164h17l-3 24H73Zm20 0h16l-1 24H94Z" fill="${skin}" stroke="#956e60" stroke-width="1.8"/>
- <path d="M69 164h42l-2 14-16 1-3-7-3 7-16-1Z" fill="#657d81" stroke="#53696c" stroke-width="1.8"/>
- <path d="M73 183h14l-1 8H72Zm20 0h14l1 8H94Z" fill="#fff1d6" stroke="#a8957f" stroke-width="1.3"/>
- <path d="M74 188q5 3 12 0l1 7q-1 4-18 3-7 0-6-4 3-5 11-6Zm32 0q-5 3-12 0l-1 7q1 4 18 3 7 0 6-4-3-5-11-6Z" fill="#ac7558" stroke="#755747" stroke-width="1.8"/>
- <path d="m68 194 5-2m39 2-5-2" stroke="#e8b58a" stroke-width="2.2"/>
- <path d="m59 140-9 14q-6 7-1 11 3 2 6 0 4-1 7-10l6-9Zm62 0 9 14q6 7 1 11-3 2-6 0-4-1-7-10l-6-9Z" fill="${skin}" stroke="#9c7766" stroke-width="1.7"/>
- <path d="M82 113v11q8 7 16 0v-11Z" fill="${skin}" stroke="#9c7766" stroke-width="1.7"/></g>
- ${avatarGarment(a.outfit)}${avatarHead(a.hair,a.face,hair,skin,false)}${avatarAccessoryArt(a.accessory,hair)}</svg>`;
+ return ForestArt.human(avatarState(p));
 }
 function gardenPortrait(friend=FRIENDS[0]){
  const name=esc(person().name);
@@ -746,10 +619,26 @@ function gardenPortrait(friend=FRIENDS[0]){
   <i class="portrait-flower" aria-hidden="true"></i><i class="portrait-flower" aria-hidden="true"></i>
  </div>`;
 }
-const AVATAR_GROUPS={accessory:'かざり',outfit:'おようふく',hair:'かみがた',face:'おかお',color:'かみの いろ',skin:'はだの いろ'};
+const AVATAR_GROUPS={
+ pair:'おそろい',outfit:'おようふく',accessory:'かざり',shoes:'くつ',socks:'くつした',
+ form:'にわっち',hair:'かみがた',color:'かみのいろ',face:'おかお',skin:'はだのいろ'
+};
+function wardrobeOptions(key){
+ if(key==='accessory'&&ForestArt.choice(person().avatar||{},'pair')!=='none')return [['theme','ふくに あわせる'],...AVATAR_OPTIONS.accessory];
+ return Object.hasOwn(ForestArt.groups,key)?ForestArt.options(key):AVATAR_OPTIONS[key];
+}
 function setAvatar(key,id){
- const option=AVATAR_OPTIONS[key]?.find(o=>o[0]===id);if(!option||mainPetLevel()<(option[2]||1))return;
- avatarState()[key]=id;save();avatarRoom('きがえたよ！',key);
+ if(!Object.hasOwn(AVATAR_GROUPS,key))return;
+ const option=wardrobeOptions(key).find(o=>o[0]===id);if(!option||mainPetLevel()<(option[2]||1))return;
+ const a=avatarState();
+ if(key==='outfit')delete a.pair;
+ if(key==='accessory'){
+  if(id==='none'&&ForestArt.choice(a,'pair')!=='none')a.noPairHat=true;
+  else delete a.noPairHat;
+ }
+ a[key]=key==='accessory'&&id==='theme'?'none':id;
+ save();
+ avatarRoom(key==='form'?'すがたを えらんだよ！':'きがえたよ！',key);
  app.querySelector(`[data-avatar-item="${id}"]`)?.focus?.({preventScroll:true});
 }
 function showAvatarGroup(key){
@@ -757,7 +646,8 @@ function showAvatarGroup(key){
  avatarRoom('',key);
  app.querySelector(`[data-avatar-group="${key}"]`)?.focus?.({preventScroll:true});
 }
-function avatarRoom(message='',key='accessory'){
+function avatarRoom(message='',key='pair'){
+ if(!Object.hasOwn(AVATAR_GROUPS,key))return;
  const options=app.querySelector('.avatar-options');
  const sameGroup=view==='avatar'&&options?.dataset?.group===key;
  const scroll=sameGroup?options.scrollTop:0;
@@ -767,18 +657,22 @@ function avatarRoom(message='',key='accessory'){
  const groupButtons=Object.entries(AVATAR_GROUPS).map(([id,label])=>
   `<button class="sub" data-avatar-group="${id}" aria-pressed="${id===key}" onclick="showAvatarGroup('${id}')">${label}</button>`
  ).join('');
- const choices=[...AVATAR_OPTIONS[key]].sort((first,second)=>(first[2]||1)-(second[2]||1)).map(([id,name,at=1])=>{
+ const selected=Object.hasOwn(ForestArt.groups,key)?ForestArt.choice(a,key,level):
+   key==='accessory'&&a.accessory==='none'&&ForestArt.headpiece(a)?'theme':
+   key==='outfit'&&ForestArt.choice(a,'pair',level)!=='none'?'':a[key];
+ const hint=ForestArt.hint(a,key,level);
+ const choices=[...wardrobeOptions(key)].sort((first,second)=>(first[2]||1)-(second[2]||1)).map(([id,name,at=1])=>{
   const locked=at>level;
-  return `<button class="sub" data-avatar-item="${id}" aria-pressed="${a[key]===id}" onclick="setAvatar('${key}','${id}')" ${locked?'disabled':''}>
+  return `<button class="sub" data-avatar-item="${id}" aria-pressed="${selected===id}" onclick="setAvatar('${key}','${id}')" ${locked?'disabled':''}>
    ${avatarOptionIcon(key,id,a)}<span>${esc(name)}</span>${locked?'<small>🔒 Lv.'+at+'</small>':''}</button>`;
  }).join('');
  app.innerHTML=`<section class="panel avatar-room">
-  <header class="avatar-room-header"><button class="sub" onclick="home()">← にわへ</button><h1>じぶんの アバター</h1></header>
+  <header class="avatar-room-header"><button class="sub" onclick="home()">← にわへ</button><h1>もりの きせかえ</h1><button class="sub fg-care" onclick="petRoom()">おせわ</button></header>
   <div class="avatar-editor"><figure class="avatar-preview">
    ${gardenPortrait()}<figcaption><strong>${esc(person().name)} <span>と</span> にわっち</strong><small>にわっち Lv.${level}</small><p role="status">${esc(message)}</p></figcaption>
   </figure><div class="avatar-wardrobe"><nav class="avatar-categories" aria-label="きせかえの しゅるい">${groupButtons}</nav>
    <div class="avatar-options" data-group="${key}" tabindex="0" aria-label="${AVATAR_GROUPS[key]}を えらぶ">
-    ${avatarNextUnlock(a)}<fieldset class="avatar-group"><legend>${AVATAR_GROUPS[key]}</legend><div>${choices}</div></fieldset>
+    ${hint?'<p class="fg-hint">'+hint+'</p>':''}<fieldset class="avatar-group"><legend>${AVATAR_GROUPS[key]}</legend><div>${choices}</div></fieldset>${avatarNextUnlock(a)}
    </div></div></div></section>`;
  const nextOptions=app.querySelector('.avatar-options');
  if(showUnlocks){const unlocks=app.querySelector('details.avatar-unlocks');if(unlocks)unlocks.open=true}
