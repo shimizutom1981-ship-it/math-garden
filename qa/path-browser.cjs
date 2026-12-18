@@ -293,6 +293,20 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       assert.match(await p.evaluate(()=>window.spoken.at(-1)),/おちゃ/);
       await shot('kana');
     }
+    if(await p.evaluate(()=> 'speechSynthesis' in window)){
+      for(const id of ['head','enInformationDialog0']){
+        const index=await p.evaluate(id=>PathTopics[id].size,id);
+        await example(id,index);
+        assert.equal(await p.locator('[data-month=hear]').count(),3);
+        const untouched=await get(),i=await answerKey();
+        await tap('[data-month=hear][data-option="'+i+'"]');
+        assert.equal(await p.evaluate(()=>window.spoken.at(-1)),id==='head'?'さくら':'Three.');
+        assert.deepEqual(await get(),untouched);
+        const button=await p.locator('[data-month=hint]').boundingBox();
+        assert.ok(button.y+button.height<=568,'Audio choices and first hint within reach at 320px, '+id);
+        await shot(id+'Sounds');
+      }
+    }
     await example('can4',0,true);
     assert.equal(await p.locator('.unit-audio').count(),0);
     assert.match(await p.locator('.mb-visual').innerText(),/Can you swim/);
@@ -303,6 +317,46 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         await shot(id);
       }
     }
+    // View an actual worked example, then reload after asking for more help.
+    await example('unlike',0,true);
+    await p.evaluate(()=>{const c=person().learningPath.current;c.phase='guide';delete c.q;save();home()});
+    await act('start');await act('next');
+    assert.match(await p.locator('.mb-visual').innerText(),/1\/2.*1\/3/);
+    assert.equal(await p.locator('.tutor-bars b').count(),5);
+    assert.match(await p.locator('.mb-why').innerText(),/3\/6＋2\/6/);
+    await shot('fractionHelp');await act('next');
+    await example('unlike',0,true);
+    await act('hint');assert.doesNotMatch(await p.locator('.tutor-hint').innerText(),/5\/6/);
+    await act('hint');assert.equal(await p.locator('.tutor-dim').count(),1);
+    assert.equal(await p.locator('.mb-choice:enabled').count(),2);
+    const beforeResume=await get();await shot('twoLeft');
+    await p.reload();await pick(1);await act('start');assert.deepEqual(await get(),beforeResume);
+    await act('hint');assert.match(await p.locator('.tutor-hint').innerText(),/5\/6/);
+    assert.equal(await p.locator('[data-month="hint"]').count(),0);
+    await tap('[data-i="'+(await answerKey())+'"]');
+    assert.equal((await get()).current.q.ok,false);await p.waitForTimeout(1300);
+    assert.equal((await get()).current.phase,'right');
+    for(const index of [0,12]){
+      await example('remainder',index,true);await act('hint');await act('hint');
+      await tap('[data-i="'+await answerKey()+'"]');
+      const footer=await p.locator('.mb-feedback').innerText();
+      if(index===0)assert.match(footer,/2＋1＝3台/);
+      else {assert.match(footer,/2袋/);assert.doesNotMatch(footer,/＋1|台/)}
+      await shot('remainder'+index);
+    }
+    await example('plantWater6',1,true);await act('hint');
+    assert.match(await p.locator('.tutor-hint').innerText(),/土の中/);await shot('root');
+    await example('enSpelling2',1,true);await act('hint');await act('hint');
+    assert.match(await p.locator('.tutor-hint').innerText(),/Wed/);await shot('spelling');
+    await act('home');await tap('#parent');await tap('.unit-index summary');
+    await p.selectOption('#unit-grade','1');
+    const sampleState=await get();
+    const menu=p.locator('.unit-sample').filter({has:p.locator('[data-month=sample]')}).first();
+    await menu.evaluate(el=>{el.closest('.unit-subject').open=true;el.open=true});
+    await menu.locator('[data-month=sample]').tap();
+    assert.match(await menu.locator('.tutor-sample').innerText(),/応用　2/);
+    assert.deepEqual(await get(),sampleState);
+    console.log('PASS worked example, progressive help, reload, guided correction and ungraded family examples');
     // On the narrowest viewport, render a long example of every topic.
     // Use a new synthetic profile state for each, without visiting any remote URL.
     const layout=await p.evaluate(()=>{
@@ -325,7 +379,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         }
         M.start(b,todayKey());
         if(b.current.id!==id)throw Error('Unexpected topic '+id);
-        M.next(b);M.next(b);
+        home();tap('start');inspect(id,'guide');tap('next');inspect(id,'reveal');tap('next');
         const bank=PathTopics[id];let max=0;
         for(let i=0;i<bank.size;i++){
           const t=bank.make(i),n=t.art.length+t.text.length+t.choices.join('').length;
@@ -333,6 +387,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         }
         home();tap('start');inspect(id,'ask');tap('hint');inspect(id,'hint');
         if(!document.querySelector('.mb-choice'))throw Error(id);
+        tap('hint');inspect(id,'hint2');tap('hint');inspect(id,'answer');
+        Object.assign(b.current.q,{index:bank.size,help:false,hintLevel:0,input:null});
+        home();tap('start');inspect(id,'challenge');
+        for(let j=0;j<3;j++)tap('hint');
+        inspect(id,'reason');
         asked.push(id);
       }
       return [asked.length,bad];

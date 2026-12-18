@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   if (typeof learningCycle!=='function'||typeof LearningPath==='undefined')return;
-  const M=LearningPath,T=PathTopics,A=RainbowArt;
+  const M=LearningPath,T=PathTopics,G=GardenTutor,A=RainbowArt;
   const ico={m:A.seed,j:A.book,e:A.sun,s:A.flower(0),g:A.shop};
   const names={m:'算数',j:'国語',e:'英語',s:'理科',g:'社会'};
   const bands=['入門（就学前）','小1','小2','小3','小4','小5','小6'];
@@ -160,8 +160,8 @@
   }
   function showLesson(){
     const b=book(),c=b.current,p=M.progress(b),id=c.q?.id||c.id;
-    const lesson=T[id],guide=lesson.guide,preview=c.phase==='guide'||c.phase==='reveal';
-    const section=c.support&&(preview||id===c.bridge)?'にわっちと いっしょに':preview?'にわっちの おてほん':c.q.review?'おもいだそう':c.mixed?'おさらい':'やってみよう';
+    const lesson=T[id],preview=c.phase==='guide'||c.phase==='reveal';
+    const section=c.support&&(preview||id===c.bridge)?'にわっちと いっしょに':preview?'にわっちの おてほん':c.q.review?'おもいだそう':G.isNew(id,c.q.index)?'べつの もんだいに ちょうせん':c.mixed?'おさらい':'やってみよう';
     let html='<div class="mb-top">'+back()+'<span>'+(p.visit+1)+'かいめ ・ '+(p.slot+1)+' / '+p.subjects.length+' レッスン</span></div>'+
       '<article class="mb-lesson"><div class="mb-meta"><i>'+ico[c.kind]+'</i><span>'+M.labels[c.kind]+'　'+lesson.title+'</span></div>';
     let actions='',feedback='';
@@ -169,56 +169,71 @@
     const audio=voiceOn()?button('listen','🔊 きく','mb-soft'):'';
     html+='<div class="mb-section">'+(preview?'<div class="mb-teacher">'+petArt(FRIENDS[0],false)+'</div>':'')+section+'</div>';
     if(preview){
-      const reveal=c.phase==='reveal';
-      const picture=guide.touch?counting(guide,c,reveal):reveal?guide.after:guide.art;
+      const reveal=c.phase==='reveal',guide=c.tutor?G.guide(id):lesson.guide;
+      const picture=guide.touch?counting(guide,c,reveal):guide.art;
       html+=title(guide.touch&&reveal?'ぜんぶで いくつ？':guide.lead)+'<div class="mb-visual">'+picture+'</div>';
-      if(reveal)html+='<p class="mb-why">'+guide.why+'</p>';
+      if(reveal){
+        html+='<div class="tutor-work">'+(!guide.touch?'<div class="tutor-after">'+guide.after+'</div>':'')+
+          '<p class="mb-why">'+esc(guide.why)+'</p></div>';
+      }
       actions=button('next',reveal?'やってみる →':guide.action);
-      say=reveal?guide.why:guide.lead;
-      if(c.kind==='e'&&reveal)voice=id==='talk'?'How old are you? I’m nine.':lesson.make(0).voice||'';
+      say=reveal?(guide.answer?'「'+guide.answer+'」。':'')+guide.why:guide.spoken||guide.lead;
+      if(c.kind==='e'){
+        const example=guide.voice||(!c.tutor?lesson.make(0).voice:'');
+        if(!reveal)voice=example;
+        else if(example&&voiceOn())actions+=button('model','英語をきく','mb-soft');
+      }
     }else{
-      const t=M.question(b),q=c.q,right=c.phase==='right';
+      const t=M.question(b),q=c.q,right=c.phase==='right',help=G.support(id,t,q);
       const picture=t.touch?counting(t,q,right,q.help):
         right&&t.solution?'<div class="mb-solution">'+esc(t.solution)+'</div>':
-        q.help&&t.hintArt?t.hintArt:t.art;
-      const spokenChoice=voiceOn()&&(id==='like3'||id==='can4')&&!q.help&&!right;
+        q.help&&t.hintArt&&(id==='remainder'||help.level>1)?t.hintArt:t.art;
+      const spokenChoice=voiceOn()&&G.palette.has(id)&&!q.help&&!right;
+      const soundChoices=t.applied&&voiceOn()&&(id==='head'||id==='enInformationDialog0')&&!right;
       const column=q.input==='number'&&!q.help&&!right&&id==='diff1000';
       const vertical=column?t.art.match(/(\d+) − (\d+)/):null;
       const detail=vertical?'<div class="path-column"><div>'+vertical[1]+'</div><div>− '+vertical[2]+'</div></div>':picture;
       html+=title(t.text)+'<div class="mb-visual'+(spokenChoice?' unit-listen':'')+'">'+detail+
-        (spokenChoice?button('script','文字も みる','mb-soft'):'')+'</div>';
+        (spokenChoice?button('script','文字も みる','mb-soft'):'')+
+        (q.help&&!right?'<div class="tutor-hint" role="status">'+help.art+esc(help.hint)+'</div>':'')+'</div>';
       const long=t.choices.some(x=>Array.from(x).length>4);
       if(q.input&&!right&&!q.help){
         html+=entryPad(q,t);
+      }else if(soundChoices){
+        html+='<div class="unit-audio">'+t.choices.map((s,i)=>{
+          const miss=q.wrong.includes(i),dim=help.skip===i,win=help.level===3&&s===t.answer;
+          return '<div>'+button('hear','🔊 '+(i+1),'mb-soft','data-option="'+i+'" aria-label="'+(i+1)+'ばんを きく"')+
+            button('answer',esc(s),'mb-choice'+(win?' win':'')+(miss?' miss':'')+(dim?' tutor-dim':''),
+              'data-i="'+i+'" '+(miss||dim?'disabled':''))+'</div>';
+        }).join('')+'</div>';
       }else if(spokenChoice){
         html+='<div class="unit-audio">'+t.choices.map((s,i)=>'<div>'+
           button('hear','🔊 '+(i+1),'mb-soft','data-option="'+i+'" aria-label="'+(i+1)+'ばんを きく"')+
           button('answer','<span class="unit-number">'+(i+1)+'ばん</span><span lang="en">'+esc(s)+'</span>','mb-choice','data-i="'+i+'"')+
           '</div>').join('')+'</div>';
       }else html+='<div class="mb-answers'+(long?' mb-long':'')+(id==='sounds1'?' unit-kana':'')+'">'+t.choices.map((s,i)=>{
-        const chosen=right&&s===t.answer,miss=q.wrong.includes(i);
+        const chosen=(right||help.level===3)&&s===t.answer,miss=q.wrong.includes(i),ruledOut=!right&&help.skip===i;
         const label=id==='sounds1'&&'っゃゅょッャュョ'.includes(s)?'<span class="unit-small">'+esc(s)+'</span>':esc(s);
-        return button('answer',label,'mb-choice'+(chosen?' win':'')+(miss?' miss':''),
-          'data-i="'+i+'" '+(right||miss?'disabled':''));
+        return button('answer',label,'mb-choice'+(chosen?' win':'')+(miss?' miss':'')+(ruledOut?' tutor-dim':''),
+          'data-i="'+i+'" '+(right||miss||ruledOut?'disabled':''));
       }).join('')+'</div>';
-      let hint=t.hint;
-      if(q.note==='ten')hint='じゅうの くらいを もういちど。10を かりた あと、ひとつ へらしたかな？';
-      if(q.note==='border')hint='ふちの長さを数えていないかな？ 中のマスを、たて × 横で数えてみよう。';
-      if(q.wrong.length>=t.choices.length-1)hint+=' こたえは「'+t.answer+'」。おしてみよう。';
       if(right){
         const praise=['できたね！','そのとおり！','みつけたね！'];
-        feedback='✓ '+(t.why||(q.help?'いっしょに できたね！':praise[(p.visit+c.n-1)%praise.length]));
+        feedback='✓ '+(t.solution?G.remainderResult(t):t.why||(q.help&&!t.touch?help.explain:q.help?'いっしょに できたね！':praise[(p.visit+c.n-1)%praise.length]));
         actions=button('next','つぎへ →');
-      }else{
-        if(q.help)feedback=hint;
-        else actions=button('hint','ヒント','mb-soft');
+      }else if(help.level<3){
+        actions=button('hint',['ヒント','もうすこし','こたえを みる'][help.level],'mb-soft');
       }
-      say=feedback||(t.art.includes('mb-text')&&!id.startsWith('kanji')?t.art.replaceAll('<br>','。').replace(/<[^>]*>/g,'')+'。':'')+t.text;
-      if(!feedback)voice=t.voice;
-      if(!feedback&&t.jpSound)say=t.jpSound+'。'+t.text;
-      if(t.touch&&!feedback)say+=' えを さわって かぞえてみよう。';
+      say=right?feedback:q.help?help.hint:
+        (t.art.includes('mb-text')&&!G.kanji(id)?G.plain(t.art)+'。':'')+t.text;
+      if(!right&&!q.help){
+        voice=t.voice;
+        if(t.jpSound)say=t.jpSound+'。'+t.text;
+        if(t.touch)say+=' えを さわって かぞえてみよう。';
+      }
+      if(t.voice&&voiceOn()&&(q.help||right))actions+=button('model','英語をきく','mb-soft');
     }
-    html+='<div class="mb-feedback" role="status">'+esc(feedback)+'</div><div class="mb-actions">'+audio+actions+'</div></article>';
+    html+=(feedback?'<div class="mb-feedback" role="status">'+esc(feedback)+'</div>':'')+'<div class="mb-actions">'+audio+actions+'</div></article>';
     openPage(html);
     if(c.phase==='ask'){
       if(!c.q.help)shownAt=clock();
@@ -256,6 +271,13 @@
     const flags=completed();
     return '試した活動　'+UnitCatalog.activities.filter(x=>flags[x.id]).length+' / '+UnitCatalog.activities.length+'件（全学年）';
   }
+  function challenge(id,i){
+    const item=G.task(id,T[id].size+i),size=G.size(id);
+    return '<p>応用　'+(i+1)+' / '+size+'　'+esc(item.text)+'</p><div class="mb-visual">'+item.art+'</div>'+
+      '<p>'+item.choices.slice().sort().map(esc).join('　／　')+'</p>'+
+      '<details><summary>答えと考え方</summary><p>'+esc(item.answer)+'　'+esc(item.why)+'</p></details>'+
+      (size>1?button('sample','次の応用問題','mb-soft','data-topic="'+id+'" data-card="'+((i+1)%size)+'"'):'');
+  }
   function gradeContent(b,g){
     const done=completed();
     return Object.entries(UnitCatalog.subjects).map(([k,subject])=>{
@@ -267,10 +289,10 @@
         units.map(r=>{
           const list=r.ids.filter(id=>M.byId[id].g===g);
           const sample=id=>{
-            const lesson=T[id],t=lesson.make(0);
+            const lesson=T[id],t=G.task(id,G.lessons[id].sample||0);
             return '<details class="unit-sample"><summary>'+esc(lesson.title)+
               (M.mastered(b,id)?'　✓ 確認済み':'')+'</summary><p>'+esc(t.text)+'</p><div class="mb-visual">'+t.art+'</div>'+
-              '<p>答え　'+esc(t.answer)+'</p></details>';
+              '<p>答え　'+esc(t.answer)+'</p><p>'+esc(G.reason(id,t,G.lessons[id].sample??0))+'</p><div class="tutor-sample">'+challenge(id,0)+'</div></details>';
           };
           return '<div class="unit-item"><b>'+esc(r.name)+'</b>'+list.map(sample).join('')+
             '<p>別に確かめたいこと　'+esc(r.gap)+'</p>'+
@@ -312,15 +334,18 @@
     save();
     app.querySelector('#unit-count').textContent=unitCount();
   });
-  function finishStep(result,task){
+  function finishStep(result,task,q){
     const b=book(),v=result.visit;
+    const review=task.applied||q.help||task.solution?
+      '<details class="tutor-review"'+(q.help||task.applied||task.solution?' open':'')+'><summary>さいごの もんだい　✓ '+esc(task.answer)+'</summary>'+
+      '<p>'+esc(task.text)+'</p><div class="mb-visual">'+task.art+'</div><p>'+esc(G.reason(q.id,task,q.index))+'</p>'+
+      (voiceOn()?button('review-voice','🔊 きく','mb-soft'):'')+'</details>':'';
     if(!result.end){
       const p=M.progress(b),l=M.outline(b,todayKey());
-      const tip=task.solution?'<div class="mb-tip"><b>'+esc(task.solution)+'</b><br>'+esc(task.why)+'</div>':'';
       openPage('<article class="mb-lesson mb-between"><i class="mb-medal">'+(p.slot===1?A.water:A.sun)+'</i>'+
-        title(p.slot===1?'おみずを あげたよ！':'おひさまが でたよ！')+tip+
+        title(p.slot===1?'おみずを あげたよ！':'おひさまが でたよ！')+
         '<p>あと '+(p.subjects.length-p.slot)+'つで '+blossom(v-1)+'が さくよ</p>'+
-        button('start','つぎは '+M.labels[l.kind]+' →')+'</article>'+back());
+        review+button('start','つぎは '+M.labels[l.kind]+' →')+'</article>'+back());
       if(voiceOn())speak('あと '+(p.subjects.length-p.slot)+'つ。つぎは '+M.labels[l.kind]+'！');
       return;
     }
@@ -332,7 +357,7 @@
       title(result.milestone?v+'かい できたよ！':line)+
       (result.milestone?'<p class="path-bunch">'+line+' <span>はなたば '+v/20+'こめ！</span></p>'+bouquet(20):'')+
       '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋8</span></p>'+
-      button('home','さいた はなを みにいく →')+next+goal(b)+
+      review+button('home','さいた はなを みにいく →')+next+goal(b)+
       '<div class="mb-actions">'+button('start','もう 1かい すすむ','mb-soft')+'</div>'+familyCard(b)+'</article>');
     const family=currentRoot?.querySelector('.unit-nudge div')?.textContent;
     if(voiceOn())speak((result.milestone?v+'かい できたよ！ ':'')+line+' にわで みてみよう！'+
@@ -354,18 +379,31 @@
     const a=el.dataset.month;
     if(view==='home'&&a==='start')return begin();
     if(view==='parent'&&a==='settings')return configure();
+    if(view==='parent'&&a==='sample'){
+      const id=el.dataset.topic,i=Number(el.dataset.card);
+      el.closest('.tutor-sample').innerHTML=challenge(id,i);return;
+    }
     if(view!=='month'||owner!==person()||!currentRoot?.contains(el))return;
     if(a==='home')return home();
     if(a==='start')return begin();
     const b=validBook();if(!b)return;
+    if(a==='review-voice'&&voiceOn())return speak(currentRoot.querySelector('.tutor-review p:last-of-type').textContent);
     if(a==='family-voice'&&voiceOn())return speak(currentRoot.querySelector('.unit-nudge div').textContent);
     const c=b.current;if(!c)return;
     if(a==='script'){
       currentRoot.querySelector('.mb-lesson').classList.add('unit-transcript');
       el.remove();return;
     }
-    if(a==='hear'&&c.phase==='ask'&&voiceOn())return englishSay(M.question(b).choices[Number(el.dataset.option)]);
+    if(a==='hear'&&c.phase==='ask'&&voiceOn()){
+      const choice=M.question(b).choices[Number(el.dataset.option)];
+      return c.kind==='e'?englishSay(choice):speak(choice.split(' ').at(-1));
+    }
     if(a==='listen')return speakStep();
+    if(a==='model'&&voiceOn()){
+      const sample=c.q?M.question(b).voice:c.tutor?G.guide(c.id).voice:T[c.id].make(0).voice;
+      if(sample)englishSay(sample);
+      return;
+    }
     if(a==='count')return tapObject(b,el);
     if(a==='key'&&c.phase==='ask'&&c.q.input&&!c.q.help){
       const input=currentRoot.querySelector('#path-answer');
@@ -373,21 +411,28 @@
       input.dispatchEvent(new Event('input',{bubbles:true}));
       return;
     }
-    if(a==='hint'&&c.phase==='ask'){c.q.help=true;save();return showLesson()}
+    if(a==='hint'&&c.phase==='ask'){
+      const q=c.q;q.hintLevel=q.help?Math.min(3,(q.hintLevel||1)+1):1;
+      q.help=true;save();return showLesson();
+    }
     if(a==='next'&&c.phase!=='ask'){M.next(b);save();return showLesson()}
     if(!['answer','check'].includes(a)||c.phase!=='ask')return;
     const task=M.question(b),date=todayKey();
     const value=a==='check'?currentRoot.querySelector('#path-answer').value.trim():Number(el.dataset.i);
     if(value==='')return currentRoot.querySelector('#path-answer').focus();
     const success=M.answer(b,value,date,clock()-shownAt>=450);
-    if(!success)c.q.retryUntil=clock()+800;
+    if(!success){
+      c.q.retryUntil=clock()+800;
+      c.q.hintLevel=c.q.wrong.length>1?3:Math.max(1,c.q.hintLevel||0);
+    }
+    const q=c.q;
     const result=success&&M.conclude(b,date);
     if(result)reward(result);
     save();
-    if(result)return finishStep(result,task);
+    if(result)return finishStep(result,task,q);
     showLesson();
     // The same button remains available to proceed manually. Ignore stale callbacks.
-    if(success){
+    if(success&&!task.applied&&(!q.help||task.touch)){
       const token=renderNumber;
       setTimeout(()=>{
         if(!document.hidden&&view==='month'&&b===book()&&token===renderNumber&&c.phase==='right'){
