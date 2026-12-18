@@ -1,4 +1,4 @@
-/* Book 1. All prompts, drawings and candidate answers are local. A topic has
+/* Original foundation set. All prompts, drawings and candidate answers are local. A topic has
    a worked example plus an indexed bank so unfinished questions survive reload. */
 (function (root) {
   'use strict';
@@ -330,6 +330,7 @@
   const regions='北海道 北海道地方,青森県 東北地方,秋田県 東北地方,栃木県 関東地方,千葉県 関東地方,静岡県 中部地方,長野県 中部地方,京都府 近畿地方,奈良県 近畿地方,岡山県 中国地方,山口県 中国地方,香川県 四国地方,高知県 四国地方,福岡県 九州地方,熊本県 九州地方,長崎県 九州地方'.split(',').map(s=>s.split(' '));
   bank('region','日本の地方',intro('日本を8つの地方に分けるよ。',row('静岡県'),row('中部地方'),'近くにある県を地図帳でまとめて見つけよう。'),regions,
     (p,i,a)=>qa('8地方区分では、どの地方？',row(p[0]),p[1],others(a,i,x=>x[1]),p.join(' → ')));
+  root.PathTopics=topics;
+  root.GardenKit={add,span,at,row,words,draw,txt,line,dots,qa,number,intro,clock,grid,bank,others};
   if(typeof module==='object')module.exports=topics;
-  else root.MonthTopics=topics;
 })(globalThis);
