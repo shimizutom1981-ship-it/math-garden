@@ -120,6 +120,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     console.log('Advanced path',stats,errors);
     assert.equal(stats[0],50);assert.ok(stats[1]>=200&&stats[1]<=240);
     assert.equal(stats[2],160);assert.ok(stats[3]>=14);assert.deepEqual(stats[4],[]);
+    assert.equal(await p.locator('.unit-nudge').count(),1);
     await shot('finished');
     assert.equal(await p.locator('.mb-bouquet svg').count(),20);
     assert.doesNotMatch(await p.locator('.mb-end').innerText(),/こたえは/);
@@ -217,14 +218,40 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     });
     await act('start');assert.equal((await get()).current.id,'enSpelling2');await shot('spelling');
     const spelling=await p.evaluate(()=>LearningPath.question(person().learningPath).answer);
+    assert.equal(await p.locator('.unit-copy b').innerText(),spelling);
     for(const letter of spelling.toLowerCase())assert.equal(await p.locator('[data-key="'+letter+'"]').count(),1);
     await tap('[data-key="'+spelling[0].toLowerCase()+'"]');
-    assert.equal(await p.inputValue('#path-answer'),spelling[0].toLowerCase());
+    assert.equal(await p.inputValue('#path-answer'),spelling[0]);
     await p.fill('#path-answer','?');await p.press('#path-answer','Enter');
     assert.equal((await get()).current.q.help,true);
     await tap('[data-i="'+(await answerKey())+'"]');assert.equal((await get()).current.independent,0);
     await act('home');await tap('#parent');await shot('progress');
     assert.equal(await p.locator('.path-grades progress').count(),5);
+    const original=await get(),coins=await p.evaluate(()=>game().coins);
+    await tap('.unit-index>summary');
+    assert.equal(await p.inputValue('#unit-grade'),'4');
+    await p.selectOption('#unit-grade','1');
+    await p.selectOption('#unit-stage','2');
+    await tap('.unit-subject>summary');
+    await tap('.unit-item input');
+    assert.match(await p.locator('#unit-count').innerText(),/1 \//);
+    await shot('units');
+    await p.reload();await pick(1);await tap('#parent');await tap('.unit-index>summary');
+    await p.selectOption('#unit-grade','1');
+    assert.ok(await p.locator('.unit-item input').first().isChecked());
+    assert.equal(await p.inputValue('#unit-stage'),'2');
+    assert.deepEqual(await get(),original);
+    assert.equal(await p.evaluate(()=>game().coins),coins);
+    await p.evaluate(()=>showWelcome());await pick(0);
+    assert.equal(await p.evaluate(()=>person().unitActivities),undefined);
+    await p.evaluate(()=>showWelcome());await pick(1);await tap('#parent');await tap('.unit-index>summary');
+    for(let grade=1;grade<=6;grade++){
+      await p.selectOption('#unit-grade',String(grade));
+      assert.ok(await p.evaluate(()=>{
+        document.querySelectorAll('#unit-content details').forEach(d=>d.open=true);
+        return document.body.scrollWidth<=innerWidth;
+      }),'grade '+grade);
+    }
     await p.evaluate(()=>{
       const b=person().learningPath=LearningPath.create({m:3,j:3,e:3});
       b.records.sum1000={passed:true,points:1,samples:[]};
@@ -234,6 +261,48 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     const difference=await p.evaluate(()=>LearningPath.question(person().learningPath).answer);
     for(const digit of difference)await tap('[data-key="'+digit+'"]');
     await act('check');assert.equal((await get()).current.phase,'right');
+    // Check the acoustic mode, readable transcript and full fallback without sound.
+    const example=async(id,index,mute=false)=>{
+      await p.evaluate(({id,index,mute})=>{
+        setNoListening(mute);data.sound=true;
+        const M=LearningPath,{k,g}=M.byId[id],b=person().learningPath=M.create({[k]:g,mode:'five'});
+        b.visits=k==='g'?3:k==='j'?0:1;
+        b.session=M.schedule(b.visits,true);b.slot=b.session.indexOf(k);
+        for(const key of M.scope(b,k)){
+          if(key===id)break;
+          b.records[key]={passed:true,samples:[],points:1};
+        }
+        M.start(b,todayKey());M.next(b);M.next(b);
+        b.current.q.index=index;home();
+      },{id,index,mute});
+      await act('start');
+      assert.equal((await get()).current.id,id);
+    };
+    if(await p.evaluate(()=>'speechSynthesis' in window)){
+      await example('like3',0);
+      assert.equal(await p.locator('.unit-audio button[data-month="hear"]').count(),3);
+      assert.equal(await p.locator('.unit-listen [lang="en"]').isVisible(),false);
+      await shot('conversation');
+      const original=await get();await act('hear');
+      assert.equal(await p.evaluate(()=>window.spoken.at(-1)),await p.evaluate(()=>LearningPath.question(person().learningPath).choices[0]));
+      assert.deepEqual(await get(),original);
+      await act('script');
+      assert.equal(await p.locator('.unit-listen [lang="en"]').isVisible(),true);
+      await tap('[data-i="'+(await answerKey())+'"]');assert.equal((await get()).current.phase,'right');
+      await example('sounds1',5);
+      assert.match(await p.evaluate(()=>window.spoken.at(-1)),/おちゃ/);
+      await shot('kana');
+    }
+    await example('can4',0,true);
+    assert.equal(await p.locator('.unit-audio').count(),0);
+    assert.match(await p.locator('.mb-visual').innerText(),/Can you swim/);
+    if(process.env.SCREEN_DIR){
+      for(const [id,i] of [['symbols3',9],['band5',22],['abacus3',12],['atlas4_0',0],['net4',6]]){
+        await example(id,i,true);
+        if(id==='atlas4_0')await act('hint');
+        await shot(id);
+      }
+    }
     // On the narrowest viewport, render a long example of every topic.
     // Use a new synthetic profile state for each, without visiting any remote URL.
     const layout=await p.evaluate(()=>{
