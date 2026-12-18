@@ -1,0 +1,176 @@
+/* A single invitation above the optional garden tools. */
+.welcome{background:linear-gradient(#e5f3eb99,#143f36ac),#709982;overflow:auto}
+.welcome .welcome-box{background:#fffcf1;border:1px solid #fff;box-shadow:0 20px 55px #183a3429;padding:clamp(18px,5vw,40px)}
+.welcome .mb-brand{color:#407358;letter-spacing:.12em;font-weight:800}
+.welcome #welcomeTitle{font-size:clamp(21px,6vw,32px);margin:12px 0 26px}
+.welcome .profile-buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(9px,3vw,18px)}
+.welcome .profile-button{font-size:clamp(16px,4.7vw,23px);padding:18px 4px 22px;line-height:1.5;overflow-wrap:anywhere;background:#e4f2dc;border:2px solid #c4dbb7;box-shadow:0 4px #c4dbb7}
+.welcome .profile-button:nth-child(even){background:#fce8dc;border-color:#edcdb8;box-shadow:0 4px #edcdb8}
+.welcome .profile-button span{display:block;font-size:clamp(40px,11vw,64px)}
+.wrap:has(.mb-entry,.mb-page)>header{padding:0 0 9px;gap:6px;flex-direction:row;align-items:center;flex-wrap:nowrap}
+.wrap:has(.mb-entry,.mb-page)>header .brand{font-size:clamp(15px,4.3vw,21px);letter-spacing:0}
+.wrap:has(.mb-entry,.mb-page)>header .brand small{display:none}
+.wrap>header .tools{display:flex;flex-wrap:nowrap;align-items:center;gap:5px}
+.tools .mb-tools{position:relative;z-index:35}
+.mb-tools summary,.tools #parent{background:transparent;color:#47685b;min-height:44px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer;padding:8px}
+.mb-tools summary{font-size:21px;list-style:none;display:grid;place-items:center;min-width:44px}
+.mb-tools summary::-webkit-details-marker{display:none}
+.mb-tools>div{display:grid;gap:7px;background:#fffdf6;position:absolute;right:0;top:100%;box-shadow:0 6px 25px #163d3130;padding:14px;border:1px solid #c9d9cc;border-radius:18px;width:min(84vw,280px)}
+.tools .mb-tools>div>*{max-width:100%;width:100%;min-height:44px;background:#eaf1e6;color:#244d40}
+:is(.mb-main,.mb-choice,.mb-soft){touch-action:manipulation;line-height:1.4;min-height:48px;min-width:0;border-radius:17px;transition:transform .16s}
+button.mb-main,.rw button.mb-main{background:#186447;color:#fffdf1;font-size:clamp(18px,4.4vw,23px);box-shadow:0 5px #0e4834;border:1px solid #2e7359;font-weight:800;padding:14px 23px}
+button.mb-main:active,.rw button.mb-main:active,.mb-choice:active{transform:translateY(3px);box-shadow:none}
+.rw-home:has(.mb-entry){max-width:680px;margin:10px auto 0}
+.rw-home:has(.mb-entry) .rw-bubble{font-size:clamp(14px,3.7vw,18px);margin:8px auto}
+.rw-home:has(.mb-entry) .fg-stroll{display:none}
+.mb-entry{padding:14px 0 6px;margin:auto;max-width:540px}
+.rw .mb-entry .mb-main{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;padding:11px 6%}
+.mb-entry .mb-main span{width:38px;font-size:29px;line-height:1}
+.mb-entry .mb-main svg{display:block;width:100%}
+.mb-progress{display:flex;align-items:center;gap:15px;margin:19px 8px 0;color:#436754;font-size:13px}
+.mb-meter{display:flex;flex:1;gap:3px;align-items:center}
+.mb-meter i{height:9px;flex:1;border-radius:4px;background:#dee5da}
+.mb-meter i:nth-child(5n):not(:last-child){margin-right:4px}
+.mb-meter i.on{background:#399067}
+.mb-meter i.now{background:#eda846}
+.mb-more{margin:3px auto 10px;text-align:center}
+.mb-more summary,.mb-report summary{padding:14px 4px;cursor:pointer;color:#486651;font-weight:700;font-size:15px}
+.mb-more[open]{text-align:left}
+.mb-more[open]>summary{text-align:center}
+.mb-page,.mb-report{max-width:720px;margin:12px auto;text-align:center;font-family:ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-wrap:anywhere}
+.mb-top,.mb-meta,.mb-actions{display:flex;align-items:center;justify-content:center;gap:10px}
+.mb-top{justify-content:space-between;font-size:14px;font-weight:700;color:#406553}
+.mb-soft{background:#e5eddf;font-size:16px;color:#325942;padding:10px 18px}
+.mb-lesson{margin:12px auto 20px;border:1px solid #d5dfce;background:#fffef9;border-radius:28px;box-shadow:0 6px 0 #e5ebdf;padding:clamp(14px,4vw,32px);line-height:1.6}
+.mb-lesson h1,.mb-page h1{font-size:clamp(20px,4vw,27px);letter-spacing:.01em;line-height:1.5;margin:9px 0 16px;outline:none}
+.mb-meta{font-size:16px;font-weight:800;color:#2e7054}
+.mb-meta i,.mb-medal{display:block;width:35px;flex:none}
+.mb-meta svg,.mb-medal svg{width:100%;display:block}
+.mb-medal{width:120px;margin:8px auto 16px}
+.mb-section{letter-spacing:.09em;color:#975121;font-size:14px;font-weight:700;margin-top:12px}
+.mb-visual{background:#f0f6ea;border-radius:19px;padding:15px 10px;margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;min-height:110px;line-height:1.55;font-weight:700}
+.mb-visual svg{display:block;width:100%;max-width:360px;max-height:210px}
+.mb-row{font-size:clamp(21px,5.4vw,33px);width:100%;line-height:1.45;text-wrap:balance}
+.mb-text,.mb-why{font-size:clamp(17px,4.4vw,22px);line-height:1.75;text-align:left;max-width:34em}
+.mb-why{margin:8px auto 12px}
+.mb-dots{display:inline-grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;border-radius:11px;background:#fff}
+.mb-dots i{background:#288257;width:clamp(15px,4.1vw,26px);aspect-ratio:1;border-radius:50%}
+.mb-dots i.empty{background:#fafcf6;border:2px dashed #8eab90}
+.mb-dots i.gold{background:#ed8a30}
+.mb-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(26%,1fr));gap:10px}
+.mb-answers.mb-long{grid-template-columns:1fr}
+.mb-choice{background:white;border:2px solid #bfd7be;box-shadow:0 4px #dcead6;padding:12px 4px;min-height:66px;font-size:clamp(20px,4.5vw,26px);overflow-wrap:anywhere}
+.mb-long .mb-choice{font-size:clamp(17px,4.5vw,22px);min-height:52px}
+.mb-choice.win{border-color:#2d8858;background:#d9f7d8;color:#194831;opacity:1}
+.mb-choice.miss{text-decoration:line-through}
+.mb-actions{flex-wrap:wrap;margin-top:12px}
+.mb-actions .mb-main{flex:1}
+.mb-feedback{color:#255839;font-weight:700;font-size:18px;margin:16px 0 8px}
+.mb-feedback:empty{display:none}
+.mb-report{text-align:left}
+.mb-report .mb-meter{margin:14px 0}
+.mb-report label{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.mb-report select{max-width:100%;min-height:46px;padding:6px 8px;font-size:16px}
+.mb-report p,.mb-report li{font-size:15px;line-height:1.7}
+.mb-report input{width:22px;height:22px}
+@media(max-width:500px){
+ .wrap:has(.mb-entry,.mb-page){padding:7px 12px}
+ .mb-lesson{margin-top:9px;padding:14px 12px 19px}
+ .mb-top{font-size:13px}
+ .mb-meta{font-size:15px}
+ .mb-visual{min-height:88px;margin-bottom:13px}
+ .mb-answers{gap:7px}
+ .mb-entry .mb-main span{width:29px}
+ .mb-section{margin-top:5px}
+ .mb-top .mb-soft{padding:8px 12px}
+ .mb-report{padding:12px}
+ .mb-report select{font-size:14px}
+ .mb-more summary{font-size:14px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .rw-home:has(.mb-entry) .rw-land{max-width:330px;margin:auto}
+ .rw-home:has(.mb-entry) .rw-bubble{display:none}
+ .mb-lesson:has(.mb-answers){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .mb-lesson:has(.mb-answers)>:is(.mb-meta,.mb-section,h1){grid-column:1/-1;margin:0}
+ .mb-lesson:has(.mb-answers) .mb-visual{margin:0}
+ .mb-lesson:has(.mb-answers) .mb-actions{grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){.mb-main,.mb-soft,.mb-choice{transition:none}}
+.wrap:has(.mb-entry,.mb-page)>header{display:flex}
+.mb-teacher{display:block;width:75px;height:75px;margin:0 auto 3px;position:relative}
+.mb-teacher .fg-pet.pet-scene{position:absolute;inset:0;width:100%;height:100%}
+.mb-more .mb-walk{display:block;margin:0 auto 10px}
+@media(max-height:650px){.mb-teacher{width:42px;height:42px}}
+body:has(.mb-entry) .wrap>header{flex-wrap:nowrap}
+body:has(.mb-entry) .wrap>header .tools{display:flex;width:auto}
+
+/* The garden shows one active bud and the latest flower. */
+.mb-entry .mb-progress{margin-top:9px}
+.mb-promise,.mb-gift,.mb-celebrate,.mb-groups,.mb-group,.mb-count-row{
+  display:flex;align-items:center;justify-content:center
+}
+.mb-promise{gap:6px;margin:13px 0 0;color:#3c6248;font-size:clamp(13px,3.7vw,16px);font-weight:700}
+.mb-promise>b{background:#fff2cb;border-radius:20px;font-size:.9em;padding:3px 7px;white-space:nowrap;color:#825015}
+.mb-bud{--bud:#ffbd32;position:relative;display:inline-block;width:28px;height:30px;flex-shrink:0}
+.mb-bud.bud-1{--bud:#f68873}.mb-bud.bud-2{--bud:#6a93e4}.mb-bud.bud-3{--bud:#fff9e7}
+.mb-bud:before,.mb-bud:after{content:"";position:absolute;bottom:1px;left:2px;width:12px;height:9px;background:#4e9f69;border-radius:1px 100%}
+.mb-bud:after{left:14px;bottom:4px;transform:scaleX(-1);background:#29935e}
+.mb-bud i{position:absolute;left:7px;top:2px;width:14px;height:15px;background:var(--bud);border:1px solid #815d2038;transform:rotate(45deg);border-radius:2px 80% 55%}
+.mb-bud i:after{content:"";position:absolute;left:12px;top:10px;height:13px;width:2px;transform:rotate(-45deg);background:#36894f}
+.rw-land button.mb-bloom{display:grid;position:absolute;place-items:center;right:4%;top:6%;width:17%;aspect-ratio:1;
+  background:#fffdf1ed;border:2px solid #fff;box-shadow:0 3px 10px #2943222b;padding:1%;border-radius:50%}
+.mb-bloom svg{display:block;width:100%;height:auto}
+.mb-celebrate{gap:4px;margin:0 auto;width:max-content;padding:8px 16px 0;background:radial-gradient(ellipse,#fff0bd,transparent 72%)}
+.mb-celebrate .mb-teacher,.mb-celebrate .mb-medal{margin:0;width:clamp(86px,22vw,122px);height:auto;aspect-ratio:1}
+.mb-bouquet{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:430px;margin:auto;background:#f1f7df;padding:12px 6px;border-radius:18px}
+.mb-bouquet svg{width:100%;display:block}
+.mb-gift{gap:12px;flex-wrap:wrap;font-size:clamp(14px,3.8vw,18px);font-weight:750}
+.mb-end .mb-main{width:min(100%,380px);padding:13px 8px}
+.mb-goal,.mb-tip{font-size:clamp(14px,3.5vw,17px);margin:10px auto;color:#62501b}
+.mb-tip{background:#fff3cc;border-radius:16px;padding:10px}
+.mb-more summary{background:#eaf2e7;border-radius:16px;min-height:48px;padding:15px 7px;text-align:center}
+.mb-more{max-width:680px;margin:16px auto 8px}
+
+/* The fruit stays in place as the child numbers it. */
+.mb-visual:has(.mb-counts){padding:8px 3px}
+.mb-counts{display:grid;width:100%;gap:6px}
+.mb-count-row{gap:clamp(2px,.85vw,8px);flex-wrap:wrap}
+button.mb-object{position:relative;width:clamp(48px,14vw,72px);height:clamp(60px,16vw,86px);
+  font-size:clamp(26px,7vw,42px);line-height:1;color:#214330;background:#fffefa;
+  padding:2px 0 10px;border:2px solid #d1e4c8;border-radius:16px;box-shadow:0 2px #c1d9bc;touch-action:manipulation}
+button.mb-object.marked{opacity:1;background:#e0f4d4;border-color:#6eab65;box-shadow:none}
+.mb-object b:not(:empty){position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);
+  display:grid;place-content:center;width:1.36em;height:1.36em;border-radius:50%;color:#fff;background:#176444;font-size:clamp(16px,4vw,21px)}
+.mb-object.point{border-color:#ec922e;box-shadow:0 0 0 2px #f8d473}
+.mb-object.point:before{content:"☝";position:absolute;bottom:-1px;right:0;color:#90370b;font-size:22px}
+.mb-groups{gap:7px;flex-wrap:wrap;padding:4px}
+.mb-group{gap:3px;padding:6px;border-radius:18px;border:2px solid #5e9767;background:white}
+.mb-group.loose{border:2px dashed #db8f42;background:#fff8d5}
+.mb-group i{display:block;border-radius:50%;width:clamp(10px,3vw,15px);aspect-ratio:1;background:#337953}
+.mb-group.loose i{background:#c95c19}
+.mb-solution{font-size:clamp(18px,5vw,24px)}
+@media(prefers-reduced-motion:no-preference){
+  .mb-object.marked span,.mb-celebrate .mb-medal,.mb-bloom svg{display:block;animation:mb-grow .4s ease-out;transform-origin:50% 90%}
+  .mb-celebrate .mb-teacher{animation:mb-hop .5s ease-in-out}
+  @keyframes mb-grow{0%{transform:scale(.6)}65%{transform:scale(1.1)}100%{transform:scale(1)}}
+  @keyframes mb-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-9px)}}
+}
+@media(max-width:349px){
+  .mb-promise{font-size:13px;gap:4px}
+  .mb-gift{gap:8px}
+  .mb-visual:has(.mb-counts){margin:0 -3px 13px}
+  .mb-count-row{gap:2px}
+}
+@media(max-height:690px) and (orientation:portrait){
+  .mb-page{margin-top:4px}
+  .mb-top .mb-soft{min-height:44px}
+  .mb-lesson:has(.mb-answers){padding-block:9px 12px;margin-top:6px}
+  .mb-lesson:has(.mb-answers) .mb-meta i{width:24px}
+  .mb-lesson:has(.mb-answers) h1{margin:5px 0 8px;line-height:1.4}
+  .mb-lesson:has(.mb-answers) .mb-visual{padding-block:8px;min-height:74px;margin-bottom:10px}
+  .mb-lesson:has(.mb-answers) .mb-section{margin-top:0}
+  .mb-choice{min-height:56px}
+  .mb-feedback{font-size:16px;line-height:1.5;margin:10px 0 4px}
+  .mb-actions{margin-top:8px}
+  .mb-actions .mb-main{padding-block:11px}
+}
