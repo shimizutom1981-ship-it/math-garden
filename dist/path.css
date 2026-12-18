@@ -231,3 +231,34 @@ button.mb-object.marked{opacity:1;background:#e0f4d4;border-color:#6eab65;box-sh
   .mb-lesson:has(.path-pad) .path-pad{grid-column:2;grid-row:2/4;width:100%;margin:0 auto}
   .mb-lesson:has(.path-pad) .mb-actions{grid-column:1/-1;margin-top:0}
 }
+
+/* Unit diagrams, optional family activity and the separate parent checklist. */
+.unit-table{border-collapse:collapse;background:#fff;font-size:clamp(16px,4.1vw,22px);color:#244c41}
+.unit-table td,.unit-table th{padding:6px 10px;border:1px solid #8caa9a;text-align:center}
+.unit-table th{background:#dcecdf}
+.unit-copy{background:#fff5d9;border-radius:14px;padding:10px;color:#534721;font-size:16px}
+.unit-copy b{font-size:22px;letter-spacing:.07em;overflow-wrap:anywhere}
+.unit-nudge{text-align:left;padding:16px 18px;background:#f1f7e7;border:1px solid #c9dfb7;border-radius:18px;line-height:1.65;margin-top:18px;font-size:17px}
+.unit-nudge b{display:block;color:#326840;margin-bottom:.3em}
+.unit-nudge small{color:#456353}
+.mb-report .unit-index{overflow-wrap:anywhere}
+.unit-subject{border-top:1px solid #d1e0d2}
+.unit-index summary{padding:13px 4px;cursor:pointer;line-height:1.5}
+.unit-item{padding:12px;border-radius:12px;background:#f4f8ef;margin:8px 0}
+.unit-item p{margin:5px 0;color:#455c51}
+.unit-item .unit-sample summary{padding:10px 4px;color:#22684c;font-weight:600}
+.unit-item .mb-visual{background:white;margin:0;overflow-wrap:anywhere}
+.unit-item .mb-row{font-size:19px}
+.mb-report .unit-item label{background:#fff;border:1px solid #c9dfb7;padding:10px;border-radius:10px;line-height:1.6;margin-bottom:0;cursor:pointer;font-size:16px;flex-wrap:nowrap}
+.mb-report .unit-item input{flex-shrink:0;accent-color:#32744c}
+.mb-report .unit-item input:checked+span{color:#246345;font-weight:700}
+.mb-visual,.mb-why,.mb-choice{overflow-wrap:anywhere}
+
+.unit-nudge button{display:block;margin:7px auto 0}
+.unit-audio>div{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:8px;margin:10px auto}
+.unit-audio .mb-choice{min-height:50px;min-width:0;font-size:18px}
+.mb-lesson:not(.unit-transcript) :is(.unit-listen,.unit-audio) [lang=en],.unit-transcript .unit-number{display:none}
+.unit-calendar{width:100%;font-size:16px}
+.unit-calendar b{display:inline-block;background:#fff1b9;padding:5px;color:#644422;border:2px solid #cd8933;border-radius:9px}
+.mb-answers.unit-kana .mb-choice{font-size:48px;line-height:1.25;padding:6px 0;background-image:linear-gradient(90deg,transparent 49%,#d7e9dc 49%,#d7e9dc 51%,transparent 51%),linear-gradient(0deg,transparent 49%,#d7e9dc 49%,#d7e9dc 51%,transparent 51%)}
+.unit-kana .unit-small{display:inline-block;transform:translate(.09em,-.11em)}

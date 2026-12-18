@@ -45,7 +45,16 @@
   const byId={},ids=new Set(),day=iso=>Date.parse(iso+'T00:00:00Z')/86400000;
   const base=k=>k==='s'||k==='g'?3:0;
   for(const k of kinds){
-    route[k]=route[k].map((s,g)=>s?s.split(' '):[]);
+    route[k]=route[k].map((s,g)=>{
+      const list=s?s.split(' '):[];
+      const extra=root.UnitKit.extra[k+g]||[];
+      // Keep the three earlier overview banks as consolidation, after each era.
+      if(k==='g'&&g===6)return ('constitution6 gov6 public6 h01 h02 h03 early6 h04 h05 h06 h07 h08 '+
+        'warriors6 h09 h10 h11 modern6 timeLine6 world6 global6').split(' ');
+      // Keep the original first steps and the final spelling task in place.
+      list.splice(k==='e'&&g===6?list.length-1:list.length,0,...extra);
+      return list;
+    });
     for(const [g,list] of route[k].entries())for(const id of list){
       if(!Object.hasOwn(T,id)||ids.has(id))throw Error('Invalid topic '+id);
       ids.add(id);byId[id]={k,g};
@@ -226,7 +235,7 @@
     const reviews=l.mixed||skip?[]:[...new Set([earlier,...due(b,l.kind,today)])]
       .filter(id=>id&&id!==l.id).slice(0,limit);
     b.reviews+=reviews.length;
-    const guide=!l.mixed&&(support||(!r?.prior&&!r?.days)||b.memory[l.id]?.needsHelp);
+    const guide=!l.mixed&&(support||(!r?.prior&&!r?.days)||!!b.memory[l.id]?.needsHelp);
     b.current={...l,phase:'ask',guide,reviews,n:0,independent:0,streak:0,asked:0,attempts:[],
       support:!!support,bridge:earlier||null,min:small?3:4,max:small?4:5,checks:0,passed:0};
     prepare(b);
@@ -251,14 +260,20 @@
     const seenWeek=new Set(b.week.filter(x=>x?.id===id).map(x=>x.i));
     const fresh=pool.filter(i=>!seenWeek.has(i));
     if(fresh.length)pool=fresh;
+    // Finish a full deck without replacement. In a new pass, retry mistakes first.
+    const retry=b.memory[id]?.retry;
+    if(Array.isArray(retry)){
+      const missed=pool.filter(i=>retry.includes(i));
+      if(missed.length)pool=missed;
+    }
     const varied=pool.filter(i=>topic.make(i).answer!==last);
     const picks=varied.length?varied:pool;
     const index=picks[Math.floor(Math.random()*picks.length)];
     c.q={id,index,review,wrong:[],help:false,seed:Math.floor(Math.random()*0x100000000)};
-    // One transfer item on later encounters, without showing candidate answers.
+    // Later encounters start with numeric entry or copying an English model.
     const a=topic.make(index).answer;
-    if(!review&&!c.mixed&&!c.legacy&&c.asked===0&&b.records[id]?.days){
-      if(c.level>=3&&c.kind==='m'&&/^\d{1,5}$/.test(a))c.q.input='number';
+    if(!review&&!c.mixed&&!c.legacy&&c.asked===0){
+      if(b.records[id]?.days&&c.level>=3&&c.kind==='m'&&/^\d{1,5}(\.\d{1,3})?$/.test(a))c.q.input='number';
       if(c.kind==='e'&&id.startsWith('enSpelling'))c.q.input='letters';
     }
     c.phase='ask';
@@ -301,6 +316,11 @@
     m.cursor=integer(m.cursor)+1;
     if(!m.recent||m.recent.length>=T[id].size)m.recent=[];
     m.recent.push(q.index);
+    if(id.startsWith('atlas4_')||id.startsWith('alphabet')){
+      const retry=new Set(Array.isArray(m.retry)?m.retry:[]);
+      if(ok)retry.delete(q.index);else retry.add(q.index);
+      m.retry=[...retry];
+    }
     const delayed=m.last<today&&m.due<=today;
     if(!ok){
       m.step=0;m.origin=today;m.due=today+1;m.needsHelp=true;
@@ -380,7 +400,7 @@
     const proof=trials.length===(binary?8:5)&&correct.length>=(binary?7:4)&&varied&&multiDay;
     if(!proof||rate<.75||!c.attempts.at(-1).ok||r.passed)return false;
     // Do not let accelerated progress skip unseen reading cards or vocabulary.
-    if((c.id.startsWith('kanjiSet')||c.id.startsWith('wordEN_'))&&integer(b.memory[c.id]?.cursor)<T[c.id].size)return false;
+    if((c.id.startsWith('kanjiSet')||c.id.startsWith('wordEN_')||c.id.startsWith('alphabet')||c.id.startsWith('atlas4_'))&&integer(b.memory[c.id]?.cursor)<T[c.id].size)return false;
     // Small banks and prior skills can pass after two perfect days.
     // For larger banks require a third, including delayed recall.
     const quick=r.perfect>=(r.prior||T[c.id].size<=12?2:3)&&b.memory[c.id]?.step>=1;

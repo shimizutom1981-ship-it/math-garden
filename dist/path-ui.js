@@ -143,16 +143,18 @@
   // A touch keypad keeps the prompt in view. Always accept hardware-keyboard input too.
   function entryPad(q,t){
     const number=q.input==='number';
-    let symbols='1234567890';
+    let symbols='1234567890'+(number&&t.answer.includes('.')?'.':'');
     if(!number){
       const chars=new Set(t.answer.toLowerCase());
       const needed=Math.min(10,chars.size+3);
       for(let i=0;chars.size<needed&&i<26;i++)chars.add('abcdefghijklmnopqrstuvwxyz'[(q.seed+i*7)%26]);
       symbols=[...chars].sort().join('');
     }
-    const keys=[...symbols].map(s=>button('key',s,'path-key','data-key="'+s+'"')).join('');
+    const initial=!number&&/^[A-Z]/.test(t.answer)?t.answer[0]:'';
+    const keys=[...symbols].map(s=>button('key',s===initial.toLowerCase()?initial:s,'path-key','data-key="'+s+'"')).join('');
     const erase=button('key','⌫','path-key erase','data-key="back" aria-label="ひとつ けす"');
-    return '<div class="path-try"><input id="path-answer" inputmode="none" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="24" aria-label="こたえ" placeholder="'+
+    const model=number?'':'<div class="unit-copy">お手本を見て うつそう　<b lang="en">'+esc(t.answer)+'</b></div>';
+    return model+'<div class="path-try"><input id="path-answer" inputmode="none" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="24" aria-label="こたえ" placeholder="'+
       (number?'数字でこたえる':'文字をならべよう')+'">'+button('check','決定')+'</div>'+
       '<div class="path-pad" aria-label="こたえのキー">'+keys+erase+'</div>';
   }
@@ -179,16 +181,24 @@
       const picture=t.touch?counting(t,q,right,q.help):
         right&&t.solution?'<div class="mb-solution">'+esc(t.solution)+'</div>':
         q.help&&t.hintArt?t.hintArt:t.art;
+      const spokenChoice=voiceOn()&&(id==='like3'||id==='can4')&&!q.help&&!right;
       const column=q.input==='number'&&!q.help&&!right&&id==='diff1000';
       const vertical=column?t.art.match(/(\d+) − (\d+)/):null;
       const detail=vertical?'<div class="path-column"><div>'+vertical[1]+'</div><div>− '+vertical[2]+'</div></div>':picture;
-      html+=title(t.text)+'<div class="mb-visual">'+detail+'</div>';
+      html+=title(t.text)+'<div class="mb-visual'+(spokenChoice?' unit-listen':'')+'">'+detail+
+        (spokenChoice?button('script','文字も みる','mb-soft'):'')+'</div>';
       const long=t.choices.some(x=>Array.from(x).length>4);
       if(q.input&&!right&&!q.help){
         html+=entryPad(q,t);
-      }else html+='<div class="mb-answers'+(long?' mb-long':'')+'">'+t.choices.map((s,i)=>{
+      }else if(spokenChoice){
+        html+='<div class="unit-audio">'+t.choices.map((s,i)=>'<div>'+
+          button('hear','🔊 '+(i+1),'mb-soft','data-option="'+i+'" aria-label="'+(i+1)+'ばんを きく"')+
+          button('answer','<span class="unit-number">'+(i+1)+'ばん</span><span lang="en">'+esc(s)+'</span>','mb-choice','data-i="'+i+'"')+
+          '</div>').join('')+'</div>';
+      }else html+='<div class="mb-answers'+(long?' mb-long':'')+(id==='sounds1'?' unit-kana':'')+'">'+t.choices.map((s,i)=>{
         const chosen=right&&s===t.answer,miss=q.wrong.includes(i);
-        return button('answer',esc(s),'mb-choice'+(chosen?' win':'')+(miss?' miss':''),
+        const label=id==='sounds1'&&'っゃゅょッャュョ'.includes(s)?'<span class="unit-small">'+esc(s)+'</span>':esc(s);
+        return button('answer',label,'mb-choice'+(chosen?' win':'')+(miss?' miss':''),
           'data-i="'+i+'" '+(right||miss?'disabled':''));
       }).join('')+'</div>';
       let hint=t.hint;
@@ -205,6 +215,7 @@
       }
       say=feedback||(t.art.includes('mb-text')&&!id.startsWith('kanji')?t.art.replaceAll('<br>','。').replace(/<[^>]*>/g,'')+'。':'')+t.text;
       if(!feedback)voice=t.voice;
+      if(!feedback&&t.jpSound)say=t.jpSound+'。'+t.text;
       if(t.touch&&!feedback)say+=' えを さわって かぞえてみよう。';
     }
     html+='<div class="mb-feedback" role="status">'+esc(feedback)+'</div><div class="mb-actions">'+audio+actions+'</div></article>';
@@ -231,6 +242,76 @@
     game().coins+=8;person().flowers=Number(person().flowers||0)+1;
     RainbowWorld.grow(w,(result.visit-1)%4);
   }
+  function familyCard(b){
+    const activity=UnitCatalog.suggestion(b,completed(),person().activityGrade);
+    if(!activity)return '';
+    return '<aside class="unit-nudge"><b>🌱 おうちの人と やってみる？</b><div>'+esc(activity.prompt)+
+      '</div><small>やっても おやすみでも いいよ。</small>'+(voiceOn()?button('family-voice','🔊 きく','mb-soft'):'')+'</aside>';
+  }
+  function completed(){
+    const flags=person().unitActivities;
+    return flags&&typeof flags==='object'&&!Array.isArray(flags)?flags:{};
+  }
+  function unitCount(){
+    const flags=completed();
+    return '試した活動　'+UnitCatalog.activities.filter(x=>flags[x.id]).length+' / '+UnitCatalog.activities.length+'件（全学年）';
+  }
+  function gradeContent(b,g){
+    const done=completed();
+    return Object.entries(UnitCatalog.subjects).map(([k,subject])=>{
+      const units=UnitCatalog.rows.filter(r=>r.k===k&&r.grades.includes(g));
+      if(!units.length)return '';
+      const topicCount=new Set(units.flatMap(r=>r.ids.filter(id=>M.byId[id].g===g))).size;
+      return '<details class="unit-subject"><summary>'+esc(subject)+'　'+
+        (topicCount?topicCount+'テーマ':'活動のヒント')+'</summary>'+
+        units.map(r=>{
+          const list=r.ids.filter(id=>M.byId[id].g===g);
+          const sample=id=>{
+            const lesson=T[id],t=lesson.make(0);
+            return '<details class="unit-sample"><summary>'+esc(lesson.title)+
+              (M.mastered(b,id)?'　✓ 確認済み':'')+'</summary><p>'+esc(t.text)+'</p><div class="mb-visual">'+t.art+'</div>'+
+              '<p>答え　'+esc(t.answer)+'</p></details>';
+          };
+          return '<div class="unit-item"><b>'+esc(r.name)+'</b>'+list.map(sample).join('')+
+            '<p>別に確かめたいこと　'+esc(r.gap)+'</p>'+
+            (r.prompt?'<label><input type="checkbox" data-activity="'+r.id+'" '+(done[r.id]?'checked':'')+
+              '><span>'+esc(r.prompt)+'</span></label>':'')+'</div>';
+        }).join('')+'</details>';
+    }).join('');
+  }
+  const opt=(v,label,selected)=>'<option value="'+v+'" '+(v===selected?'selected':'')+'>'+label+'</option>';
+  function curriculum(b){
+    const g=Math.max(1,b.levels.j);
+    return '<details class="unit-index"><summary>学年別の内容と家庭での活動</summary>'+
+      '<p>教科を開くと、テーマごとの例題と家庭で試せる活動を見られます。学年を選んでも、学習の開始位置は変わりません。</p>'+
+      '<p>実技や話し合いは学校での経験も大切に。試した活動に印を付けられます。印は学年共通の活動で共有し、進級やごほうびには影響しません。</p>'+
+      '<label>実技などの活動の目安<select id="unit-stage">'+opt(0,'かんたんな活動',person().activityGrade||0)+
+      bands.slice(1).map((label,i)=>opt(i+1,label,person().activityGrade)).join('')+'</select></label>'+
+      '<p>5回ごとのお誘いに使います。指定しないときは簡単な遊びを選びます。5教科の活動はそれぞれの進みに合わせます。</p>'+
+      '<label>見たい学年<select id="unit-grade">'+bands.slice(1).map((label,i)=>opt(i+1,label,g)).join('')+'</select></label>'+
+      '<p id="unit-count" role="status">'+unitCount()+'</p><div id="unit-content">'+gradeContent(b,g)+'</div></details>';
+  }
+  app.addEventListener('change',e=>{
+    if(view!=='parent')return;
+    if(e.target.id==='unit-stage'){
+      const stage=Number(e.target.value);
+      if(Number.isInteger(stage)&&stage>=0&&stage<=6){person().activityGrade=stage;save()}
+      return;
+    }
+    if(e.target.id==='unit-grade'){
+      const grade=Number(e.target.value);
+      if(grade>=1&&grade<=6)app.querySelector('#unit-content').innerHTML=gradeContent(validBook(),grade);
+      return;
+    }
+    const key=e.target.dataset?.activity;
+    if(!key||!UnitCatalog.activities.some(x=>x.id===key))return;
+    const flags=completed();
+    if(e.target.checked)flags[key]=true;
+    else delete flags[key];
+    person().unitActivities=flags;
+    save();
+    app.querySelector('#unit-count').textContent=unitCount();
+  });
   function finishStep(result,task){
     const b=book(),v=result.visit;
     if(!result.end){
@@ -252,8 +333,10 @@
       (result.milestone?'<p class="path-bunch">'+line+' <span>はなたば '+v/20+'こめ！</span></p>'+bouquet(20):'')+
       '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋8</span></p>'+
       button('home','さいた はなを みにいく →')+next+goal(b)+
-      '<div class="mb-actions">'+button('start','もう 1かい すすむ','mb-soft')+'</div></article>');
-    if(voiceOn())speak((result.milestone?v+'かい できたよ！ ':'')+line+' にわで みてみよう！');
+      '<div class="mb-actions">'+button('start','もう 1かい すすむ','mb-soft')+'</div>'+familyCard(b)+'</article>');
+    const family=currentRoot?.querySelector('.unit-nudge div')?.textContent;
+    if(voiceOn())speak((result.milestone?v+'かい できたよ！ ':'')+line+' にわで みてみよう！'+
+      (family?' おうちのひとと やってみる？ '+family+' おやすみでも いいよ。':''));
   }
   app.addEventListener('keydown',e=>{
     if(e.target.id==='path-answer'&&e.key==='Enter'&&!e.isComposing){
@@ -275,12 +358,18 @@
     if(a==='home')return home();
     if(a==='start')return begin();
     const b=validBook();if(!b)return;
+    if(a==='family-voice'&&voiceOn())return speak(currentRoot.querySelector('.unit-nudge div').textContent);
     const c=b.current;if(!c)return;
+    if(a==='script'){
+      currentRoot.querySelector('.mb-lesson').classList.add('unit-transcript');
+      el.remove();return;
+    }
+    if(a==='hear'&&c.phase==='ask'&&voiceOn())return englishSay(M.question(b).choices[Number(el.dataset.option)]);
     if(a==='listen')return speakStep();
     if(a==='count')return tapObject(b,el);
     if(a==='key'&&c.phase==='ask'&&c.q.input&&!c.q.help){
       const input=currentRoot.querySelector('#path-answer');
-      input.value=(el.dataset.key==='back'?input.value.slice(0,-1):input.value+el.dataset.key).slice(0,24);
+      input.value=(el.dataset.key==='back'?input.value.slice(0,-1):input.value+(input.value?el.dataset.key:el.textContent)).slice(0,24);
       input.dispatchEvent(new Event('input',{bubbles:true}));
       return;
     }
@@ -323,7 +412,7 @@
     if(!b)return '<p>学習記録を読み込めません。バックアップをご確認ください。</p>';
     const date=todayKey(),r=M.report(b,date),p=M.progress(b);
     const c=b.current||M.outline(b,date);
-    const opt=(v,label,selected)=>'<option value="'+v+'" '+(v===selected?'selected':'')+'>'+label+'</option>';
+
     const choice=k=>'<label>'+names[k]+'<select id="mb-'+k+'">'+bands.map((s,i)=>i>=M.base(k)?opt(i,s,b.levels[k]):'').join('')+'</select></label>';
     const weak=r.weak?'一緒に試すなら「'+T[r.weak].title+'」。'+esc(T[r.weak].guide.why):'くり返し助けが必要なテーマはまだありません。';
     const rows=M.kinds.map(k=>{
@@ -332,7 +421,7 @@
       const info=!on?(b.mode==='auto'?'算数か国語が小3に進むと開始':'お休み中'):
         M.finished(b,k)?'小6の収録テーマを終えて復習中':T[topic]?.title||'復習中';
       return '<li><b>'+names[k]+'</b><span>'+(!on?'―':bands[b.levels[k]])+'</span><small>'+info+'</small>'+
-        (on?'<progress max="1" value="'+M.progressShare(b,k)+'" aria-label="'+names[k]+'の進み具合"></progress><small>'+passed+' / '+list.length+'テーマ習得</small>':'')+'</li>';
+        (on?'<progress max="1" value="'+M.progressShare(b,k)+'" aria-label="'+names[k]+'の進み具合"></progress><small>'+passed+' / '+list.length+'テーマ確認済み</small>':'')+'</li>';
     }).join('');
     return '<section class="panel mb-report"><h2>'+esc(gardenName())+'の学習記録</h2>'+
       (b.recovered?'<p role="status">以前の記録に一部読めない箇所があり、確認できた分を引き継ぎました。元の記録とごほうびは残っています。</p>':'')+
@@ -348,12 +437,12 @@
       '<p>月20回ほどで約1か月分を想定しています。実際の進みは理解度で変わります。学年は収録教材の目安で、学校の全範囲や学力を認定するものではありません。従来の5問練習の設定とは別です。</p></details>'+
       '<p id="mb-status" role="status"></p>'+
       '<details><summary>テーマごとの確認状況</summary>'+
-      '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて習得した学年に戻した場合も、別の日に復習してから次へ進みます。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+
+      '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて確認した学年に戻した場合も、別の日に復習してから次へ進みます。英語の文字入力は見本を写す練習です。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+
       [...new Set([...Object.keys(b.memory),...Object.keys(b.records).filter(id=>b.records[id].prior)])].map(id=>{
         const m=b.memory[id]||{},rec=b.records[id];
         return '<p>'+names[M.byId[id].k]+' ・ '+T[id].title+'　'+(rec?.prior&&!rec.days?'前の記録あり・たしかめ待ち':rec?.misses>=3?'一緒に確認':m.needsHelp?'もう一度':
           m.step>=3?'後日の復習もクリア':rec?.passed?'先へ進み、復習中':m.step?'別の日に自力正解':'次の確認待ち')+'</p>';
-      }).join('')+'</details></section>';
+      }).join('')+'</details>'+curriculum(b)+'</section>';
   }
   const priorParents=parents;
   parents=function(){

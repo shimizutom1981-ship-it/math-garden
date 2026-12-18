@@ -286,7 +286,7 @@ for(const id of M.scope(pause,'m').slice(0,3))pause.records[id]={misses:4,lastDa
 assert.equal(M.outline(pause,date(1)).id,'fill5');
 assert.equal(M.outline(pause,date(4)).id,'count');
 const binaryCheck=M.create({m:3,j:3,mode:'five'});
-for(const id of ['shadow','plant3','forces3','lamp','magnet'])binaryCheck.records[id]={passed:true,samples:[],points:1};
+for(const id of M.scope(binaryCheck,'s').filter(id=>id!=='insect'))binaryCheck.records[id]={passed:true,samples:[],points:1};
 binaryCheck.records.insect={points:M.target(binaryCheck,'insect'),samples:[]};
 for(let i=1;i<=3;i++){
   binaryCheck.visits=1;binaryCheck.slot=2;binaryCheck.session='mes';
@@ -318,7 +318,7 @@ console.log('PASS reference workload: second item coached (every other binary le
 const graduate=M.create();runUntil(graduate,1100);
 assert.ok(M.valid(copy(graduate)));assert.ok(M.kinds.every(k=>M.finished(graduate,k)));
 assert.ok([...ids].every(id=>M.mastered(graduate,id)));
-for(const id of ids)if(id.startsWith('kanjiSet')||id.startsWith('wordEN_'))assert.ok(graduate.memory[id].cursor>=T[id].size);
+for(const id of ids)if(/^(?:kanjiSet|wordEN_|alphabet|atlas4_)/.test(id))assert.ok(graduate.memory[id].cursor>=T[id].size);
 assert.ok(M.outline(graduate,date(1541)).mixed);assert.equal(graduate.recent.length,60);
 const assisted=M.create();runUntil(assisted,240,'help');
 assert.ok(!Object.values(assisted.records).some(r=>r.passed));
