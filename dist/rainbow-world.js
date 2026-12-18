@@ -133,5 +133,5 @@ const RainbowWorld = (() => {
   function chapter(kind,n) {
     return chapters.findIndex(([, , ,s,start,length])=>subjects[s]===kind && n>=start && n<start+length);
   }
-  return {read,name,lessons,subjects,supplies,flowers,eggs,animals,chapters,events,seasons,loose,place,move,rainbowPair,hatch,eventFor,remember,progress,chapter};
+  return {read,name,lessons,subjects,supplies,flowers,eggs,animals,chapters,events,seasons,loose,place,move,rainbowPair,grow,hatch,eventFor,remember,progress,chapter};
 })();
