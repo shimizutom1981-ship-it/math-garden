@@ -56,7 +56,7 @@
     if(!c)return true;
     return c.kind===all[b.done.length]&&correctLevel(c)&&ids.has(c.id)&&typeof c.title==='string'&&
       [c.asked,c.streak,c.independent,c.checks,c.passed].every(n=>integer(n)===n&&n<=c.n)&&
-      ((c.min===3&&c.max===5)||(c.min===4&&c.max===7))&&
+      ((c.min===3&&[4,5].includes(c.max))||(c.min===4&&[5,7].includes(c.max)))&&
       Array.isArray(c.reviews)&&c.reviews.length<=2&&c.reviews.every(id=>ids.has(id))&&Array.isArray(c.pool)&&c.pool.every(id=>ids.has(id))&&c.pool.length>0&&
       ['guide','reveal','ask','right'].includes(c.phase)&&integer(c.n)===c.n&&c.n<=9&&
       (!c.q||(ids.has(c.q.id)&&integer(c.q.index)===c.q.index&&c.q.index<T[c.q.id].size&&Array.isArray(c.q.wrong)))&&
@@ -107,7 +107,8 @@
     const seen=b.done.some(d=>d.id===l.id&&!d.mixed);
     const guide=!l.mixed&&(!seen||b.memory[l.id]?.needsHelp);
     b.current={...l,phase:'ask',guide,reviews,n:0,independent:0,streak:0,asked:0,
-      min:small?3:4,max:small?5:7,checks:0,passed:0};
+      // One additional try at most. Later practice is spaced out in memory.
+      min:small?3:4,max:small?4:5,checks:0,passed:0};
     prepare(b);
   }
   function prepare(b) {
@@ -138,6 +139,25 @@
       [choices[i],choices[j]]=[choices[j],choices[i]];
     }
     return {...task,choices};
+  }
+  // Counting is part of the task. Keep tap order with the current prompt
+  // so that touching the same object twice or reloading never counts it twice.
+  function marks(state,row,size){
+    const saved=state?.marks?.[row];
+    if(!Array.isArray(saved))return [];
+    return [...new Set(saved.filter(n=>Number.isInteger(n)&&n>=0&&n<size))];
+  }
+  function countTap(b,row,index){
+    const c=b.current;
+    if(!c||!['ask','guide'].includes(c.phase)||!Number.isInteger(row)||row<0)return 0;
+    const target=c.q||c,task=c.q?question(b):T[c.id].guide;
+    const size=task.touch?.[row]?.[1];
+    if(!size||!Number.isInteger(index)||index<0||index>=size)return 0;
+    const list=marks(target,row,size);
+    if(list.includes(index))return 0;
+    if(!Array.isArray(target.marks))target.marks=[];
+    target.marks[row]=[...list,index];
+    return list.length+1;
   }
   function evidence(b,q,ok,date) {
     const today=day(date),id=q.id;
@@ -207,7 +227,7 @@
     return {days:new Set(rows.map(e=>e.day)).size,questions:rows.length,checks:checks.length,
       passed:checks.filter(e=>e.ok).length,weak,steady:[...ids].filter(id=>b.memory[id]?.step>=3).length};
   }
-  const api={labels,stages,intervals,schedule,defaults,create,valid,progress,canChangeSubjects,configure,scope,outline,start,question,answer,conclude,next,report,due,day};
+  const api={labels,stages,intervals,schedule,defaults,create,valid,progress,canChangeSubjects,configure,scope,outline,start,question,marks,countTap,answer,conclude,next,report,due,day};
   if(typeof module==='object')module.exports=api;
   else root.MonthPlan=api;
 })(globalThis);

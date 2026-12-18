@@ -42,7 +42,13 @@ for(const id of ids){
     if(id==='area')assert.equal(num,t.art.match(/<rect/g).length);
     if(id==='line'){const points=[...t.art.matchAll(/cy="(\d+)"/g)].map(x=>Number(x[1])),j=Number(t.text.match(/(\d+)日/)[1])-1;assert.equal(num,(points[j]-points[j+1])/9)}
     if(id==='angle')assert.equal(num,15*Number(t.art.match(/に(\d+)目盛り/)[1]));
-    if(id==='remainder'){const [x,y]=a.match(/\d+/g).map(Number);assert.equal(num,t.text.includes('最低')?Math.ceil(x/y):Math.floor(x/y))}
+    if(id==='remainder'){
+      const [x,y]=t.text.match(/\d+/g).map(Number);
+      assert.ok(!a.includes('÷'));assert.equal(num,t.text.includes('最低')?Math.ceil(x/y):Math.floor(x/y));
+      assert.equal(t.hintArt.match(/<i>/g).length,x);assert.equal(t.hintArt.match(/class="mb-group"/g).length,Math.floor(x/y));
+      assert.equal(t.solution,x+' ÷ '+y+' ＝ '+Math.floor(x/y)+' あまり '+x%y);
+    }
+    if(t.touch)assert.equal(a,t.touch.map(([s,n])=>s.repeat(n)).join(''));
     if(id==='decimal')assert.equal(+t.answer,Math.max(...options.map(Number)));
     if(id==='ops'){const [x,y,z]=a.match(/\d+/g).map(Number);assert.equal(+t.answer,a.startsWith('(')?(x+y)*z:x+y*z)}
     if(id==='dictionary')assert.equal(t.answer,[...options].sort()[0]);
@@ -161,3 +167,23 @@ assert.equal(M.progress(switching).visit,20);
 assert.ok(Object.values(switching.memory).every(v=>v.step===0));
 assert.equal(M.configure(switching,levels,false).wide,false);
 console.log("PASS changing levels mid-lesson, route lock, same-day run and replay");
+
+const kid=M.create({m:0,j:0,e:0,wide:false});
+M.start(kid,date(0));
+assert.equal(M.countTap(kid,0,2),1);
+assert.equal(M.countTap(kid,0,2),0);
+assert.equal(M.countTap(kid,1,0),0);
+assert.equal(M.countTap(kid,0,3),0);
+assert.equal(M.countTap(kid,0,0),2);
+assert.deepEqual(M.marks(copy(kid).current,0,3),[2,0]);
+assert.deepEqual(M.marks({marks:[[0,2,2,5,-1,'1']]},0,3),[0,2]);
+M.next(kid);assert.equal(M.countTap(kid,0,1),0);
+M.next(kid);assert.deepEqual(M.marks(kid.current.q,0,5),[]);
+assert.equal(M.countTap(kid,0,0),1);
+assert.equal(M.countTap(copy(kid),0,0),0);
+assert.equal(kid.current.n,0);
+clean(kid,0);
+assert.equal(kid.current.independent,1);
+M.next(kid);assert.deepEqual(M.marks(kid.current.q,0,5),[]);
+assert.equal(kid.current.max-kid.current.min,1);
+console.log('PASS touch-to-count, distinct objects, reload, no accidental answers, one extra try');

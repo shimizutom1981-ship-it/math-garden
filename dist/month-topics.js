@@ -29,13 +29,13 @@
     topics[id]={id,title,guide,size,make};
   }
   // First steps: sets, number relationships, and visible changes.
-  add('count','ひとつずつ かぞえる',intro('いちごを ひだりから かぞえよう。',row('🍓 🍓 🍓'),row('①　②　③'),'さいごの かずが、ぜんぶの かず。','ばんごうを つける'),20,i=>{
+  add('count','ひとつずつ かぞえる',{...intro('いちごを さわってね。',row('🍓 🍓 🍓'),row('①　②　③'),'いち、に、さん。いちごは 3こ！','かぞえて みる ▶'),touch:[['🍓',3]]},20,i=>{
     const n=i%5+1,icon=at(['🍎','🌷','🐝','🍊'],Math.floor(i/5));
-    return number('いくつ あるかな？',row(icon.repeat(n)),n,'ひとつずつ ゆびで さしてみよう。');
+    return {...number('いくつ あるかな？',row(icon.repeat(n)),n,'えを ひとつずつ さわってね。さいごの すうじは なにかな？'),touch:[[icon,n]]};
   });
   add('more','かずくらべ',intro('いちごと はっぱを ひとつずつ くみに しよう。',row('🍓🍓🍓')+row('🍀🍀'),row('🍓🍀　🍓🍀　🍓'),'いちごが ひとつ あまったから、いちごが おおいね。','くみに する'),25,i=>{
     const a=i%5+1,b=1+(a+Math.floor(i/5))%5;
-    return qa('どちらが おおい？',row('🍎'.repeat(a))+row('🍋'.repeat(b)),a===b?'おなじ':a>b?'🍎':'🍋',['🍋','🍎','おなじ'],'ひとつずつ くみに しよう。どちらも あまらなければ おなじ。');
+    return {...qa('どちらが おおい？',row('🍎'.repeat(a))+row('🍋'.repeat(b)),a===b?'おなじ':a>b?'🍎':'🍋',['🍋','🍎','おなじ'],'えを さわって かぞえよう。かずが いっしょなら「おなじ」。'),touch:[['🍎',a],['🍋',b]]};
   });
   add('order','つぎの かず',intro('かいだんを ひとつ のぼるよ。',row('1　2　3　？'),row('1　2　3　4'),'ひとつ ふえると つぎの かずだよ。'),8,i=>
     number('つぎは いくつ？',row((i+1)+'　'+(i+2)+'　？'),i+3,'ひとつだけ おおきい かずだよ。'));
@@ -128,9 +128,21 @@
       v=j?[a,a+1,a+3,a+b+3]:[a,a+b,a+b+2,a+b+3];
     return number('芽の高さ（cm）。'+(j+1)+'日から'+(j+2)+'日に何cmのびた？',graph(v),v[j+1]-v[j],'たての1目盛りは2cm。2つの点の高さの差をとろう。',1,'cm');
   });
+  // One outlined group per vehicle or bag. The loose objects are deliberately
+  // outside the outlines: the learner decides whether another group is needed.
+  function groupsOf(n,each){
+    const whole=Math.floor(n/each),left=n%each;
+    const group=(size,loose)=>'<span class="mb-group'+(loose?' loose':'')+'">'+span(size,()=>'<i></i>').join('')+'</span>';
+    return '<div class="mb-groups" role="img" aria-label="'+each+'個ずつのまとまりが'+whole+'つ、残りが'+left+'個">'+
+      span(whole,()=>group(each,false)).join('')+group(left,true)+'</div>';
+  }
   add('remainder','あまりの使い道',intro('13人が、4人乗りの車に乗るよ。',row('13 ÷ 4 ＝ 3 あまり 1'),row('🚙🚙🚙 ＋ 🚙'),'3台では1人が乗れないね。全員乗るには4台だよ。','あまった1人も乗せる'),24,i=>{
     const a=3+i%3,k=2+Math.floor(i/3)%4,n=k*a+1+i%2,all=i<12;
-    return number(all?n+'人を'+a+'人乗りの車で一度に運ぶよ。最低何台？':n+'個のあめを'+a+'個ずつ袋へ。いっぱいの袋は何袋？',row(n+' ÷ '+a),all?k+1:k,all?'あまった人にも車が必要だよ。':'いっぱいになった袋だけを数えよう。',1,all?'台':'袋');
+    const hint=all?'わくの外の人も乗せるには、あと何台いるかな？':'あめがいっぱいの袋だけを数えよう。';
+    return {...number(all?n+'人を'+a+'人乗りの車で一度に運ぶよ。最低何台？':n+'個のあめを'+a+'個ずつ袋へ。いっぱいの袋は何袋？',
+      row(all?'🚙　'+a+'人ずつ':'🍬　'+a+'個ずつ'),all?k+1:k,hint,1,all?'台':'袋'),
+      hintArt:groupsOf(n,a),solution:n+' ÷ '+a+' ＝ '+k+' あまり '+(n%a),
+      why:all?'全員が乗るから、もう1台。':'いっぱいの袋だけだから、あまりは数えないよ。'};
   });
   add('decimal','小数のくらべ方',intro('1.8と1.35。どちらが大きい？',row('1.8　　1.35'),row('1.80 ＞ 1.35'),'位をそろえて、左からくらべよう。小数第一位は8と3。','位をそろえる'),24,i=>{
     const n=i%4+1,k=Math.floor(i/4),a=n+'.'+(4+k%3),b=n+'.'+[38,51,59,48,49,62][k];

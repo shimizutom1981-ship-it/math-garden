@@ -103,3 +103,74 @@ button.mb-main:active,.rw button.mb-main:active,.mb-choice:active{transform:tran
 @media(max-height:650px){.mb-teacher{width:42px;height:42px}}
 body:has(.mb-entry) .wrap>header{flex-wrap:nowrap}
 body:has(.mb-entry) .wrap>header .tools{display:flex;width:auto}
+
+/* The garden shows one active bud and the latest flower. */
+.mb-entry .mb-progress{margin-top:9px}
+.mb-promise,.mb-gift,.mb-celebrate,.mb-groups,.mb-group,.mb-count-row{
+  display:flex;align-items:center;justify-content:center
+}
+.mb-promise{gap:6px;margin:13px 0 0;color:#3c6248;font-size:clamp(13px,3.7vw,16px);font-weight:700}
+.mb-promise>b{background:#fff2cb;border-radius:20px;font-size:.9em;padding:3px 7px;white-space:nowrap;color:#825015}
+.mb-bud{--bud:#ffbd32;position:relative;display:inline-block;width:28px;height:30px;flex-shrink:0}
+.mb-bud.bud-1{--bud:#f68873}.mb-bud.bud-2{--bud:#6a93e4}.mb-bud.bud-3{--bud:#fff9e7}
+.mb-bud:before,.mb-bud:after{content:"";position:absolute;bottom:1px;left:2px;width:12px;height:9px;background:#4e9f69;border-radius:1px 100%}
+.mb-bud:after{left:14px;bottom:4px;transform:scaleX(-1);background:#29935e}
+.mb-bud i{position:absolute;left:7px;top:2px;width:14px;height:15px;background:var(--bud);border:1px solid #815d2038;transform:rotate(45deg);border-radius:2px 80% 55%}
+.mb-bud i:after{content:"";position:absolute;left:12px;top:10px;height:13px;width:2px;transform:rotate(-45deg);background:#36894f}
+.rw-land button.mb-bloom{display:grid;position:absolute;place-items:center;right:4%;top:6%;width:17%;aspect-ratio:1;
+  background:#fffdf1ed;border:2px solid #fff;box-shadow:0 3px 10px #2943222b;padding:1%;border-radius:50%}
+.mb-bloom svg{display:block;width:100%;height:auto}
+.mb-celebrate{gap:4px;margin:0 auto;width:max-content;padding:8px 16px 0;background:radial-gradient(ellipse,#fff0bd,transparent 72%)}
+.mb-celebrate .mb-teacher,.mb-celebrate .mb-medal{margin:0;width:clamp(86px,22vw,122px);height:auto;aspect-ratio:1}
+.mb-bouquet{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:430px;margin:auto;background:#f1f7df;padding:12px 6px;border-radius:18px}
+.mb-bouquet svg{width:100%;display:block}
+.mb-gift{gap:12px;flex-wrap:wrap;font-size:clamp(14px,3.8vw,18px);font-weight:750}
+.mb-end .mb-main{width:min(100%,380px);padding:13px 8px}
+.mb-goal,.mb-tip{font-size:clamp(14px,3.5vw,17px);margin:10px auto;color:#62501b}
+.mb-tip{background:#fff3cc;border-radius:16px;padding:10px}
+.mb-more summary{background:#eaf2e7;border-radius:16px;min-height:48px;padding:15px 7px;text-align:center}
+.mb-more{max-width:680px;margin:16px auto 8px}
+
+/* The fruit stays in place as the child numbers it. */
+.mb-visual:has(.mb-counts){padding:8px 3px}
+.mb-counts{display:grid;width:100%;gap:6px}
+.mb-count-row{gap:clamp(2px,.85vw,8px);flex-wrap:wrap}
+button.mb-object{position:relative;width:clamp(48px,14vw,72px);height:clamp(60px,16vw,86px);
+  font-size:clamp(26px,7vw,42px);line-height:1;color:#214330;background:#fffefa;
+  padding:2px 0 10px;border:2px solid #d1e4c8;border-radius:16px;box-shadow:0 2px #c1d9bc;touch-action:manipulation}
+button.mb-object.marked{opacity:1;background:#e0f4d4;border-color:#6eab65;box-shadow:none}
+.mb-object b:not(:empty){position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);
+  display:grid;place-content:center;width:1.36em;height:1.36em;border-radius:50%;color:#fff;background:#176444;font-size:clamp(16px,4vw,21px)}
+.mb-object.point{border-color:#ec922e;box-shadow:0 0 0 2px #f8d473}
+.mb-object.point:before{content:"☝";position:absolute;bottom:-1px;right:0;color:#90370b;font-size:22px}
+.mb-groups{gap:7px;flex-wrap:wrap;padding:4px}
+.mb-group{gap:3px;padding:6px;border-radius:18px;border:2px solid #5e9767;background:white}
+.mb-group.loose{border:2px dashed #db8f42;background:#fff8d5}
+.mb-group i{display:block;border-radius:50%;width:clamp(10px,3vw,15px);aspect-ratio:1;background:#337953}
+.mb-group.loose i{background:#c95c19}
+.mb-solution{font-size:clamp(18px,5vw,24px)}
+@media(prefers-reduced-motion:no-preference){
+  .mb-object.marked span,.mb-celebrate .mb-medal,.mb-bloom svg{display:block;animation:mb-grow .4s ease-out;transform-origin:50% 90%}
+  .mb-celebrate .mb-teacher{animation:mb-hop .5s ease-in-out}
+  @keyframes mb-grow{0%{transform:scale(.6)}65%{transform:scale(1.1)}100%{transform:scale(1)}}
+  @keyframes mb-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-9px)}}
+}
+@media(max-width:349px){
+  .mb-promise{font-size:13px;gap:4px}
+  .mb-gift{gap:8px}
+  .mb-visual:has(.mb-counts){margin:0 -3px 13px}
+  .mb-count-row{gap:2px}
+}
+@media(max-height:690px) and (orientation:portrait){
+  .mb-page{margin-top:4px}
+  .mb-top .mb-soft{min-height:44px}
+  .mb-lesson:has(.mb-answers){padding-block:9px 12px;margin-top:6px}
+  .mb-lesson:has(.mb-answers) .mb-meta i{width:24px}
+  .mb-lesson:has(.mb-answers) h1{margin:5px 0 8px;line-height:1.4}
+  .mb-lesson:has(.mb-answers) .mb-visual{padding-block:8px;min-height:74px;margin-bottom:10px}
+  .mb-lesson:has(.mb-answers) .mb-section{margin-top:0}
+  .mb-choice{min-height:56px}
+  .mb-feedback{font-size:16px;line-height:1.5;margin:10px 0 4px}
+  .mb-actions{margin-top:8px}
+  .mb-actions .mb-main{padding-block:11px}
+}

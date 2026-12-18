@@ -116,19 +116,19 @@
     let instruction='はなを おして、うごかそう。';
     if(selection?.from!=null)instruction='うごかす さきを おしてね。';
     else if(selection?.stock!=null)instruction='かざる ばしょを おしてね。';
-    else if(w.plots.every(x=>x<0))instruction='3きょうかで さいた はなを ここに かざれるよ。';
+    else if(w.plots.every(x=>x<0))instruction='がくしゅうで さいた はなを ここに かざれるよ。';
     const tiles=w.plots.map((f,i)=>btn('slot:'+i,f<0?'＋':A.flower(f),'',
       pressed(selection?.from===i)+' aria-label="'+(Math.floor(i/4)+1)+'だんめ '+(i%4+1)+'ばん '+(f<0?'あきち':W.flowers[f])+'"')).join('');
     const seeds=W.flowers.slice(0,4).map((f,i)=>btn('seed:'+i,A.flower(i)+f,'',pressed(i===w.seed))).join('');
     const stock=W.flowers.map((f,i)=>W.loose(w,i)>0?btn('stock:'+i,A.flower(i)+f+' × '+W.loose(w,i),'',pressed(i===selection?.stock)):'').join('');
-    return `<h2>${c.pending?'つぎに そだてる はな':'そだてたい はなを えらぼう'}</h2>
+    return `<h2>にじの ぼうけんで そだてる はな</h2>
       <div class="rw-seeds">${seeds}</div>
       ${c.pending?'<p>つぎの たねは タイルの あとに そだつよ。</p>':supplies(c)}
       <p class="rw-note" role="status">${instruction}</p>
       <div class="rw-soil">${tiles}</div>
       <div class="rw-bar">${selection?btn('cancel','やめる'):''}${selection?.from!=null?btn('store','しまう'):''}</div>
       ${stock?'<h2>てもちの はな</h2><div class="rw-seeds">'+stock+'</div>':''}
-      <p class="rw-note">${W.rainbowPair(w)?'にじの はなの よかん！ つぎに さくときは もう 1りん！':'ひまわりと チューリップを たてか よこに ならべると、はなが さくとき にじの はなも さくよ。'}</p>
+      <p class="rw-note">${W.rainbowPair(w)?'にじの はなの よかん！ つぎの ぼうけんで もう 1りん！':'ひまわりと チューリップを たてか よこに ならべると、ぼうけんの あとに にじの はなも さくよ。'}</p>
       ${btn('start',nextLabel()+' →','rw-main')}`;
   }
   function book(w,c) {
