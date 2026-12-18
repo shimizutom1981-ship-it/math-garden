@@ -1,7 +1,7 @@
 // Usage: node unit-report.cjs --write. No browser, saved profiles or network.
 const fs=require('node:fs');
-const [U,M,T,extra]=new Function('require',fs.readFileSync('test-foundations.cjs','utf8').split('if(process.argv')[0]+
-  '\nreturn [run("UnitCatalog"),run("LearningPath"),run("PathTopics"),run("UnitKit.extra")]')(require);
+const [U,M,T,extra,G]=new Function('require',fs.readFileSync('test-foundations.cjs','utf8').split('if(process.argv')[0]+
+  '\nreturn [run("UnitCatalog"),run("LearningPath"),run("PathTopics"),run("UnitKit.extra"),run("GardenTutor")]')(require);
 const pdf='https://www.mext.go.jp/content/20230120-mxt_kyoiku02-100002604_01.pdf';
 const marker='# Curriculum release v2026.10.24.5';
 const count=(list,when)=>list.filter(when).length;
@@ -30,7 +30,8 @@ function report(){
   }
   lines.push('','## 読み方と次の課題','',
     '- 点検単位は教科の「内容」のまとまりです。算数・理科は領域と番号、社会は歴史をさらに細分し、国語は学年のまとまり、英語は主な言語活動で整理しました。総合の探究過程などはアプリで確認しやすく分けました。番号は本表の索引で、リンクは該当する学年・節付近のPDFページです。',
-    '- 問題欄はテーマ名と問題パターン数です。数字や選択肢が変わる問題も含みます。関連問題があっても、その行の全事項を教えたり、実際にできると認定したりはしません。教科書会社ごとの単元名、教材文、楽曲、地域教材、全ての小項目までの照合は未完了です。',
+    '- お手本と応用を追加しました。入門と先取り英語を含む全'+Object.keys(M.byId).length+'テーマのお手本は、元の問いや図を残したまま考え方を表示します。下表の基本問題に加え、アプリ全体で応用'+fmt(Object.keys(M.byId).reduce((n,id)=>n+G.size(id),0))+'問があります。別の場面で考える問題と、読みに合う漢字表記を選ぶ問題を含みます。実際の筆記は別に確かめます。',
+    '- 問題欄はテーマ名と基本問題のパターン数です。数字や選択肢が変わる問題も含みます。関連問題があっても、その行の全事項を教えたり、実際にできると認定したりはしません。教科書会社ごとの単元名、教材文、楽曲、地域教材、全ての小項目までの照合は未完了です。',
     '- 優先① 算数の作図・記述と途中式、国語の長文・漢字の書き・作文、英語の自発的な会話を充実させます。音声を使わない設定での英語の正答から聞く力は判断できません。',
     '- 優先② 理科は条件をそろえた観察記録から考える問題、社会は地域の白地図や複数の統計・史料から判断する問題をさらに増やします。実験や実技は学校等での実施を前提とします。',
     '- 優先③ 音楽の指定曲、体育の実技、家庭科の制作、学校独自の探究・行事は授業での経験と結び付けます。道徳と話合いに正答点を付けません。家庭活動のチェックは試した記録で、成績・進級・ごほうびに影響しません。',
@@ -56,4 +57,4 @@ function report(){
   return lines.join('\n')+'\n';
 }
 if(require.main===module&&process.argv.includes('--write'))fs.writeFileSync('CURRICULUM.md',report());
-module.exports={report,U,M,T,extra,schoolIds};
+module.exports={report,U,M,T,extra,schoolIds,G};

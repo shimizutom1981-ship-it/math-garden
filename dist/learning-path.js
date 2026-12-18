@@ -1,7 +1,7 @@
 /* Independent subject paths. No calendar cut-off, placement by name, or day streak. */
 (function(root){
   'use strict';
-  const T=root.PathTopics;
+  const T=root.PathTopics, tutor=root.GardenTutor;
   const labels={m:'さんすう',j:'こくご',e:'えいご',s:'りか',g:'しゃかい'};
   const kinds=Object.keys(labels);
   const route={
@@ -105,13 +105,14 @@
     const c=b.current;
     if(!c)return true;
     const isTopic=id=>ids.has(id)&&byId[id].k===c.kind;
-    return c.kind===b.session[b.slot]&&isTopic(c.id)&&Array.isArray(c.attempts)&&c.attempts.length<=c.asked&&
-      c.attempts.every(a=>a&&isTopic(a.id)&&integer(a.i)===a.i&&a.i<T[a.id].size&&typeof a.ok==='boolean'&&Number.isFinite(a.day))&&
+    const limit=id=>c.tutor===1?tutor.count(id):T[id].size;
+    return (c.tutor==null||c.tutor===1)&&c.kind===b.session[b.slot]&&isTopic(c.id)&&Array.isArray(c.attempts)&&c.attempts.length<=c.asked&&
+      c.attempts.every(a=>a&&isTopic(a.id)&&integer(a.i)===a.i&&a.i<limit(a.id)&&typeof a.ok==='boolean'&&Number.isFinite(a.day))&&
       [c.asked,c.streak,c.independent,c.checks,c.passed].every(n=>integer(n)===n&&n<=c.n)&&
       ((c.min===3&&[4,5].includes(c.max))||(c.min===4&&[5,7].includes(c.max)))&&
       Array.isArray(c.reviews)&&c.reviews.length<=2&&c.reviews.every(isTopic)&&Array.isArray(c.pool)&&c.pool.every(isTopic)&&c.pool.length>0&&
       ['guide','reveal','ask','right'].includes(c.phase)&&integer(c.n)===c.n&&c.n<=9&&
-      (!c.q||(isTopic(c.q.id)&&integer(c.q.index)===c.q.index&&c.q.index<T[c.q.id].size&&Array.isArray(c.q.wrong)))&&
+      (!c.q||(isTopic(c.q.id)&&integer(c.q.index)===c.q.index&&c.q.index<limit(c.q.id)&&Array.isArray(c.q.wrong)))&&
       (!['ask','right'].includes(c.phase)||!!c.q);
   }
   // A legacy result is a reason to check a skill, never proof of a whole grade.
@@ -236,7 +237,7 @@
       .filter(id=>id&&id!==l.id).slice(0,limit);
     b.reviews+=reviews.length;
     const guide=!l.mixed&&(support||(!r?.prior&&!r?.days)||!!b.memory[l.id]?.needsHelp);
-    b.current={...l,phase:'ask',guide,reviews,n:0,independent:0,streak:0,asked:0,attempts:[],
+    b.current={...l,tutor:1,phase:'ask',guide,reviews,n:0,independent:0,streak:0,asked:0,attempts:[],
       support:!!support,bridge:earlier||null,min:small?3:4,max:small?4:5,checks:0,passed:0};
     prepare(b);
   }
@@ -246,6 +247,11 @@
     if(!c.reviews.length&&c.guide){c.guide=false;c.phase='guide';return}
     const review=c.reviews.length>0;
     const id=review?c.reviews.shift():c.pool[c.asked%c.pool.length],topic=T[id];
+    const apply=review?undefined:tutor.nextIndex(b,c,id);
+    if(apply!==undefined){
+      c.q={id,index:apply,review:false,wrong:[],help:false,seed:Math.floor(Math.random()*0x100000000)};
+      c.phase='ask';return;
+    }
     // Draw without replacement. Mix the answers as well as the position of
     // the choices (arithmetic banks are commonly ordered by their result).
     const recent=b.memory[id]?.recent||[];
@@ -268,7 +274,10 @@
     }
     const varied=pool.filter(i=>topic.make(i).answer!==last);
     const picks=varied.length?varied:pool;
-    const index=picks[Math.floor(Math.random()*picks.length)];
+    // Don't immediately ask for a verbatim copy of a demonstrated card.
+    const sample=tutor.lessons[id]?.sample;
+    const candidates=c.tutor&&!c.asked&&!review&&picks.length>1&&picks.includes(sample)?picks.filter(i=>i!==sample):picks;
+    const index=candidates[Math.floor(Math.random()*candidates.length)];
     c.q={id,index,review,wrong:[],help:false,seed:Math.floor(Math.random()*0x100000000)};
     // Later encounters start with numeric entry or copying an English model.
     const a=topic.make(index).answer;
@@ -279,7 +288,7 @@
     c.phase='ask';
   }
   function question(b) {
-    const q=b.current.q,task=T[q.id].make(q.index);
+    const q=b.current.q,task=b.current.tutor?tutor.task(q.id,q.index):T[q.id].make(q.index);
     let seed=q.seed>>>0;
     const choices=task.choices.slice();
     for(let i=choices.length-1;i>0;i--){
@@ -313,10 +322,17 @@
     const m=b.memory[id]??={cursor:0,step:0};
     // Advance by one, including after a coached correction. Never count repeated
     // practice on the same local day as delayed recall.
-    m.cursor=integer(m.cursor)+1;
-    if(!m.recent||m.recent.length>=T[id].size)m.recent=[];
-    m.recent.push(q.index);
-    if(id.startsWith('atlas4_')||id.startsWith('alphabet')){
+    const applied=tutor.isNew(id,q.index);
+    if(applied){
+      m.applied=integer(m.applied)+1;
+      m.lastApplied=b.visits;
+      m.recent??=[];
+    }else{
+      m.cursor=integer(m.cursor)+1;
+      if(!m.recent||m.recent.length>=T[id].size)m.recent=[];
+      m.recent.push(q.index);
+    }
+    if(!applied&&(id.startsWith('atlas4_')||id.startsWith('alphabet'))){
       const retry=new Set(Array.isArray(m.retry)?m.retry:[]);
       if(ok)retry.delete(q.index);else retry.add(q.index);
       m.retry=[...retry];
@@ -349,8 +365,8 @@
     if(!Number.isInteger(i)||!t.choices[i]||q.wrong.includes(i))return false;
     if(t.choices[i]!==t.answer){
       q.wrong.push(i);q.help=true;
-      if(q.id==='tens'&&Number(t.choices[i])===Number(t.answer)+10)q.note='ten';
-      if(q.id==='area'&&Number.parseInt(t.choices[i])===2*(2+q.index%5+3+Math.floor(q.index/5)))q.note='border';
+      if(!t.applied&&q.id==='tens'&&Number(t.choices[i])===Number(t.answer)+10)q.note='ten';
+      if(!t.applied&&q.id==='area'&&Number.parseInt(t.choices[i])===2*(2+q.index%5+3+Math.floor(q.index/5)))q.note='border';
       return false;
     }
     const ok=!q.help&&!q.wrong.length&&unhurried;
