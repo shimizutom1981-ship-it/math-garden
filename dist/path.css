@@ -7,9 +7,9 @@
 .welcome .profile-button{font-size:clamp(16px,4.7vw,23px);padding:18px 4px 22px;line-height:1.5;overflow-wrap:anywhere;background:#e4f2dc;border:2px solid #c4dbb7;box-shadow:0 4px #c4dbb7}
 .welcome .profile-button:nth-child(even){background:#fce8dc;border-color:#edcdb8;box-shadow:0 4px #edcdb8}
 .welcome .profile-button span{display:block;font-size:clamp(40px,11vw,64px)}
-.wrap:has(.mb-entry,.mb-page)>header{padding:0 0 9px;gap:6px;flex-direction:row;align-items:center;flex-wrap:nowrap}
-.wrap:has(.mb-entry,.mb-page)>header .brand{font-size:clamp(15px,4.3vw,21px);letter-spacing:0}
-.wrap:has(.mb-entry,.mb-page)>header .brand small{display:none}
+.wrap:has(.mb-entry,.mb-page,.mb-report)>header{padding:0 0 9px;gap:6px;flex-direction:row;align-items:center;flex-wrap:nowrap}
+.wrap:has(.mb-entry,.mb-page,.mb-report)>header .brand{font-size:clamp(15px,4.3vw,21px);letter-spacing:0}
+.wrap:has(.mb-entry,.mb-page,.mb-report)>header .brand small{display:none}
 .wrap>header .tools{display:flex;flex-wrap:nowrap;align-items:center;gap:5px}
 .tools .mb-tools{position:relative;z-index:35}
 .mb-tools summary,.tools #parent{background:transparent;color:#47685b;min-height:44px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer;padding:8px}
@@ -96,7 +96,7 @@ button.mb-main:active,.rw button.mb-main:active,.mb-choice:active{transform:tran
  .mb-lesson:has(.mb-answers) .mb-actions{grid-column:2}
 }
 @media(prefers-reduced-motion:reduce){.mb-main,.mb-soft,.mb-choice{transition:none}}
-.wrap:has(.mb-entry,.mb-page)>header{display:flex}
+.wrap:has(.mb-entry,.mb-page,.mb-report)>header{display:flex}
 .mb-teacher{display:block;width:75px;height:75px;margin:0 auto 3px;position:relative}
 .mb-teacher .fg-pet.pet-scene{position:absolute;inset:0;width:100%;height:100%}
 .mb-more .mb-walk{display:block;margin:0 auto 10px}
@@ -173,4 +173,61 @@ button.mb-object.marked{opacity:1;background:#e0f4d4;border-color:#6eab65;box-sh
   .mb-feedback{font-size:16px;line-height:1.5;margin:10px 0 4px}
   .mb-actions{margin-top:8px}
   .mb-actions .mb-main{padding-block:11px}
+}
+
+.path-total{font-size:14px;color:#34664e;margin-top:8px;font-weight:650}
+.path-grades{list-style:none;padding:0;margin:1em 0;text-align:left}
+.path-grades li{display:grid;align-items:center;grid-template-columns:3em minmax(54px,2fr) minmax(85px,3fr);gap:3px 8px;padding:10px 0;border-bottom:1px solid #dae9d6}
+.path-grades li b{color:#186447}
+.path-grades li progress{grid-column:2;width:100%;accent-color:#20815b;height:13px}
+.path-grades li small{font-size:14px;line-height:1.4}
+.path-grades li small:last-child{color:#496353}
+.path-try{display:flex;justify-content:center;gap:8px}
+.path-try input{border:2px solid #95bf9b;border-radius:12px;padding:10px 9px;width:12em;min-width:0;font-size:18px}
+.path-try button.mb-main{padding:10px 16px;white-space:nowrap}
+.mb-visual .mb-text{white-space:normal;overflow-wrap:anywhere}
+.mb-report label{justify-content:space-between}
+.mb-report details{border-top:1px solid #d5e3d5}
+.mb-report summary{padding-inline:0}
+.mb-report select{min-width:50%}
+.mb-report details[open]{margin-bottom:14px}
+.mb-report h2{overflow-wrap:anywhere}
+@media(max-width:370px){.path-grades li{gap:4px;font-size:14px}.path-grades li small{font-size:13px}}
+
+.wrap:has(.mb-report)>header .brand{white-space:nowrap}
+.path-bunch span{display:inline-block;white-space:nowrap}
+.path-column{font:700 24px/1.22 ui-monospace,monospace;letter-spacing:.27em;text-align:right;border-bottom:2px solid currentColor;padding-left:12px}
+.path-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px auto 0;max-width:360px}
+.path-key{display:block;padding:3px;border-radius:12px;min-width:0;min-height:45px;background:white;color:#174a36;box-shadow:0 2px #cee0cb;border:1px solid #a2c3a3;font-size:21px;font-weight:700;touch-action:manipulation}
+.path-key:active{background:#d6edc7;transform:translateY(2px)}
+.path-key.erase{background:#f4f1df;grid-column:span 2}
+.mb-lesson:has(.path-pad) .mb-feedback:empty{display:none}
+.mb-lesson:has(.path-pad) .mb-visual{margin-bottom:9px}
+@media(max-width:400px){
+  .wrap:has(.mb-report)>header .tools{width:auto}
+  .mb-end .mb-goal{padding:0 7px 8px;margin-top:6px}
+  .mb-end .path-bunch{line-height:1.4;margin:6px 0}
+  .mb-end .path-bunch span{display:block}
+}
+@media(max-height:690px) and (orientation:portrait){
+  .mb-lesson:has(.path-pad){margin-top:4px;padding-block:6px 10px}
+  .mb-lesson:has(.path-pad) .mb-meta i{width:22px}
+  .mb-lesson:has(.path-pad) .mb-section{display:none}
+  .mb-lesson:has(.path-pad) h1{margin:2px 0 5px;font-size:18px}
+  .mb-lesson:has(.path-pad) .mb-visual{min-height:46px;padding:6px 4px}
+  .mb-lesson:has(.path-pad) .mb-visual .mb-row{font-size:19px}
+  .mb-lesson:has(.path-pad) .mb-actions{margin-top:6px}
+  .path-try input{font-size:16px;padding:5px}
+  .path-try button.mb-main{padding:5px 12px;min-height:44px}
+  .path-pad{margin-top:8px;gap:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .mb-lesson:has(.path-pad){display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+  .mb-lesson:has(.path-pad) .mb-meta{grid-column:1}
+  .mb-lesson:has(.path-pad) .mb-section{display:none}
+  .mb-lesson:has(.path-pad) h1{grid-column:1;margin:0}
+  .mb-lesson:has(.path-pad) .mb-visual{grid-column:1;margin:0}
+  .mb-lesson:has(.path-pad) .path-try{grid-column:2;grid-row:1}
+  .mb-lesson:has(.path-pad) .path-pad{grid-column:2;grid-row:2/4;width:100%;margin:0 auto}
+  .mb-lesson:has(.path-pad) .mb-actions{grid-column:1/-1;margin-top:0}
 }
