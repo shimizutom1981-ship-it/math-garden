@@ -77,6 +77,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       }
       await act('gc-exit');
     }
+
+    for(const id of ['kanjiSet1_0','kanjiContext1','enSpelling1','enSpelling2']){
+      await example(id);const original=await get();await act('gc-open');
+      for(let i=0;i<4;i++)await act('gc-next');
+      const word=await p.evaluate(id=>GardenClass.build(id).exercise.parts,id);
+      const buttons=p.locator('.gc-letters button');
+      const letters=await buttons.allTextContents();
+      await buttons.nth(letters.findIndex(c=>c!==word[0])).tap();
+      assert.equal(await buttons.evaluateAll(list=>list.filter(el=>el.disabled).length),1);
+      assert.equal(await p.locator('.gc-guide-key').innerText(),word[0]);
+      for(const [i,ch] of word.entries()){
+        await buttons.nth(letters.indexOf(ch)).tap();
+        if(i===1)await shot('word-'+id);
+      }
+      assert.equal(await p.locator('.gc-bubble.won').count(),1);
+      assert.equal(await p.locator('.gc-slots').textContent(),word.join(''));
+      await act('gc-exit');assert.deepEqual(await get(),original);
+    }
     assert.deepEqual(await p.evaluate(()=>spoken),[]);
     console.log('PASS automatic playback, manual stepping, quiet and reduced motion, garden return and saved count');
     // Every scene, including the optional interaction, on the smallest phone.

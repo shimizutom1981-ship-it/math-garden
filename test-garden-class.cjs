@@ -2,8 +2,8 @@
 // Check the whole catalogue without a network, a browser or a real profile.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const run=new Function('require',fs.readFileSync('test-foundations.cjs','utf8').split('if(process.argv')[0]+'\nreturn run')(require);
-const [C,M,T]=run('[GardenClass,LearningPath,PathTopics]');
-let moved=0;
+const [C,M,T,G]=run('[GardenClass,LearningPath,PathTopics,GardenTutor]');
+let moved=0,spelled=0;
 const content=(id,...args)=>args.forEach(s=>{
   assert.ok(typeof s==='string'&&s.trim(),id);
   assert.doesNotMatch(s,/NaN|undefined|\[object Object\]|Infinity|<script/,id);
@@ -14,7 +14,16 @@ for(const id of Object.keys(M.byId)){
   frames.forEach(f=>content(id,f.caption,f.art));
   assert.ok(new Set(frames.map(f=>f.art)).size>=2,id);
   content(id,x.prompt,x.done);
+  const sample=G.task(id,G.lessons[id].sample||0);
+  assert.ok(x.art!==sample.art||x.answer!==sample.answer,'repeats model '+id);
   if(x.draw){
+    if(x.parts){
+      spelled++;assert.equal(x.steps,x.parts.length,id);
+      assert.deepEqual(new Set(x.parts),new Set(x.keys));
+      assert.equal(x.parts.join(''),id.startsWith('kanji')||id.startsWith('enSpelling')?sample.answer:sample.voice);
+      assert.doesNotMatch(G.plain(x.draw(x.steps)),/＿/);
+      assert.ok(G.plain(x.draw(0)).includes('＿'));
+    }
     moved++;assert.ok(Number.isInteger(x.steps)&&x.steps>0&&x.steps<=10,id);
     for(let i=0;i<=x.steps;i++)content(id,x.action,x.draw(i));
     assert.notEqual(x.draw(0),x.draw(x.steps),id);
@@ -24,7 +33,7 @@ for(const id of Object.keys(M.byId)){
     assert.equal(x.choices.length,new Set(x.choices).size,id);
   }
 }
-assert.ok(moved>=26);
+assert.ok(moved-spelled>=26);assert.ok(spelled>=51);
 assert.equal(C.build('__proto__'),null);
 assert.match(C.build('carry').frames[2].art,/ひだり 10こ、みぎ 5こ/);
 assert.match(C.build('carry').exercise.draw(4),/ひだり 10こ、みぎ 3こ/);

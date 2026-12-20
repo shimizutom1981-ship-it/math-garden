@@ -337,6 +337,35 @@
       frame(city(2),'北の反対は南。家から学校へは南に進むよ。')],
       exercise:choose('家から店へは、どの方角？',city(3),'西',['北','東','南','西'],'北を向いたときの左が西だね！','店は駅と反対側にあるね。')};
   }
+
+  // Reconstruct a spoken form. Correct letters stay put, an incorrect
+  // choice can be tried again, and the same key can appear more than once.
+  function assemble(id,t){
+    const jp=/^kanji/.test(id);
+    const english=id.startsWith('wordEN_')||id.startsWith('enSpelling')||id==='daysEN'||id==='monthsEN';
+    if(!jp&&!english)return;
+    const text=jp||id.startsWith('enSpelling')?t.answer:t.voice;
+    if(!text||!(jp?/^[ぁ-んー]+$/u:/^[a-zA-Z]+$/).test(text))return;
+    const parts=Array.from(text),keys=[...new Set(parts)];
+    if(parts.length<2||parts.length>10||keys.length<2)return;
+    const focus=jp?'「'+G.term(t)+'」':id.startsWith('enSpelling')?G.plain(t.art):t.answer;
+    const prompt=jp?'よみかたを じゅんに おそう。':'英語の文字を順番に押そう。';
+    const draw=n=>line(focus)+'<div class="gc-slots">'+parts.map((v,i)=>
+      '<span class="'+(i===n?'here':i===n-1?'gc-tile':'')+'">'+(i<n?v:'＿')+'</span>').join('')+'</div>';
+    return {...move(prompt,parts.length,'もじを おす',draw,
+      jp?focus+'は「'+text+'」。つながったね！':text+' のできあがり！'),keys,parts,voice:jp?'':text};
+  }
+  function transfer(id,t){
+    const word=assemble(id,t);
+    if(word)return word;
+    // Appended cards are separate from both the model and the first
+    // scored application. The lesson itself never consumes a deck index.
+    const offset=({talk:2,enSocialDialog1:2,world6:2,plant3:2,temperature:2,sky4:2})[id]||1;
+    const index=T[id].size+offset,card=G.task(id,index);
+    const title=card.form||card.text;
+    return {...choose(title,card.art,card.answer,card.choices.slice(),card.why,G.cue(id,card)),
+      voice:card.voice,spoken:G.plain(card.art)};
+  }
   // For the other subjects, use the worked example's own evidence. Only
   // animate plain card data; keep diagrams, fractions and reading frames intact.
   function example(id){
@@ -345,7 +374,7 @@
     const {lead,art,why,after,voice}=guide;
     const key=G.kanji(id)?G.term(t):k==='e'&&voice?voice:'';
     const focus=key?line(key):t.art;
-    const choice=choose(t.text,t.art,t.answer,t.choices.slice(),G.reason(id,t,G.lessons[id].sample||0),G.cue(id,t));
+    const choice=transfer(id,t);
     const clues=G.lessons[id].sample==null?G.lessons[id].focus:G.cue(id,t);
     const hints=G.midway(id,t);
     const note=why.split(/(?<=[。！])/u);
