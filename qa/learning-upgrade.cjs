@@ -4,7 +4,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
 let seed=11;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-const previous='31dc7e3aa52af109372500f8bb7355c42193dab5';
+const previous=process.env.PREVIOUS_RELEASE||'8c428a7affc6beddc5ef14b259298196088abccd';
 const load=new Function('require',fs.readFileSync('test-foundations.cjs','utf8').split('if(process.argv')[0]+'\nreturn run');
 const old=load(name=>name==='node:fs'?{readFileSync(file,enc){
   return execFileSync('git',['show',previous+':'+file.replace('/./','/')],{encoding:enc,maxBuffer:10000000});
@@ -30,7 +30,7 @@ function check(b){
     if(book.current.phase==='ask'){
       const q=book.current.q;
       assert.ok(M.answer(book,q.input&&!q.help?t.answer:t.choices.indexOf(t.answer),date));
-      if(q.input==='letters')assert.ok(!q.ok);
+      if(q.input==='letters'&&q.model!==false)assert.ok(!q.ok);
       M.conclude(book,date);
     }
   }else M.next(book);

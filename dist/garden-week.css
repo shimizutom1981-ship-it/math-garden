@@ -1,0 +1,49 @@
+/* Parent report and compact previews in the file viewer. */
+.garden-week{
+  margin:20px 0;padding:clamp(12px,3.2vw,22px);border:1px solid #c8dfce;border-radius:22px;
+  text-align:left;color:#254839;background:#fcfef9;overflow-wrap:anywhere;line-height:1.55
+}
+.garden-week .week-heading,.week-calendar,.week-fields li>div,.week-evidence>div{
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;justify-content:space-between
+}
+.garden-week .week-heading h3{margin:0;color:#20533e;font-size:clamp(17px,3.5vw,21px);font-weight:800}
+.week-heading span,.week-calendar span{font-size:14px;font-weight:600;color:#476757}
+.week-calendar{margin:10px 0 8px}
+.garden-week .week-calendar p{margin:0;font-size:16px;line-height:1.45}
+.garden-week .week-calendar b{font-size:24px;letter-spacing:.015em;color:#245e44}
+.week-days{list-style:none;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 2px}
+.garden-week .week-days li{margin:0;min-width:0;text-align:center;display:grid;align-items:center;gap:3px;color:#597062;line-height:1.4;font-size:13px}
+.week-days b{background:#ecf1e8;color:#5c6d60;border-radius:10px;padding:7px 0;font-size:14px;font-weight:bold}
+.week-days .week-on b{color:white;background:#28714f}
+.garden-week h4{font-size:16px;font-weight:800;margin:17px 0 5px;color:#1f573e;line-height:1.6}
+.garden-week p,.file-summary article .garden-week p{font-size:15px;line-height:1.75;margin:5px 0;color:#2e4a3b}
+.garden-week p.week-note,.file-summary article .garden-week p.week-note{font-size:13px;line-height:1.55;color:#536658;margin:6px 0}
+.week-activity{margin:15px 0 0;padding:12px 15px;background:#fff1cf;border-radius:15px}
+.week-activity h4{color:#774a16;margin-top:0}
+.week-activity p:last-child{margin-bottom:0}
+.garden-week .week-evidence{margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:5px}
+.week-evidence>div{padding:8px 10px;background:#eaf3e8;border-radius:10px;font-size:14px}
+.week-evidence dd{margin:0;font-weight:750}
+.week-fields:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));padding:0;list-style:none;gap:8px;margin:11px 0}
+.garden-week .week-fields li{margin:0;padding:9px 12px;background:#fff;border:1px solid #d6e3d5;border-radius:13px;font-size:14px;line-height:1.65}
+.week-fields small{color:#41594c;font-size:13px;display:block;margin:4px 0 0}
+.week-tag{border-radius:8px;font-size:13px;letter-spacing:.02em;font-weight:700;padding:2px 8px;white-space:nowrap}
+.week-steady,.week-kept{background:#d5eed4;color:#1e5a35}
+.week-kept{background:#ceeae7;color:#184c4d}
+.week-review{background:#ffedc8;color:#824805}
+.week-growing{background:#edf1f6;color:#465775}
+.garden-week .week-more{min-height:44px;display:block;width:100%;padding:8px 6px;background:#e4efdf;color:#2b593f;font-size:15px;line-height:1.5;border-radius:13px}
+.week-empty p{margin-bottom:0}
+.file-summary article .garden-week{padding:10px;margin:14px 0}
+@media(max-width:360px){
+  .garden-week{padding:10px;border-radius:15px}
+  .garden-week .week-activity{padding:10px}
+  .file-summary article .garden-week{padding:5px;border:0}
+  .week-days{gap:2px}
+  .week-days b{font-size:13px;padding:6px 0;border-radius:7px}
+}
+@media(print){
+  .week-fields[hidden]{display:block;list-style:none;padding:0}
+  .garden-week .week-more{display:none}
+  .week-activity,.week-fields li{break-inside:avoid}
+}

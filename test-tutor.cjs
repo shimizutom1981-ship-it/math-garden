@@ -52,7 +52,68 @@ for(const id of ids){
     assert.equal(final.skip,-1);
   }
 }
-assert.deepEqual([ids.length,base,extra,reverse],[366,9562,1269,927]);
+assert.deepEqual([ids.length,base,extra,reverse],[366,9562,2656,927]);
+const added={m:0,j:0,e:0,s:0,g:0};
+for(const id of ids){
+  const cases=G.lessons[id].tasks.slice(1);
+  if(id.startsWith('kanjiSet'))continue;
+  assert.ok(cases.length>=4&&cases.length<=9,id);
+  assert.ok(new Set(cases.map(t=>t.form)).size>=4,id);
+  const seen=new Set();
+  for(const [i,t] of cases.entries()){
+    const {k}=M.byId[id];added[k]++;
+    valid(id,t.form,t.scene,t.why,t.hint);
+    assert.ok(!seen.has(t.scene),id);seen.add(t.scene);
+    assert.doesNotMatch(t.scene,/[<>]/,id);
+    const n=1+i,b={visits:n+1,memory:{[id]:{applied:n,lastApplied:n}}};
+    const c={tutor:1,min:4,asked:3,attempts:[{ok:true}]};
+    const index=G.nextIndex(b,c,id),task=G.task(id,index);
+    assert.equal(index,T[id].size+n,id);
+    assert.equal(task.scene,t.scene);
+    assert.equal(G.midway(id,task),t.step);
+    assert.equal(G.reason(id,task,index),t.why);
+    assert.ok(task.choices.includes(t.answer));
+    if(k==='e'&&t.voice)assert.ok(G.plain(t.art).includes(t.voice),id);
+  }
+}
+assert.deepEqual(added,{m:523,j:296,e:232,s:148,g:188});
+
+// Check complete arithmetic expressions without running lesson strings as JS.
+// A slash forms a fraction, so 1/2 ÷ 2/3 is not three left-to-right divisions.
+const scalar=String.raw`\d+(?:\.\d+)?(?:/\d+)?`;
+const expr=scalar+`(?:[+×÷-]${scalar})+`;
+const equality=new RegExp(`(?<![\\d./+×÷-])(${expr})=(${scalar})(?![\\d./+×÷-])(?:あまり(\\d+))?`,'gu');
+const option=new RegExp(`^(${expr}|${scalar})(cm[23]?|kg|d?L|mm|秒|円|こ|倍|組|回|人|えん|冊|分|枚|本|つ|台|じ|m|g|個|時|%|°)?$`,'u');
+const math=s=>s.normalize('NFKC').replace(/\s/g,'').replaceAll('−','-');
+function compute(s){
+  const frac=x=>{const [a,b=1]=x.split('/');return +a/+b};
+  const fields=s.split(/([+×÷-])/),terms=[frac(fields[0])];
+  for(let i=1;i<fields.length;i+=2){
+    const x=frac(fields[i+1]),op=fields[i];
+    if(op==='+'||op==='-')terms.push(op==='+'?x:-x);
+    else terms[terms.length-1]*=op==='×'?x:1/x;
+  }
+  return terms.reduce((a,b)=>a+b,0);
+}
+let equations=0,sets=0;
+for(const id of ids.filter(id=>M.byId[id].k==='m')){
+  for(const t of G.lessons[id].tasks.slice(1)){
+    const options=t.choices.map(s=>math(s).match(option));
+    if(options.every(Boolean)){
+      const evaluated=options.map(([,x,unit])=>compute(x).toFixed(6)+(unit||''));
+      assert.equal(new Set(evaluated).size,3,t.scene);sets++;
+    }
+    for(const [text,left,right,rest] of math(t.why).matchAll(equality)){
+      if(rest!==undefined){
+        const [n,d]=left.split('÷').map(Number);
+        assert.ok(Number(rest)<d&&n===d*Number(right)+Number(rest),text);
+      }else assert.ok(Math.abs(compute(left)-compute(right))<1e-7,text);
+      equations++;
+    }
+  }
+}
+assert.ok(equations>=150&&sets>=300);
+console.log('PASS',sets,'numeric choice sets and',equations,'equations in new worked solutions.');
 assert.ok([...schoolIds].every(id=>G.lessons[id]));
 assert.match(G.guide('mean').why,/6＋9＋9＝24/);
 assert.match(G.guide('unlike').why,/3\/6＋2\/6＝5\/6/);
@@ -117,4 +178,4 @@ for(const id of ids){
   assert.ok(M.answer(again,t.choices.indexOf(t.answer),date));
   assert.ok(M.conclude(again,date));assert.ok(M.valid(again));
 }
-console.log('PASS',ids.length,'worked models,',base,'existing +',extra,'new questions including',reverse,'spelling choices. Guided answers, deck coverage and session boundaries OK.');
+console.log('PASS',ids.length,'worked models,',base,'existing +',extra,'application questions including',reverse,'spelling choices. Guided answers, deck coverage and session boundaries OK.');

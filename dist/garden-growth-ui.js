@@ -77,7 +77,8 @@
       const beds=f.bands.map(n=>{
         const items=F.within(f,n).map(id=>{
           const i=F.stage(b,id);
-          return '<li class="gro-plant"><i>'+art[i]+'</i><div><b>'+esc(T[id].title)+'</b><small>'+F.steps[i]+'</small></div></li>';
+          return '<li>'+button('gc-open','<i>'+art[i]+'</i><span><b>'+esc(T[id].title)+'</b><small>'+F.steps[i]+'</small></span><em>▶ じゅぎょう</em>',
+            'gro-plant','data-topic="'+id+'"')+'</li>';
         }).join('');
         return '<details class="gro-bed" '+(n===g||F.within(f,n).some(id=>F.stage(b,id))?'open':'')+'><summary>'+band(n)+(n===g?' ・ いまの ところ':'')+'</summary><ul>'+items+'</ul></details>';
       }).join('');

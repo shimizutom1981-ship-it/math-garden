@@ -423,3 +423,6 @@ button.gro-quiet{text-decoration:underline;text-underline-offset:4px}
   .mb-lesson:has(.path-pad) h1{line-height:1.32}
   .mb-lesson:has(.path-pad) .mb-actions .mb-soft{padding:7px 12px;min-height:44px}
 }
+
+/* Different situations for the same skill. */
+.case-kind{width:fit-content;max-width:100%;margin:4px auto 2px;padding:4px 12px;background:#e3f4ec;color:#29664d;border-radius:14px;font-size:14px;font-weight:800;overflow-wrap:anywhere}
