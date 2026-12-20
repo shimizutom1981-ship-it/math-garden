@@ -35,7 +35,7 @@
     const attempts=c.asked;
     let show=false,copy=false;
     if(q.review||c.mixed){
-      show=!!s?.direct&&!s.errors;
+      show=!!(s?.direct||r?.passed)&&(!s?.errors||m?.step>=1);
     }else if(!attempts&&mode(id)==='letters'&&!m){
       // On a new spelling deck try one example with a visible model.
       copy=show=true;

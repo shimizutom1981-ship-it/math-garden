@@ -136,7 +136,13 @@ finishSyntheticSet('jp');const previousProfile=run('data.current');run('chooseCh
 run('startEnglish()');finishSyntheticSet('en');run('home();nextSubjectPractice()');assert.equal(run('view'),'home');
 run("start(7,false)");finishSyntheticSet('math');run('continuePractice()');assert.equal(run('view'),'result');run('nextSubjectPractice()');assert.equal(run('subject'),'jp');
 run("home();startGuidedPractice()");assert.equal(run('subject'),'jp');
-const fresh={...c};fresh.window=fresh;vm.createContext(fresh);
+// A reload reads the persisted snapshot. Keep each simulation's writes in
+// that tab so the original remains an independent control for later cases.
+function reloadStorage(){
+ const disk=new Map(storage);
+ return {getItem:key=>disk.get(key),setItem:(key,value)=>disk.set(key,value)};
+}
+const fresh={...c,localStorage:reloadStorage()};fresh.window=fresh;vm.createContext(fresh);
 for(const m of html.matchAll(/<script(?:\s+src="([^"]+)")?[^>]*>([\s\S]*?)<\/script>/g))vm.runInContext(m[1]?fs.readFileSync('dist/'+m[1].split('?')[0].replace('./',''),'utf8'):m[2],fresh);
 assert.equal(vm.runInContext('practiceContinuation',fresh),null);vm.runInContext('nextSubjectPractice()',fresh);assert.equal(vm.runInContext('view',fresh),'welcome');
 assert.equal(vm.runInContext('person().flowers',fresh),run('person().flowers'));
@@ -157,7 +163,7 @@ run('parents();setFreeSubjectChoice(false);home()');assert.equal(run('freeSubjec
 run('data.current=1;delete person().practiceFlow;home()');assert.equal(run('freeSubjectChoice()'),false);assert.equal(run('practiceFlow().next'),'math');
 run('parents();setFreeSubjectChoice(true);home();startEnglish();home()');assert.equal(run('practiceFlow().next'),'en');
 run('chooseChild(0)');assert.equal(run('freeSubjectChoice()'),false);run('chooseChild(1)');assert.equal(run('freeSubjectChoice()'),true);assert.equal(run('practiceFlow().next'),'en');
-const resumed={...c};resumed.window=resumed;vm.createContext(resumed);
+const resumed={...c,localStorage:reloadStorage()};resumed.window=resumed;vm.createContext(resumed);
 for(const m of html.matchAll(/<script(?:\s+src="([^"]+)")?[^>]*>([\s\S]*?)<\/script>/g))vm.runInContext(m[1]?fs.readFileSync('dist/'+m[1].split('?')[0].replace('./',''),'utf8'):m[2],resumed);
 assert.equal(vm.runInContext('freeSubjectChoice()',resumed),true);assert.equal(vm.runInContext('practiceFlow().next',resumed),'en');
 vm.runInContext('home();startGuidedPractice()',resumed);assert.equal(vm.runInContext('!!englishSession&&session===null',resumed),true);
@@ -311,7 +317,7 @@ assert.equal(run('avatarState().accessory'),'bowblue');
 assert.match(app.innerHTML,/つぎは <b>Lv.15/);
 run('game().growth=297;avatarRoom()');assert.match(app.innerHTML,/すべての きせかえ/);
 run('game().growth=0;avatarRoom()');assert.match(app.innerHTML,/つぎは <b>Lv.2/);
-run(`data=JSON.parse(${JSON.stringify(wardrobeSnapshot)})`);storage.set('kazunoniwa-v1',wardrobeStored);
+run(`data=JSON.parse(${JSON.stringify(wardrobeSnapshot)})`);storage.set('kazunoniwa-v1',wardrobeStored);run('GardenFiles.read()');
 console.log('PASS 48 wardrobe additions: every unlock boundary, blocked early use, save/reload, blue SVG ribbon, legacy levels and next reward');
 
 // New content registration and actual routes, using synthetic profiles only.

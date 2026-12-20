@@ -121,7 +121,12 @@
   function valid(b){
     if(b.starts&&(!plain(b.starts)||Object.entries(b.starts).some(([key,g])=>!fields[key]?.bands.includes(g))))return false;
     if(b.priority&&(!plain(b.priority)||Object.entries(b.priority).some(([k,key])=>fields[key]?.k!==k)))return false;
-    return true;
+    if(b.starts&&M.kinds.some(k=>!scope(b,k).length))return false;
+    return Object.values(b.memory).every(m=>{
+      const s=m.skill;
+      return s==null||plain(s)&&['directOn','choice','bloom','fruit'].every(k=>s[k]==null||Number.isFinite(s[k]))&&
+        ['direct','errors'].every(k=>s[k]==null||Number.isInteger(s[k])&&s[k]>=0&&s[k]<=9);
+    });
   }
   const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
   root.GardenGrowth={stage,steps,meaning,planted,record,fields,fieldOf,list,enabled,within,nearest,position,scope,align,setStart,reset,pick,valid};

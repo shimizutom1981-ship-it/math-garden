@@ -95,6 +95,8 @@
        ![b.visits,b.lessons,b.reviews,b.slot].every(n=>integer(n)===n)||!Array.isArray(b.week)||!Array.isArray(b.recent)||
        !b.memory||!b.records||typeof b.session!=='string'||(b.session&&![schedule(b.visits,false),schedule(b.visits,true)].includes(b.session))||
        b.reviews>2||(b.slot&&!b.session)||b.slot>=progress(b).subjects.length)return false;
+    if(b.recent.some(l=>!l||!ids.has(l.id)||typeof l.date!=='string')||
+       b.week.some(e=>!e||!ids.has(e.id)||!Number.isFinite(e.day)))return false;
     if([b.records,b.memory].some(o=>typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(id=>!ids.has(id)||!o[id])))return false;
     for(const [id,m] of Object.entries(b.memory)){
       if(integer(m.cursor)!==m.cursor||!Number.isFinite(m.last)||!Number.isFinite(m.due)||
@@ -105,6 +107,7 @@
     if(!root.GardenReview.valid(b)||!root.GardenGrowth.valid(b)||!root.GardenTrail.valid(b))return false;
     const c=b.current;
     if(!c)return true;
+    if(c.q?.input&&!['number','time','letters','kana'].includes(c.q.input))return false;
     const isTopic=id=>ids.has(id)&&byId[id].k===c.kind;
     const limit=id=>c.tutor===1?tutor.count(id):T[id].size;
     return (c.tutor==null||c.tutor===1)&&c.kind===b.session[b.slot]&&isTopic(c.id)&&Array.isArray(c.attempts)&&c.attempts.length<=c.asked&&
@@ -407,7 +410,7 @@
     const clean=c.attempts.filter(a=>a.ok).length,rate=clean/c.attempts.length;
     r.samples=r.samples.concat(c.attempts.map(a=>({...a,day:today}))).slice(-8);
     const binary=r.samples.some(a=>a.binary);
-    const failedEntry=b.memory[c.id]?.skill?.errors>0&&c.attempts.some(a=>a.entry)&&!c.attempts.some(a=>a.entry&&a.ok);
+    const failedEntry=(b.memory[c.id]?.skill?.errors>0||r.days>=2)&&c.attempts.some(a=>a.entry)&&!c.attempts.some(a=>a.entry&&a.ok);
     const enough=!failedEntry&&rate>=(binary ? .75 : .6);
     r.misses=enough?0:integer(r.misses)+1;
     r.perfect=rate===1?integer(r.perfect)+1:0;

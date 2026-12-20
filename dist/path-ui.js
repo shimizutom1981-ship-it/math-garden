@@ -143,7 +143,8 @@
   // A touch keypad keeps the prompt in view. Always accept hardware-keyboard input too.
   function entryPad(q,t){
     const {symbols,unit,placeholder}=GardenAnswers.pad(q,t);
-    const keys=[...symbols].map(s=>button('key',esc(s),'path-key','data-key="'+esc(s)+'"')).join('');
+    const initial=q.input==='letters'&&/^[A-Z]/.test(t.answer)?t.answer[0]:'';
+    const keys=[...symbols].map(s=>button('key',esc(s===initial.toLowerCase()?initial:s),'path-key','data-key="'+esc(s)+'"')).join('');
     const erase=button('key','⌫','path-key erase','data-key="back" aria-label="ひとつ けす"');
     const model=GardenAnswers.model(q)?'<div class="unit-copy">お手本を見て うつそう　<b lang="en">'+esc(t.answer)+'</b></div>':'';
     return model+'<div class="path-try"><input id="path-answer" inputmode="none" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="24" aria-label="こたえ" placeholder="'+
@@ -482,7 +483,7 @@
   }
   function panel(){
     const b=validBook();
-    if(!b)return '<p>学習記録を読み込めません。バックアップをご確認ください。</p>';
+    if(!b)return '<section class="panel mb-report"><p>学習記録を読み込めません。バックアップをご確認ください。</p>'+GardenFilePanel.html()+'</section>';
     const date=todayKey(),r=M.report(b,date),p=M.progress(b);
     const c=b.current||M.outline(b,date);
 
@@ -496,7 +497,7 @@
       return '<li><b>'+names[k]+'</b><span>'+(!on?'―':bands[b.levels[k]])+'</span><small>'+info+'</small>'+
         (on?'<progress max="1" value="'+M.progressShare(b,k)+'" aria-label="'+names[k]+'の進み具合"></progress><small>'+passed+' / '+list.length+'テーマ確認済み</small>':'')+'</li>';
     }).join('');
-    return '<section class="panel mb-report"><h2>'+esc(gardenName())+'の学習記録</h2>'+
+    return '<section class="panel mb-report"><h2>'+esc(gardenName())+'の学習記録</h2>'+GardenFilePanel.link()+
       (b.recovered?'<p role="status">以前の記録に一部読めない箇所があり、確認できた分を引き継ぎました。元の記録とごほうびは残っています。</p>':'')+
       '<b>これまでに '+p.visit+'回 ・ '+b.lessons+'レッスン</b>'+
       '<p>次は '+names[c.kind]+'「'+esc(c.title)+'」</p>'+
@@ -508,7 +509,7 @@
       opt('auto','算数か国語が小3から自動で開始',b.mode)+opt('five','今から含める',b.mode)+opt('three','お休みする',b.mode)+'</select></label>'+
       button('settings','この設定を保存')+
       '<p>月20回ほどで約1か月分を想定しています。実際の進みは理解度で変わります。学年は収録教材の目安で、学校の全範囲や学力を認定するものではありません。従来の5問練習の設定とは別です。</p></details>'+
-      '<p id="mb-status" role="status"></p>'+growth.panel(b)+
+      '<p id="mb-status" role="status"></p>'+GardenFilePanel.html()+growth.panel(b)+
       '<details><summary>テーマごとの確認状況</summary>'+
       '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて確認した学年に戻した場合も、別の日に復習してから次へ進みます。計算、かな・漢字の読み、英単語のつづりなどは、慣れると少しずつ自分で入力します。これらのテーマは別々の日に2回以上、自力で入力できてから確認済みにします。英語のお手本を写した解答は練習として記録します。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+
       [...new Set([...Object.keys(b.memory),...Object.keys(b.records).filter(id=>b.records[id].prior)])].map(id=>{
@@ -525,6 +526,7 @@
     if(report?.prepend){
       const back=app.querySelector('[onclick="home()"]');
       if(back)report.prepend(back);
+      GardenFilePanel.bind(report);
       window.scrollTo?.(0,0);
     }
   };
