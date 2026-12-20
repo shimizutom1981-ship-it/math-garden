@@ -10,7 +10,7 @@
   const quiet=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
   const button=(action,label,cls='mb-main',attrs='')=>'<button type="button" data-month="'+action+'" class="'+cls+'" '+attrs+'>'+label+'</button>';
   const clock=()=>Date.now();
-  const P=GardenPace,timer=P.timer(clock);
+  const P=GardenPace,timer=P.timer(clock),studioArt=GardenStudioArt;
   let owner,say='',voice='',currentRoot,renderNumber=0;
   const book=()=>person().learningPath;
   const validBook=()=>{const b=M.migrate(person());return M.valid(b)?b:null};
@@ -45,6 +45,7 @@
   // Keep the existing garden actions, keyboard controls and reward handlers intact.
   const hostHome=home;
   home=function(){
+    studio.stop();
     if(view==='month'&&person()===owner&&currentRoot?.isConnected&&currentRoot.querySelector('.mb-lesson:not(.pace-quiz) .mb-meta')){
       const b=book(),q=b?.current?.q;
       if(q&&b.current.phase==='ask'&&timer.read(q)>=5000){P.pause(b,todayKey());save()}
@@ -60,7 +61,7 @@
     // Preserve DOM order and listeners, including the old 5-question sessions.
     while(land.nextElementSibling)more.append(land.nextElementSibling);
     while(scene.nextElementSibling)more.append(scene.nextElementSibling);
-    land.insertAdjacentHTML('afterend',control(b)+growth.invite(b));
+    land.insertAdjacentHTML('afterend',control(b)+growth.invite(b)+studioArt.invite());
     scene.after(more);
     scene.setAttribute('aria-label','きょうの がくしゅう');
     // Both shortcuts also exist in the garden menu. Only show a ready reward.
@@ -214,6 +215,10 @@
       }
       actions=button('next',reveal?'やってみる →':guide.action);
       if(c.tutor)actions+=button('gc-open','▶ うごく じゅぎょう','gc-open','data-topic="'+id+'"');
+      if(G.kanji(id)){
+        const ch=(G.plain(guide.art).match(/「([^」]+)」/)?.[1]||G.plain(guide.art)).match(/\p{Script=Han}/u)?.[0];
+        if(ch&&GardenInk.letter(ch))actions+=studioArt.launch('write','✎ 「'+ch+'」を かく',ch);
+      }
       say=reveal?(guide.answer?'「'+guide.answer+'」。':'')+guide.why:guide.spoken||guide.lead;
       if(c.kind==='e'){
         const example=guide.voice||(!c.tutor?lesson.make(0).voice:'');
@@ -273,6 +278,7 @@
       if(t.voice&&voiceOn()&&(q.help||right))actions+=button('model','英語をきく','mb-soft');
     }
     html+=(feedback?'<div class="mb-feedback" role="status">'+esc(feedback)+'</div>':'')+'<div class="mb-actions">'+audio+actions+'</div></article>';
+    if(c.phase==='ask'&&M.byId[id].k==='m')html+=studioArt.launch('memo','✎ けいさんようし');
     openPage(html);
     if(c.phase==='ask'){
       if(!document.hidden)timer.start(c.q);
@@ -425,6 +431,12 @@
     const el=e.target.closest?.('[data-month]');
     if(!el||el.disabled||!app.contains(el))return;
     const a=el.dataset.month;
+    if(a==='studio'){
+      if(view==='home'&&el.dataset.place==='hub')studio.enter('hub');
+      else if(view==='month'&&owner===person()&&currentRoot?.contains(el)&&book()?.current)
+        studio.enter(el.dataset.place,el.dataset.v,true);
+      return;
+    }
     if(a.startsWith('pace-')){
       if(view==='home'||view==='month'&&owner===person()&&currentRoot?.contains(el)){
         if(a==='pace-count')return tapObject(P.asBook(P.current(book())),el);
@@ -520,6 +532,7 @@
   const priorRefresh=refresh;
   refresh=function(){
     priorRefresh();
+    if(studio.live())return studio.refresh();
     if(classroom.live())return classroom.refresh();
     if(view==='month'&&person()===owner&&currentRoot?.querySelector('.pace-quiz')&&validBook()?.pace?.run)return pace.play(book(),false);
     if(view==='month'&&person()===owner&&currentRoot?.querySelector('.mb-meta')&&validBook()?.current)showLesson();
@@ -547,7 +560,7 @@
     }).join('');
     return '<section class="panel mb-report"><h2>'+esc(gardenName())+'の学習記録</h2>'+GardenFilePanel.link()+
       (b.recovered?'<p role="status">以前の記録に一部読めない箇所があり、確認できた分を引き継ぎました。元の記録とごほうびは残っています。</p>':'')+
-      GardenWeek.html(b,date)+
+      GardenWeek.html(b,date)+GardenStudio.report(person())+
       '<b>これまでに '+p.visit+'回 ・ '+b.lessons+'レッスン</b>'+
       '<p>次は '+names[c.kind]+'「'+esc(c.title)+'」</p>'+
       '<ul class="path-grades">'+rows+'</ul>'+
@@ -569,6 +582,7 @@
   }
   const priorParents=parents;
   parents=function(){
+    studio.stop();
     timer.start(null);currentRoot=null;quiet();priorParents();
     app.insertAdjacentHTML('afterbegin',panel());
     const report=app.querySelector('.mb-report');
@@ -586,6 +600,10 @@
       currentRoot.querySelector('.mb-lesson .mb-meta')&&book()?.current?.phase==='ask'?book().current.q:null;
     if(q&&!q.right)timer.start(q);
   });
+  const studio=GardenStudioUI({openPage,voiceOn,quiet,returnLesson:showLesson,
+    inView:el=>view==='month'&&owner===person()&&currentRoot?.contains(el)});
+  const priorWelcome=showWelcome;
+  showWelcome=function(){studio.stop();return priorWelcome()};
   const pace=GardenPaceUI({openPage,button,title,back,begin,validBook,voiceOn,clock,counting,answerGrid,guardRetry,ico,timer});
   const growth=GardenGrowthUI({openPage,button,title,back,validBook,voiceOn,clock,counting,tapObject,entryPad,ico,names});
   document.querySelector('#parent').onclick=parents;

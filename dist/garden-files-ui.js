@@ -13,8 +13,8 @@
       '<h3>ファイルに残す</h3><div class="file-actions">'+action('all','きろくを書き出す（全員）')+
       action('single',esc(person().name)+'さんだけ書き出す')+'</div>'+
       (F.blocked&&F.original?action('raw','開けなかった元の記録を保管する'):'')+
-      '<p class="file-note">ファイルには名前と学習の記録が入っています。ほかのご家庭にアプリを渡すときは、アプリのURLだけをお伝えください。</p>'+
-      '<h3>見る・引き継ぐ</h3><p>保護者のスマホでも、ファイルを選ぶだけで保存時の7日間のレポートと進み具合を見られます。取り込むまで今の記録は変わりません。</p>'+
+      '<p class="file-note">ファイルには名前や学習記録のほか、手書き・作文・手紙・下書き・町の様子も入ります。英語の録音は残りません。ほかのご家庭にはアプリのURLだけをお伝えください。</p>'+
+      '<h3>見る・引き継ぐ</h3><p>保護者のスマホでも、ファイルを選ぶと保存時の7日間のレポートやアトリエの記録を見られます。作品の本文や手書きの内容はプレビューに表示しません。取り込むまで今の記録は変わりません。</p>'+
       '<label class="file-picker">記録ファイルを選ぶ<input type="file" id="restore" accept=".json,application/json" aria-label="きろくを読み込む"></label>'+
       '<div class="file-actions">'+action('local','この端末の控えを見る')+'</div>'+
       '<p class="file-note" id="file-local">'+(F.unavailable?'このブラウザでは自動の控えを使えません。ファイルを保存してください。':
@@ -28,7 +28,7 @@
       '<p>この端末の記録は変わっていません。</p>'+(when?'<p>'+esc(when)+'</p>':'')+F.summary(value,time)+
       action('close','見終わったので閉じる')+'</section>'+
       '<details class="file-confirm"><summary>この端末に取り込む</summary>'+
-      '<p>別々の端末で進めた記録は合算されません。今の内容が必要な場合は先に書き出してください。</p>'+
+      '<p>別々の端末で進めた記録は合算されません。この端末の記録を置き換えると、手書きや作文の下書きも置き換わります。今の内容が必要な場合は先に書き出してください。</p>'+
       '<label>引き継ぐ子<select id="file-profile">'+options+'</select></label>'+
       '<div class="file-actions">'+(data.profiles.length<10?action('apply','別の子として追加','data-mode="add"'):'')+
       action('apply','この端末の '+esc(person().name)+'さんだけを置き換える','data-mode="one"')+'</div>'+

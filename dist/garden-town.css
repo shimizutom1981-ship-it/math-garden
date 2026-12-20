@@ -1,0 +1,86 @@
+/* Town panorama, fields, route cards and atlas */
+.city-view{border:2px solid #fffbe5;border-radius:24px;overflow:hidden;box-shadow:0 3px 0 #c3d4bb;background:#bfe7ed}
+.city-view svg{display:block;width:100%}
+.city-intro{font-size:14px;color:#406149;text-align:center;padding:6px 0}
+.city-list,.at-answers{display:grid;gap:11px}
+.city-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.city-list.one{grid-template-columns:auto}
+.lab button.lab-city-link{display:flex;align-items:center;text-align:left;gap:10px;padding:10px 12px}
+.lab-city-link i,.atlas-ticket i,.city-route i,.city-scroll i,.lab-at-town i{font-style:normal;line-height:1.35;font-size:28px}
+.lab-city-link i{width:1.2em;text-align:center}
+.lab-city-link span{flex:1;display:grid}
+.lab-city-link em{font-style:normal;color:#2b8152}
+.lab-city-link>small,.at-total{border-radius:22px;background:#eff3df;padding:4px 9px;color:#325b3e}
+.lab-city-link svg,.city-gift svg{width:clamp(58px,11vw,82px)}
+.city-gift{display:flex;align-items:center;gap:12px;background:#fffdfa;border:1px solid #d2dfc2;border-radius:18px;margin-bottom:10px;padding:4px 15px}
+.city-gift div{display:grid;flex:1}
+.city-gift.arrived{background:#f2fbd2}
+.city-gift:not(.arrived) svg{filter:grayscale(1);opacity:.48}
+.city-lots,.city-pick,.at-names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.city-lots{background:#dfefc3;border-radius:22px;padding:13px;border:1px solid #c5dba2}
+.lab .lab-city-lot{display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.4;min-height:88px;padding:7px 1px;font-weight:700}
+.lab div.lab-city-lot{font-size:15px}
+.lab button.lab-city-lot{border:2px solid #96be76}
+.lab-city-lot i{font-style:normal;font-size:24px}
+.lab-city-lot svg{width:min(88%,88px)}
+.lab-city-lot small{font-size:12px}
+.city-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:14px}
+.city-route span{display:grid;align-content:center;padding:10px 1px;border-radius:13px;background:#edeee4;color:#606558;text-align:center;font-size:clamp(13px,3vw,17px);font-weight:750}
+.city-route .done{background:#e1f4c6;color:#236142}
+.city-route .current{background:#fff0bf;color:#8d522a;box-shadow:inset 0 0 0 2px #e9ad4e}
+.city-chain{padding-left:24px}
+.city-scroll{background:linear-gradient(100deg,#f7e6bb,#fffcdf 60%,#f7e6bb);text-align:center;border-block:6px solid #a8784a;border-radius:7px;padding:14px 16px;box-shadow:0 5px 0 #f1e7ce;color:#634126;margin-bottom:20px}
+.city-scroll i{display:block;font-size:40px;margin-top:8px}
+.city-scroll h2{margin-bottom:0}
+.city-scroll p{text-align:left;font-weight:650;margin:15px auto;line-height:1.8}
+.city-ask,.at-quiz{scroll-margin-bottom:12px}
+.at-cover{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:15px}
+.atlas-map{display:block;margin:8px auto 12px;width:100%;height:auto;max-height:clamp(210px,36vh,345px);border-radius:20px;background:#d6f0f7;box-shadow:0 3px 0 #c4e2e9}
+.at-cover .atlas-map{max-height:400px}
+.at-shape{position:relative;margin-bottom:16px}
+.atlas-note{display:block;margin:12px auto}
+.at-total{font-weight:700;text-align:center}
+.at-progress{display:flex;align-items:center;justify-content:space-between}
+.at-progress small{font-weight:700}
+.at-regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lab button.lab-at-region{display:grid;padding:6px 2px;font-size:clamp(14px,3.4vw,17px)}
+.lab .lab-at-region small{line-height:1.35}
+.at-names{gap:7px}
+.lab button.lab-at-match{padding:8px 0}
+.lab-at-match svg{display:block;height:66px;width:84%;overflow:hidden;margin:0 auto 8px}
+.lab-at-match small,.lab-at-town small,.atlas-ticket small{display:block;font-weight:500}
+.atlas-ticket{display:flex;align-items:center;justify-content:center;gap:15px;border-radius:16px;padding:9px;background:#fdf1cf;border:2px dashed #dfb965}
+.atlas-ticket i{font-size:39px}
+.atlas-ticket b{font-size:21px}
+.at-fact{padding:10px 5px;color:#414f3b;font-size:clamp(16px,3.8vw,19px)}
+.lab button.lab-at-town{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 1px}
+.lab-at-town i{font-size:21px}
+.at-trip .atlas-map{max-height:clamp(145px,24vh,235px)}
+.at-page h2,.city-ask h2{text-align:center}
+@media(max-width:610px){
+ .at-cover{grid-template-columns:1fr;gap:5px}
+ .at-cover .atlas-map{height:clamp(208px,34vh,330px)}
+ .at-regions{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .lab button.lab-at-region{font-size:14px}
+ .lab .lab-at-region small{font-size:12px}
+ .city-home .city-list,.city-time{grid-template-columns:1fr;gap:9px}
+ .lab button.lab-city-link{padding:7px 12px}
+ .lab-city-link span small{font-size:13px}
+}
+@media(max-width:389px){
+ .city-lots{padding:9px}
+ .city-lots,.city-pick{gap:6px}
+ .lab .lab-city-lot{font-size:14px}
+ .lab .lab-city-lot small,.lab-at-match small,.lab-at-town small{font-size:11px}
+ .lab button.lab-at-match{font-size:14px}
+ .at-regions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lab button.lab-at-region{display:flex;gap:6px;align-items:center;justify-content:center}
+ .city-view{border-radius:18px}
+}
+@media(max-height:460px) and (min-width:640px){
+ .at-page .at-shape{float:left;width:46%;margin-right:13px}
+ .at-shape .atlas-map{max-height:260px}
+ .at-quiz{overflow:hidden}
+ .at-page:after{content:"";display:block;clear:both}
+ .at-quiz h2{margin-top:3px}
+}

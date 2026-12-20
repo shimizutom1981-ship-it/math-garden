@@ -144,6 +144,7 @@
         if(!/^\d+$/.test(k)||+k>=TOPICS.length||!obj(s)||
            !['ok','total','streak'].every(x=>Number.isSafeInteger(s[x])&&s[x]>=0)||s.ok>s.total||typeof s.mastered!=='boolean')throw Error();
       }
+      if(p.studio!=null&&!root.GardenStudio.valid(p.studio))throw Error();
       if(p.learningPath){
         const b=p.learningPath;
         if(!LearningPath.valid(b)||b.week.some(e=>!e||!Object.hasOwn(PathTopics,e.id))||
@@ -203,7 +204,7 @@
         .map(id=>esc(PathTopics[id].title)+'　'+esc(GardenReview.notes[b.memory[id].issue.key])):[];
       const exam=b?.exam?'<p>前回の冒険試験　自力で '+b.exam.log.filter(q=>q.ok).length+' / 5問</p>':'';
       return '<article><b>'+esc(p.name||'こども '+(i+1))+'</b><p>花 '+p.flowers+'本 ・ '+n+'コイン'+(b?' ・ 学習 '+b.visits+'回':'')+'</p>'+
-        (b?root.GardenWeek.html(b,anchor):'')+plants+exam+(review.length?'<p>一緒に確認するところ<br>'+review.join('<br>')+'</p>':'')+(b?'<p>確認したテーマ<br>'+rows.join('<br>')+'</p>':'')+
+        (b?root.GardenWeek.html(b,anchor):'')+root.GardenStudio.report(p)+plants+exam+(review.length?'<p>一緒に確認するところ<br>'+review.join('<br>')+'</p>':'')+(b?'<p>確認したテーマ<br>'+rows.join('<br>')+'</p>':'')+
         (recent.length?'<p>最近の学習<br>'+recent.map(l=>esc(String(l.date||'').slice(0,10))+'　'+esc(PathTopics[l.id].title)).join('<br>')+'</p>':'')+'</article>';
     }).join('');
   }
@@ -250,9 +251,13 @@
       refresh();parents();
       throw error;
     }
+    // A reload immediately after import can cancel the debounced daily copy.
+    // Include any migrations the freshly rendered profile just committed.
     const status=document.querySelector('#importStatus');
-    if(status)status.textContent='記録を読み込みました。';
     const panel=document.querySelector('#garden-files');
+    if(status)status.textContent='端末内の控えを更新しています。';
+    flush();await writing;
+    if(status)status.textContent='記録を読み込みました。'+(unavailable?'自動の控えを使えないので、ファイルを保管してください。':'');
     if(panel){panel.open=true;panel.scrollIntoView?.({block:'start'})}
     try{localStorage.removeItem('kazunoniwa-last-export')}catch{}
     return true;
