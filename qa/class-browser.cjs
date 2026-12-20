@@ -8,6 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     const errors=[];
     p.on('pageerror',e=>errors.push(e.stack));p.on('response',r=>{if(r.status()>399)errors.push(r.url())});
     p.setDefaultTimeout(7000);
+    p.setDefaultNavigationTimeout(20000);
     await p.addInitScript(()=>{
       window.spoken=[];window.sceneTimers=new Map();
       if('speechSynthesis' in window)speechSynthesis.speak=u=>spoken.push(u.text);

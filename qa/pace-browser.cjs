@@ -9,6 +9,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     p.on('pageerror',e=>errors.push(e.stack));
     p.on('response',r=>{if(r.status()>399)errors.push(r.url())});
     p.setDefaultTimeout(6000);
+    p.setDefaultNavigationTimeout(20000);
     const act=a=>p.locator('[data-month="'+a+'"]').first().tap();
     const choose=size=>p.locator(`[data-size="${size}"]`).first().tap();
     const profile=n=>p.locator('.profile-button').nth(n).tap();

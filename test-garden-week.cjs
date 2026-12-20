@@ -3,13 +3,30 @@
 // releases, file imports, class changes, unmeasured time and invalid indices.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const run=new Function('require',fs.readFileSync('test-foundations.cjs','utf8').split('if(process.argv')[0]+'\nreturn run')(require);
-const [M,T,W,R,P,Files]=run('[LearningPath,PathTopics,GardenWeek,GardenReview,GardenPace,GardenFiles]');
+const [M,T,W,R,P,Files,A]=run('[LearningPath,PathTopics,GardenWeek,GardenReview,GardenPace,GardenFiles,GardenAnswers]');
 const date='2027-01-02',day=M.day(date),report=b=>W.build(b,date);
 const row=(id,n=0,extra={})=>({id,i:0,ok:true,day:day+n,delayed:false,...extra});
 const copy=x=>JSON.parse(JSON.stringify(x));
 function saved(b){
   const file={version:1,mentalCurriculum:2,current:0,profiles:[{name:'<img src=x>',flowers:0,stats:{},learningPath:b}],exportedAt:date+'T08:00:00Z'};
   return Files.parse(JSON.stringify(file));
+}
+{
+  // Selecting help before typing and making a typo both bring back
+  // choices. A quick correct tap alone never means the child switched.
+  for(const step of ['help','typo','quick','independent']){
+    const b=M.create();M.start(b,date);
+    while(b.current.phase!=='ask')M.next(b);
+    const q=b.current.q,t=M.question(b);
+    assert.ok(A.enable(q,t));
+    if(step==='help')q.help=true;
+    if(step==='typo')assert.equal(M.answer(b,'9999',date,true,1600),false);
+    const quick=step==='quick',switched=step==='help'||step==='typo';
+    assert.ok(M.answer(b,switched?t.choices.indexOf(t.answer):t.answer,date,!quick,quick?100:5500));
+    const r=report(b);
+    assert.equal(r.direct,1);assert.equal(r.switched,Number(switched));
+    assert.equal(r.typed,Number(step==='independent'));
+  }
 }
 {
   const b=M.create(),empty=report(b);
@@ -20,6 +37,8 @@ function saved(b){
   assert.equal(r.active,1);assert.equal(r.total,1);assert.equal(r.fields[0].id,'count');
   assert.equal(r.checks,0);assert.equal(r.direct,0);assert.equal(r.known,0);
   assert.match(W.html(b,date),/計測前の記録/);
+  assert.doesNotMatch(W.html(b,date),/選択肢に切り替え/);
+  assert.match(W.html(b,'2027-01-09'),/2027年 1\/3 〜 1\/9/);
   assert.equal(r.fields[0].status,'growing');
 }
 {
@@ -35,7 +54,9 @@ function saved(b){
   assert.match(r.good[0],/選択肢を使わず/);
   assert.match(r.caution,/2問を解き直し/);assert.match(r.activity,/10こ/);
   const html=W.html(b,date);
-  assert.match(html,/12\/27 〜 1\/2/);assert.match(html,/約2分（一部）/);
+  assert.equal(r.switched,1);
+  assert.match(html,/入力問題2問のうち、1問は途中で選択肢に切り替えました/);
+  assert.match(html,/2026年 12\/27 〜 2027年 1\/2/);assert.match(html,/約2分（一部）/);
   assert.match(html,/後日の復習/);
   assert.deepEqual(copy(b),original);
   const file=saved(b),before=copy(file);

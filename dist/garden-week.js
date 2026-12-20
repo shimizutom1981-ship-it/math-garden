@@ -122,7 +122,8 @@
       extra?'「いちばんおもしろかった問題はどれ？」と聞いて、どんなふうに考えたか話してもらいましょう。':'';
     return {start,end,days,active,regular,extra,total,known,ms,partial:known>0&&known<total,
       limited:regular>items.length||items.length>=500,items:items.length,hits:items.filter(ok).length,
-      direct:direct.length,typed:direct.filter(ok).length,checks:checks.length,passed:checks.filter(ok).length,
+      direct:direct.length,typed:direct.filter(ok).length,switched:direct.filter(e=>e.help).length,
+      checks:checks.length,passed:checks.filter(ok).length,
       fields,good,caution,activity};
   }
 
@@ -146,7 +147,8 @@
   }
   const detail=(what,n,total)=>'<div><dt>'+what+'</dt><dd>'+(total?n+' / '+total+'問':'記録なし')+'</dd></div>';
   function html(b,anchor){
-    const r=build(b,anchor),period=date(r.start).getUTCFullYear()+'年 '+md(r.start)+' 〜 '+md(r.end);
+    const r=build(b,anchor),year=date(r.start).getUTCFullYear(),last=date(r.end).getUTCFullYear();
+    const period=year+'年 '+md(r.start)+' 〜 '+(last===year?'':last+'年 ')+md(r.end);
     const heading='<div class="week-heading"><h3>7日間の成長レポート</h3><span>'+period+'</span></div>';
     if(!r.total)return '<section class="garden-week week-empty">'+heading+
       '<p>この期間に解き終えた問題はまだありません。いつものレッスンを始めると、できたことや声かけの例がここに表示されます。</p></section>';
@@ -164,8 +166,9 @@
       (r.caution?'<h4>一緒に確かめたいこと</h4><p>'+esc(r.caution)+'</p>':'')+'</div>'+
       '<div class="week-activity"><h4>おうちでできること</h4><p>'+esc(r.activity)+'</p></div>';
     const evidence=r.items?'<h4>通常レッスンでの自力正解</h4><dl class="week-evidence">'+
-      detail('全体',r.hits,r.items)+detail('選択肢なしの入力',r.typed,r.direct)+detail('後日の復習',r.passed,r.checks)+'</dl>'+
-      '<p class="week-note">入力と後日の復習は全体の内訳で、重なる場合があります。見本を写した問題は入力に含みません。</p>':'';
+      detail('全体',r.hits,r.items)+detail('入力で出した問題',r.typed,r.direct)+detail('後日の復習',r.passed,r.checks)+'</dl>'+
+      '<p class="week-note">'+(r.switched?'入力問題'+r.direct+'問のうち、'+r.switched+'問は途中で選択肢に切り替えました。':'')+
+      '見本を写す練習は入力問題から除いています。入力問題と後日の復習は重なる場合があります。</p>':'';
     return '<section class="garden-week">'+heading+calendar+notes+evidence+fields(r)+
       (r.limited?'<p class="week-note">解き方と分野の集計は、保存されている直近500問までです。</p>':'')+
       '<p class="week-note">'+(r.known?'回答時間は解き終えた問題の目安です。非表示の時間は除き、連続して測るのは最長1分、1問あたり計3分までです。':'')+

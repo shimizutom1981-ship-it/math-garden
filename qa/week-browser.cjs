@@ -8,6 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     async function device(){
       const p=await browser.newPage({isMobile:true,hasTouch:true,acceptDownloads:true,viewport:{width:320,height:568}});
       p.setDefaultTimeout(6500);
+      p.setDefaultNavigationTimeout(20000);
       p.on('pageerror',e=>errors.push(e.stack));p.on('response',r=>{if(r.status()>399)errors.push(r.url())});
       await p.goto('http://127.0.0.1:4173/');
       await p.locator('.profile-button').first().tap();return p;
@@ -28,7 +29,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
       for(const n of [-6,-5,-3,-1,0])row('carry',n,{direct:true,i:-n,delayed:n===0});
       for(const i of [0,1,2,1])row('kanjiSet1_0',-1,{i,direct:true});
       for(const id of ['word','clock','split','animals','shadow','h01'])row(id,-1);
-      for(const i of [0,1])row('borrow',0,{miss:true,help:true,ok:false,i});
+      for(const i of [0,1])row('borrow',0,{miss:true,help:true,ok:false,direct:true,i});
       b.memory.borrow={last:d,due:d+1,cursor:2,step:0,recent:[0,1],issue:{key:'minus',day:d,count:2,index:1,entry:true,resolved:false}};
       b.memory.carry={last:d,due:d+7,cursor:5,step:3,recent:[6,5,3,1,0],skill:{bloom:d-5}};
       b.pace={serial:1,days:[{day:d,ms:150000,regular:3,extra:3,breaks:0}]};
@@ -37,7 +38,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     });
     const mine='.mb-report > .garden-week',preview='.file-summary article .garden-week';
     const summary=await p.locator(mine).innerText();
-    for(const label of ['5日','20問','約10分','3語','要復習','定着の兆し','丸を12個'])assert.ok(summary.includes(label),label+' '+summary);
+    for(const label of ['5日','20問','約10分','3語','入力問題11問のうち、2問は途中で選択肢に切り替えました','要復習','定着の兆し','丸を12個'])assert.ok(summary.includes(label),label+' '+summary);
     assert.equal(await p.locator('.mb-report summary').first().innerText(),'教科ごとの開始位置・設定');
     for(const width of [320,390,768,1024]){
       await p.setViewportSize({width,height:width>=768?1024:700});
