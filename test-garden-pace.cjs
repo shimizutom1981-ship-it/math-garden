@@ -113,14 +113,22 @@ for(const mode of Object.keys(P.sizes)){
 }
 for(const id of Object.keys(T)){
   const {k,g}=M.byId[id],b=M.create({[k]:g,mode:'five'});
-  b.memory[id]={cursor:2,step:1,last:day-1,due:day,recent:[0,1],skill:{choice:day-1}};
+  b.memory[id]={cursor:3,step:1,last:day-1,due:day,recent:[2,0,1],skill:{choice:day-1}};
   assert.ok(P.quest(id),id);
   for(const mode of ['back','long','more']){
     const r=finish(b,mode);
     assert.ok(r.deck.every(q=>q.id===id),id);
     assert.equal(new Set(r.deck.map(q=>q.index)).size,r.deck.length);
+    if(!id.startsWith('kanjiSet'))assert.ok(r.deck.every(q=>q.index!==T[id].size));
     if(mode==='back')assert.deepEqual(copy(r.deck.slice(0,2).map(q=>q.index)),[1,0]);
   }
+}
+{
+  const b=M.create({j:1}),id='kanjiSet1_0';
+  b.memory[id]={cursor:1,step:0,last:day-1,due:day,recent:[6],skill:{choice:day-1}};
+  const r=finish(b,'more');
+  assert.equal(r.deck.filter(q=>q.id===id).length,1);
+  assert.equal(r.deck[0].index,T[id].size+6);
 }
 {
   const b=M.create({m:5,j:5,mode:'three'});

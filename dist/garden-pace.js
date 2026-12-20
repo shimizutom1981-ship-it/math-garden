@@ -145,19 +145,39 @@
     }
     if(easy)ids.sort((a,z)=>M.byId[a].g-M.byId[z].g);
     const cards=[],used=new Set();
-    if(q)used.add(q.id+':'+q.index);
+    for(const current of [q,b.trip?.q])if(current)used.add(current.id+':'+current.index);
+    if(b.trip?.type==='exam'&&Array.isArray(b.trip.deck)){
+      for(const pending of b.trip.deck)used.add(pending.id+':'+pending.index);
+    }
+    const fallback=easy?['count','word','more']:['m','j','e'].map(k=>
+      M.scope(b,k).find(id=>!id.startsWith('kanjiSet'))).filter(Boolean);
     for(let i=0;i<sizes[mode];i++){
-      const id=ids[(i+(easy?0:serial))%ids.length],size=T[id].size,isCase=applied(mode,i);
-      const n=isCase?G.size(id):size;
-      const last=b.memory[id]?.recent||[];
-      const reviewed=wins.filter(e=>e.id===id&&bounded(e.i,size-1)).map(e=>e.i);
-      const pool=easy?[...reviewed,...last.slice().reverse()]:[];
-      const played=b.memory[id]?.applied;
-      const offset=(isCase&&bounded(played,Number.MAX_SAFE_INTEGER)?played%n:0)+serial+i;
-      for(let j=0;j<n;j++)pool.push((offset+j)%n+(isCase?size:0));
-      const index=pool.find(idx=>!used.has(id+':'+idx));
-      used.add(id+':'+index);
-      cards.push({id,index,seed:Math.floor(Math.random()*0x100000000),help:false,hintLevel:0,wrong:[],right:false});
+      const at=(i+(easy?0:serial))%ids.length,isCase=applied(mode,i);
+      const candidates=[...ids.slice(at),...ids.slice(0,at),...fallback,'count','word'];
+      for(const id of candidates){
+        const size=T[id].size,n=isCase?G.size(id):size;
+        const m=b.memory[id],last=m?.recent||[];
+        const reviewed=wins.filter(e=>e.id===id&&bounded(e.i,size-1)).map(e=>e.i);
+        const pool=[];
+        if(easy)pool.push(...reviewed,...last.slice().reverse());
+        if(isCase&&id.startsWith('kanjiSet')&&!(m?.cursor>=size)){
+          // A reverse reading exercise is for a word already encountered.
+          pool.push(...[...reviewed,...last].map(index=>index+size));
+        }else{
+          // Leave the upcoming scored challenge for the regular lesson.
+          const reserved=isCase?(bounded(m?.applied,Number.MAX_SAFE_INTEGER)?m.applied%n:0):-1;
+          const offset=(isCase?reserved+1:0)+serial+i;
+          for(let j=0;j<n;j++){
+            const at=(offset+j)%n;
+            if(at!==reserved)pool.push(at+(isCase?size:0));
+          }
+        }
+        const index=pool.find(idx=>!used.has(id+':'+idx));
+        if(index==null)continue;
+        used.add(id+':'+index);
+        cards.push({id,index,seed:Math.floor(Math.random()*0x100000000),help:false,hintLevel:0,wrong:[],right:false});
+        break;
+      }
     }
     return cards;
   }

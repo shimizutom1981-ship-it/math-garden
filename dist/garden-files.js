@@ -189,7 +189,7 @@
       [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'):localDay();
     const names={m:'算数',j:'国語',e:'英語',s:'理科',g:'社会'};
     return value.profiles.map((p,i)=>{
-      const b=p.learningPath;
+      const b=p.learningPath||(p.monthBook&&LearningPath.migrate(p));
       const rows=b?LearningPath.kinds.filter(k=>LearningPath.wide(b)||'mje'.includes(k)).map(k=>{
         const ids=LearningPath.scope(b,k);
         return names[k]+' '+(b.levels[k]?'小'+b.levels[k]:'入門')+'　'+ids.filter(id=>LearningPath.mastered(b,id)).length+' / '+ids.length;

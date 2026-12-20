@@ -11,7 +11,7 @@
   const button=(action,label,cls='mb-main',attrs='')=>'<button type="button" data-month="'+action+'" class="'+cls+'" '+attrs+'>'+label+'</button>';
   const clock=()=>Date.now();
   const P=GardenPace,timer=P.timer(clock);
-  let owner,shownAt=0,say='',voice='',currentRoot,renderNumber=0;
+  let owner,say='',voice='',currentRoot,renderNumber=0;
   const book=()=>person().learningPath;
   const validBook=()=>{const b=M.migrate(person());return M.valid(b)?b:null};
   const blossom=(visit)=>RainbowWorld.flowers[visit%4];
@@ -275,7 +275,6 @@
     html+=(feedback?'<div class="mb-feedback" role="status">'+esc(feedback)+'</div>':'')+'<div class="mb-actions">'+audio+actions+'</div></article>';
     openPage(html);
     if(c.phase==='ask'){
-      if(!c.q.help)shownAt=clock();
       if(!document.hidden)timer.start(c.q);
       const input=currentRoot.querySelector('#path-answer');
       if(input)input.value=c.q.draft||'';
@@ -495,7 +494,8 @@
     const task=M.question(b),date=todayKey();
     const value=a==='check'?currentRoot.querySelector('#path-answer').value.trim():Number(el.dataset.i);
     if(value==='')return currentRoot.querySelector('#path-answer').focus();
-    const success=M.answer(b,value,date,clock()-shownAt>=450,timer.read(c.q));
+    const ms=timer.read(c.q);
+    const success=M.answer(b,value,date,ms>=450,ms);
     if(!success){
       c.q.retryUntil=clock()+800;
       c.q.hintLevel=c.q.wrong.length>1?3:Math.max(1,c.q.hintLevel||0);
