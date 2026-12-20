@@ -94,6 +94,15 @@
   }
   const back=()=>button('home','← にわへ','mb-soft');
   const title=t=>'<h1 tabindex="-1">'+t+'</h1>';
+  let gardenPage;
+  const classroom=GardenClassUI({openPage,button,title,voiceOn,quiet,
+    isHere:box=>view==='month'&&owner===person()&&!!box?.isConnected&&currentRoot?.contains(box),
+    leave(){
+      if(!gardenPage)return showLesson();
+      const {root,opener,top}=gardenPage;
+      app.replaceChildren(root);currentRoot=root;renderNumber++;gardenPage=null;
+      window.scrollTo?.(0,top);opener.focus({preventScroll:true});
+    }});
   function speakStep(){
     if(!voiceOn())return;
     if(voice)englishSay(voice);else if(say)speak(say);
@@ -185,6 +194,7 @@
           '<p class="mb-why">'+esc(guide.why)+'</p></div>';
       }
       actions=button('next',reveal?'やってみる →':guide.action);
+      if(c.tutor)actions+=button('gc-open','▶ うごく じゅぎょう','gc-open','data-topic="'+id+'"');
       say=reveal?(guide.answer?'「'+guide.answer+'」。':'')+guide.why:guide.spoken||guide.lead;
       if(c.kind==='e'){
         const example=guide.voice||(!c.tutor?lesson.make(0).voice:'');
@@ -404,6 +414,12 @@
       el.closest('.tutor-sample').innerHTML=challenge(id,i);return;
     }
     if(view!=='month'||owner!==person()||!currentRoot?.contains(el))return;
+    if(a==='gc-open'){
+      const fromGarden=!!el.closest('.gro-garden');
+      gardenPage=fromGarden?{root:currentRoot,opener:el,top:window.scrollY}:null;
+      return classroom.enter(el.dataset.topic,fromGarden);
+    }
+    if(a.startsWith('gc-'))return classroom.click(el);
     if(a==='home')return home();
     if(a==='start')return begin();
     const b=validBook();if(!b)return;
@@ -473,6 +489,7 @@
   const priorRefresh=refresh;
   refresh=function(){
     priorRefresh();
+    if(classroom.live())return classroom.refresh();
     if(view==='month'&&person()===owner&&currentRoot?.querySelector('.mb-meta')&&validBook()?.current)showLesson();
   };
   function configure(){

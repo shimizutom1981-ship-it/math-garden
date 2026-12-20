@@ -1,0 +1,96 @@
+/* The class player shares the lesson's type scale and forest illustrations. */
+.mb-actions .gc-open,.gc-audio {
+  border:1px solid #ead6a7;background:#fff4d1;color:#86501a;border-radius:16px;
+  padding:10px 15px;min-height:46px;font-size:15px;font-weight:750;touch-action:manipulation;
+}
+.gro-bed li{min-width:0}
+button.gro-plant{width:100%;min-height:64px;text-align:left;color:#274c3f;box-shadow:none;border:1px solid #dbe6d8}
+button.gro-plant:focus-visible,.gc-room button:focus-visible,.gc-open:focus-visible{outline:3px solid #227c9a;outline-offset:2px}
+.gro-plant>span{flex:1;min-width:0}
+.gro-plant em{padding-right:5px;font-size:13px;font-style:normal;color:#30644e}
+.gc-room{padding:clamp(12px,3vw,26px);margin-top:5px;background:#fffdf5}
+.gc-header,.gc-progress,.gc-bar,.gc-cast,.gc-do,.gc-choices{display:flex;align-items:center;justify-content:center;gap:10px}
+.gc-header{justify-content:space-between}
+.gc-header .mb-soft,.gc-bar button{flex:none;padding:8px 13px;min-height:46px;font-size:16px;line-height:1.35}
+.gc-room button:disabled{opacity:.55;box-shadow:none}
+.gc-header h1{color:#305d48;font-size:clamp(17px,3.4vw,22px);text-align:right;margin:0 4px}
+.gc-progress{min-height:44px;gap:7px}
+.gc-progress span{font-size:14px;font-weight:800;color:#406950;margin-right:4px;font-variant-numeric:tabular-nums}
+.gc-progress i{height:7px;flex:1;border-radius:5px;background:#e1eadd}
+.gc-progress i.lit{background:#629964}
+.gc-audio{min-width:46px;min-height:44px;font-size:15px;padding:7px 11px}
+.gc-cast{text-align:left;gap:clamp(10px,3vw,26px);margin:8px auto 16px}
+.gc-actor{text-align:center;color:#476653;font-size:14px}
+.gc-actor .mb-teacher{width:clamp(68px,18vw,114px);height:auto;aspect-ratio:1}
+.gc-bubble{position:relative;flex:1;min-width:0;padding:13px clamp(12px,2.6vw,22px);font-size:clamp(17px,3.8vw,22px);
+  font-weight:700;line-height:1.6;background:#f8edd1;border-radius:19px;color:#583f29;text-wrap:pretty}
+.gc-bubble::before{content:"";position:absolute;left:-9px;top:41%;border:10px solid transparent;border-left:0;border-right-color:#f8edd1}
+.gc-bubble.won{color:#21583d;background:#ddf2d1}
+.gc-bubble.won::before{border-right-color:#ddf2d1}
+.gc-board{position:relative;min-height:clamp(152px,32vh,300px);margin:12px auto 16px;align-content:center;
+ background:radial-gradient(ellipse at center,#f7fbea,#ebf3da);border:1px solid #dde9d4;border-bottom:5px solid #d1e4c7;padding:14px;isolation:isolate}
+.gc-board>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.gc-board>svg{max-width:min(100%,480px);max-height:clamp(154px,27vh,245px);width:100%;height:auto}
+.gc-bar{margin:18px auto 3px;gap:8px}
+.gc-bar button{min-width:0;flex:1}
+.gc-bar button.mb-main{font-size:17px;padding:10px 8px}
+.gc-do,.gc-done,.gc-choices{margin-top:9px}
+.gc-do span{font-weight:700;color:#255441}
+.gc-do .mb-main,.gc-done .mb-main{padding:11px 21px}
+.gc-choices{flex-wrap:wrap;align-items:stretch;gap:9px}
+.gc-choices .mb-choice{flex:1 1 min(90px,26%);min-width:min-content;max-width:100%;overflow-wrap:anywhere;padding:10px 9px;font-size:clamp(17px,4vw,23px)}
+.gc-equation{text-align:center;font-size:clamp(21px,4.2vw,32px);width:100%;line-height:1.6}
+.gc-mark{display:inline-block;border-radius:.45em;color:#753e12;background:#ffdb84;padding:0 .3em}
+.gc-animal{font-size:clamp(50px,13vw,93px);line-height:1.3}
+.gc-tiles{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:100%}
+.gc-tiles span{padding:4px 11px;border-radius:12px;font-size:clamp(22px,5vw,34px);color:#26533c;background:white;box-shadow:0 4px #c3d9b6}
+.gc-tiles .gc-mark{background:#ffdc94;box-shadow:0 4px #deb66c}
+.gc-spot,.gc-under{position:relative;max-width:100%;width:fit-content}
+.gc-spot{padding:12px;border-radius:16px;background:#fffdf4;box-shadow:0 5px #deebcf}
+.gc-under::after{content:"";display:block;width:100%;height:5px;background:#eaac3c;border-radius:50%}
+.gc-spot svg,.gc-under svg{width:min(56vw,355px)}
+.gc-room .mb-text{white-space:normal}
+.gc-room .mb-text:only-child{max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+  .gc-move{animation:gc-travel .8s cubic-bezier(.32,.12,.32,1) var(--delay) backwards}
+  .gc-hand{animation:gc-turn 1.5s ease-in-out backwards;transform-origin:180px 89px}
+  .gc-tile{animation:gc-rise .45s ease-out var(--delay) backwards}
+  .gc-mark,.gc-spot{animation:gc-emphasis .6s ease-out}
+  .gc-ray{stroke-dasharray:160;animation:gc-trace 1.6s ease-out backwards}
+  .gc-under::after{transform-origin:left;animation:gc-underline 1.5s ease-out}
+  .gc-board>.mb-row,.gc-board>.mb-text,.gc-board>.gc-animal,.gc-board>.tutor-choices{animation:gc-rise .48s ease-out backwards}
+  .gc-board>.mb-row:last-child:not(:first-child){animation-delay:.42s}
+  .gc-paused .gc-board *,.gc-paused .gc-under::after,.gc-paused .gc-board>div{animation:none}
+}
+@keyframes gc-travel{from{transform:translate(var(--x),var(--y))}50%{transform:translate(calc(var(--x)*.5),calc(var(--y)*.5 - 15px))}}
+@keyframes gc-turn{from{transform:rotate(var(--spin))}}
+@keyframes gc-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes gc-emphasis{from{transform:scale(.84);opacity:.5}70%{transform:scale(1.055)}}
+@keyframes gc-trace{from{stroke-dashoffset:160}}
+@keyframes gc-underline{from{transform:scaleX(0)}}
+@media(max-width:460px),(max-height:620px){
+  .gc-header .mb-soft,.gc-bar button,.gc-bar button.mb-main{min-height:44px;padding:7px 5px;font-size:14px}
+  .gc-header h1{font-size:16px}
+  .gc-header{gap:6px}
+  .gc-progress{min-height:31px}
+  .gc-board{margin:10px auto;min-height:115px;padding:10px 6px;gap:4px}
+  .gc-cast{margin:5px auto 8px}
+  .gc-bubble{font-size:16px;padding:9px 10px;line-height:1.5}
+  .gc-actor{font-size:12px}
+  .gc-actor .mb-teacher{width:62px}
+  .gc-bar{margin-top:12px;gap:6px}
+  .gc-tiles span{font-size:21px;padding:2px 7px}
+  .gc-choices .mb-choice{padding:8px 5px}
+  .gro-plant em{font-size:12px;max-width:70px}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:640px){
+  .gc-scene{display:grid;grid-template-columns:1fr 1.15fr;gap:6px 14px}
+  .gc-progress,.gc-cast{grid-column:1;margin:0}
+  .gc-board{grid-column:2;grid-row:1/4;width:100%;margin:0}
+  .gc-choices,.gc-do,.gc-done,.gc-bar{grid-column:1}
+  .gc-board>svg{max-height:155px}
+}
+@media(max-width:540px) {
+  .mb-actions:has(.gc-open) .gc-open{flex:1 0 100%}
+  .mb-actions:has(.gc-open) .mb-main{padding:10px 12px;min-width:min(120px,100%)}
+}
