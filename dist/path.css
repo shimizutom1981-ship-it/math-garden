@@ -383,3 +383,12 @@ button.gro-quiet{text-decoration:underline;text-underline-offset:4px}
 .mini-lesson .mb-choice{min-height:48px;font-size:19px;padding:8px}
 .mini-lesson .mb-soft,.mini-lesson .gro-quiet{margin-top:9px}
 
+
+.gro-exam{margin:9px auto 15px;max-width:460px}
+.gro-exam .gro-ticket,.rw .gro-exam .gro-ticket{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:clamp(14px,3.6vw,19px);background:#fff1c6;border:2px solid #efd397;color:#704317;padding:9px 6px;border-radius:19px;box-shadow:0 3px #ead1a2}
+.gro-ticket small{font-size:13px;background:#fffaf0;border-radius:12px;padding:3px 7px;white-space:nowrap}
+.gro-ticket i{display:block;width:28px;flex:none}
+.gro-ticket svg,.gro-star svg{display:block;width:100%}
+.gro-star{width:105px;margin:auto}
+.gro-trip .tutor-hint{margin:8px 0 14px}
+

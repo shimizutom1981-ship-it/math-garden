@@ -284,8 +284,8 @@
     root.GardenAnswers.prepare(b,c,c.q);
     c.phase='ask';
   }
-  function question(b) {
-    const q=b.current.q,task=b.current.tutor?tutor.task(q.id,q.index):T[q.id].make(q.index);
+  function question(b,story) {
+    const q=b.current.q,task=story||(b.current.tutor?tutor.task(q.id,q.index):T[q.id].make(q.index));
     let seed=q.seed>>>0;
     const choices=task.choices.slice();
     for(let i=choices.length-1;i>0;i--){

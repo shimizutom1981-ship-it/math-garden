@@ -228,3 +228,56 @@ function checkBorrow(wrong,failAt,pre){
 checkBorrow('46',0,'borrow');checkBorrow('46',1,'tenPlace');
 checkBorrow('44',0,'tenPlace');checkBorrow('46',-1,undefined);
 console.log('PASS',probes,'short checks, different follow-up for reversed digits, forgotten borrowing and slips');
+
+const E=run('GardenExam');
+let stories=0;
+for(const id of E.storyIds)for(let i=0;i<T[id].size;i++){
+  const t=E.story(id,i);
+  assert.ok(t.applied&&t.text&&t.art&&t.why&&t.choices.includes(t.answer));
+  assert.doesNotMatch(JSON.stringify(t),/undefined|NaN|Infinity|<script/);
+  stories++;
+}
+function exam(b,n,assist){
+  M.start(b,date(n));
+  const current=copy(b.current),levels=copy(b.levels),records=copy(b.records),lessons=b.lessons;
+  assert.ok(E.build(b,date(n)));
+  assert.ok(!E.build(b,date(n)));
+  assert.ok(!H.place(b,'plus'));
+  assert.ok(b.trip.deck[1].story||G.isNew(b.trip.deck[1].id,b.trip.deck[1].index));
+  assert.ok(b.trip.deck[2].write);
+  for(let i=0;i<5;i++){
+    const x=b.trip,t=H.question(x);
+    assert.ok(M.valid(copy(b)),JSON.stringify(b.trip));
+    assert.deepEqual(copy(t),copy(H.question(copy(x))));
+    if(i===1||i===4)assert.ok(t.applied);
+    if(i===2)assert.ok(x.q.input&&!x.q.model);
+    if(assist)x.q.help=true;
+    assert.ok(H.answer(b,x.q.input&&!x.q.help?t.answer:t.choices.indexOf(t.answer)));
+    assert.ok(!H.answer(b,0));
+    assert.equal(x.q.ok,!assist);
+    assert.ok(M.valid(copy(b)));
+    assert.ok(H.next(b,date(n)));
+    assert.ok(!H.next(b,date(n)));
+  }
+  assert.ok(M.valid(copy(b)));
+  assert.equal(b.trip.phase,'result');
+  assert.equal(b.exam.at,n);
+  assert.equal(b.exam.log.filter(q=>q.ok).length,assist?0:5);
+  assert.ok(!H.close(b,true));assert.ok(H.close(b));
+  assert.ok(!E.ready(b));
+  assert.ok(!E.build(b,date(n)));
+  assert.deepEqual(copy(b.current),current);
+  assert.deepEqual(copy(b.levels),levels);
+  assert.deepEqual(copy(b.records),records);
+  assert.equal(b.lessons,lessons);
+  assert.equal(b.visits,n);
+}
+for(let g=0;g<=6;g++){
+  const b=M.create({m:g,j:g,e:g,s:g,g});
+  while(b.visits<15){
+    assert.ok(!E.ready(b));
+    finish(b,b.visits);
+    if(b.visits&&b.visits%5===0&&!b.slot)exam(b,b.visits,b.visits===10);
+  }
+}
+console.log('PASS',stories,'story variants, five-question exams on each fifth visit in all bands, no duplicate result or lesson changes');

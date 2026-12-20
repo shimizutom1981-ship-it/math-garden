@@ -6,10 +6,12 @@
   const known=id=>typeof id==='string'&&Object.hasOwn(M.byId,id);
   const inRange=(n,limit)=>Number.isInteger(n)&&n>=0&&n<limit;
   const seed=()=>Math.floor(Math.random()*4294967296);
-  const question=x=>M.question({current:{q:x.q,tutor:1}});
+  const E=root.GardenExam;
+  const question=x=>M.question({current:{q:x.q,tutor:1}},x.type==='exam'&&x.q.story&&E.story(x.q.id,x.q.index));
   function valid(b){
     const x=b.trip;
-    if(!x)return true;
+    if(!E.valid(b))return false;
+    if(!x||x.type==='exam')return true;
     if(!['placing'].includes(x.type)||!['ask','answer','result'].includes(x.phase)||
         !Array.isArray(x.log)||x.log.length>4||!F.fields[x.key]||
         !F.fields[x.key].bands.includes(x.grade))return false;
@@ -49,18 +51,25 @@
     const x=b.trip;
     if(x?.phase!=='ask')return false;
     const q=x.q,t=question(x),skip=value===null;
-    if(!skip&&(!Number.isInteger(value)||!t.choices[value]))return false;
-    q.correct=!skip&&t.choices[value]===t.answer;
+    const entry=q.input&&!q.help;
+    if(!skip&&(entry?typeof value!=='string'||!value.trim():!Number.isInteger(value)||!t.choices[value]))return false;
+    q.correct=!skip&&(entry?root.GardenAnswers.matches(q,t,value):t.choices[value]===t.answer);
+    delete q.draft;
     q.ok=q.correct&&!q.help&&unhurried;
-    if(!skip&&!q.correct)q.wrong.push(value);
+    if(!skip&&!entry&&!q.correct)q.wrong.push(value);
     x.phase='answer';
     return true;
   }
   // Take two adaptive steps, then sample the same band twice. An isolated
   // correct guess cannot move the starting point above the initial band.
-  function next(b){
+  function next(b,date){
     const x=b.trip;
     if(x?.phase!=='answer')return false;
+    if(x.type==='exam'){
+      if(!Number.isFinite(M.day(date))||x.at<=(b.exam?.at||0))return false;
+      E.finishOne(b,x,date);
+      return true;
+    }
     const {id,index,ok}=x.q;
     x.log.push({id,index,ok});
     delete x.q;
@@ -80,7 +89,7 @@
   function close(b,apply=false){
     const x=b.trip;
     if(!x)return false;
-    if(apply&&(x.phase!=='result'||!F.setStart(b,x.key,x.grade)))return false;
+    if(apply&&(x.type!=='placing'||x.phase!=='result'||!F.setStart(b,x.key,x.grade)))return false;
     delete b.trip;
     return true;
   }

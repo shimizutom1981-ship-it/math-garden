@@ -371,7 +371,7 @@
       title(result.milestone?v+'かい できたよ！':line)+
       (result.milestone?'<p class="path-bunch">'+line+' <span>はなたば '+v/20+'こめ！</span></p>'+bouquet(20):'')+
       '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋8</span></p>'+
-      review+button('home','さいた はなを みにいく →')+next+goal(b)+
+      review+button('home','さいた はなを みにいく →')+next+goal(b)+growth.examInvite(b)+
       '<div class="mb-actions">'+button('start','もう 1かい すすむ','mb-soft')+'</div>'+familyCard(b)+'</article>');
     const family=currentRoot?.querySelector('.unit-nudge div')?.textContent;
     if(voiceOn())speak((result.milestone?v+'かい できたよ！ ':'')+line+' にわで みてみよう！'+
@@ -379,12 +379,13 @@
   }
   app.addEventListener('keydown',e=>{
     if(e.target.id==='path-answer'&&e.key==='Enter'&&!e.isComposing){
-      e.preventDefault();currentRoot.querySelector('[data-month="check"]')?.click();
+      e.preventDefault();currentRoot?.querySelector('[data-month="check"],[data-month="gro-check"]')?.click();
     }
   });
   app.addEventListener('input',e=>{
-    if(e.target.id==='path-answer'&&view==='month'&&book()?.current?.q?.input){
-      book().current.q.draft=e.target.value.slice(0,24);save();
+    if(e.target.id==='path-answer'&&view==='month'&&owner===person()&&currentRoot?.contains(e.target)){
+      const q=e.target.closest('.gro-trip')?book()?.trip?.q:book()?.current?.q;
+      if(q?.input){q.draft=e.target.value.slice(0,24);save()}
     }
   });
   app.addEventListener('click',e=>{
