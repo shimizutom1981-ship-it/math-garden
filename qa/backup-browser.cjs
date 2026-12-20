@@ -65,6 +65,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
       GardenTown.solve(town,'trip',47,0);GardenTown.solve(town,'map',14,14);
       GardenTown.choose(town,'school');GardenTown.place(town,5);GardenTown.produce(town,'fish',0,0);
       person().studio={version:1,ink,reading,english,science,town};
+      GardenReading.remember(person().studio,todayKey(),'trip.47');
       data.profiles[1].studio={version:1,reading:GardenReading.blank()};
       GardenReading.put(data.profiles[1].studio.reading,'note','ほかの子の下書き');
       for(const mod of new Set(GardenStudio.types.values()))if(!mod.valid(person().studio[mod.id]))throw Error('atelier '+mod.id);

@@ -39,6 +39,8 @@ run(async({p,tap,find,act,child,resize,profile,state,shot})=>{
   });
   await tap('round',0);await tap('read-fixed');
   assert.match(await p.evaluate(()=>prompts.at(-1)),/マイナス.+プラス/);
+  await tap('set','2-0');await tap('read-fixed');
+  assert.match(await p.evaluate(()=>prompts.at(-1)),/とぎれた/);
   await p.evaluate(()=>setNoListening(true));
   assert.equal(await find('read-fixed').isVisible(),false);await tap('room');
   await shot('all-discoveries');

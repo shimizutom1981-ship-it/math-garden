@@ -19,7 +19,8 @@
     }
   }
   function valid(s){
-    return s==null||keys(s,['version',...parts.map(p=>p.id)])&&s.version===1&&
+    return s==null||keys(s,['version','news',...parts.map(p=>p.id)])&&s.version===1&&
+      (!own(s,'news')||root.GardenReading.validNews(s.news))&&
       parts.every(p=>!own(s,p.id)||p.valid(s[p.id]));
   }
   function tiles(p){

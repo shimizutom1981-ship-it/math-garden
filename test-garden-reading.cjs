@@ -56,4 +56,30 @@ for(const change of [x=>x.runs.bell1.seq.push(1),x=>x.posts[0].mood=5,x=>x.draft
 R.put(s,'retell_daily','つづき');R.begin(s,'daily',{day:d.day+1,id:'sum10'});
 assert.equal(saved().draftSource.id,'carry');
 R.put(s,'retell_daily','');assert.equal(saved().draftSource,undefined);
+
+const [E,T,Q,A]=run('[GardenEnglish,GardenTown,GardenScience,GardenAtlas]');
+const events=[...A.records.map(p=>'trip.'+p.id),...Q.ids.flatMap(k=>[0,1,2].map(i=>`lab.${k}.${i}`)),
+  ...Object.keys(E.games).map(k=>'en.'+k),...T.sites.map(k=>'town.'+k)];
+for(const id of events){
+  R.remember(studio,'2026-12-31',id);
+  const news=R.yesterday({studio},date);
+  assert.equal(news.id,id);assert.equal(R.yesterday({studio},'2027-01-02'),null);
+  const article=R.article(news);
+  assert.equal(new Set(article.choices).size,3);
+  assert.ok(article.paragraphs[article.evidence]);assert.doesNotMatch(JSON.stringify(article),/undefined|NaN/);
+  assert.ok(S.valid(studio));
+}
+assert.equal(events.length,104);
+R.remember(studio,date,'trip.12');R.remember(studio,date,'trip.46');
+assert.equal(studio.news.length,2);assert.equal(R.yesterday({studio},'2027-01-02').id,'trip.46');
+R.remember(studio,'2027-01-02','trip.7');assert.equal(R.yesterday({studio},date),null);
+const prior=R.yesterday({studio},'2027-01-02');
+R.begin(s,'daily',prior);R.put(s,'retell_daily','とちゅう');
+R.begin(s,'daily',R.yesterday({studio},'2027-01-03'));
+R.put(s,'retell_daily','',prior);R.put(s,'retell_daily','かきなおし',prior);
+assert.equal(saved().draftSource.id,'trip.46');
+for(const id of ['trip.48','trip.1.extra','town.constructor','lab.shadow.3','en.hello','<b>abc']){
+  assert.equal(S.valid({...studio,news:[{day:123,id}]}),false);
+}
+console.log('PASS 104 newspaper sources, two days per child and draft article across an edition change');
 console.log('PASS 24 reading passages, newspaper across New Year, all stages and retries, notes, letters and drafts');

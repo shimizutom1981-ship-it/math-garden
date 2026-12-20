@@ -225,7 +225,7 @@
       if(w.pick<0)return;
       if(a==='next'){
         const g=game();clean();
-        if(E.next(s)){commit(true);return done(g)}
+        if(E.next(s)){commit(true,'en.'+g.id);return done(g)}
         return beginCard();
       }
       if(a==='reply')return player.play(topic,card().replies[w.pick][2],false,'reply');

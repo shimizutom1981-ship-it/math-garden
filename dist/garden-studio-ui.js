@@ -86,10 +86,11 @@
       const ctx={id,v,state,actor,tip,icon,button,voiceOn,quiet,say,
         lesson,live:()=>same()&&live(),box:()=>same()?box:null,
         render:(...args)=>{if(same())page(...args)},
-        commit(checkpoint=false){
+        commit(checkpoint=false,news=null){
           if(!same()||!part.valid(state))return false;
           child.studio??={version:1};
           child.studio[part.id]=state;
+          if(news)root.GardenReading.remember(child.studio,todayKey(),news);
           const saved=save();
           if(saved&&checkpoint)root.GardenFiles.flush();
           return saved;

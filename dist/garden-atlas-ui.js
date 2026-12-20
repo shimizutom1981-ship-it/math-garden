@@ -72,7 +72,7 @@
         hint.innerHTML=tip(2,map?'形を くらべよう。「'+p.kana[0]+'」で はじまるよ。':'もういちど 旅の メモを よんでみよう。');
         hint.scrollIntoView({block:'nearest'});return;
       }
-      solved=true;commit();
+      solved=true;commit(false,k==='trip'?'trip.'+id:null);
       const next=T.nextPlace(s,k,area,id),complete=s[k].length===47;
       page.querySelector('.at-shape').innerHTML=M.paint(s[k],area,id,true);
       const gift=first?(map?'町に 駅が できたよ。':'町に 列車が 来たよ。'):'';

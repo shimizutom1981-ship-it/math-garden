@@ -30,11 +30,11 @@
     const moods=['にっこり','びっくり','しょんぼり','わくわく'];
     const notes=['ひとこと','てがみ','ようやく'];
     const category=k=>notes[k==='note'?0:k==='letter'?1:2];
-    const title=k=>k==='note'?'ひとこと さくぶん':k==='letter'?'にわっちへ':'「'+(R.shelf[k.slice(7)]?.title||'きのうの にわだより')+'」の まとめ';
+    const title=k=>k==='note'?'ひとこと さくぶん':k==='letter'?'にわっちへ':'「'+(R.shelf[k.slice(7)]?.title||'にわだより')+'」の まとめ';
     const label=d=>{const t=new Date(d*86400000);return (t.getUTCMonth()+1)+'月'+t.getUTCDate()+'日'};
     const books=Object.values(R.shelf);
     const section=b=>R.series[b.series]+'　'+(books.filter(t=>t.series===b.series).indexOf(b)+1)+(b.series==='sail'||b.series==='bell'?'話':'');
-    let tab='bell',key='',mood=0,kana=false,bank=0,allowDelete=-1,afterPost=false;
+    let tab='bell',key='',edition=null,mood=0,kana=false,bank=0,allowDelete=-1,afterPost=false;
     const pick=(a,v,title,selected)=>B(a,title,'pick',v,'aria-pressed="'+selected+'"');
     const daily=()=>R.yesterday(person(),todayKey());
     function menu(){
@@ -68,7 +68,7 @@
     }
     function run(){
       const id=s.latest,b=R.text(s,id),r=s.runs[id],stage=r.phase;
-      const top=`<div class="story-track"><b>${id==='daily'?'にわしんぶん':section(b)}</b>${listen()}</div>`;
+      const top=`<div class="story-track"><b>${id==='daily'?label(s.daily.day+1)+'の にわだより':section(b)}</b>${listen()}</div>`;
       const head=`<h2>${esc(b.title)}</h2>`;
       let panel='',action='';
       if(stage===0){
@@ -87,7 +87,7 @@
         const question=`<div class="story-ask"><small>${['','① ないよう','② てがかり ・ ぶんを おそう','③ じゅんばん'][stage]}</small><h2>${esc(prompt)}</h2></div>`;
         let items='';
         if(stage!==2){
-          items=R.options(id,stage).map(i=>{
+          items=R.options(id,stage,s.daily?.day).map(i=>{
             const chosen=stage===3?r.seq.includes(i):r.ok&&i===0;
             return B('answer',(chosen?'✓ ':'')+esc((stage===1?b.choices:b.order)[i]),'answer'+(chosen?' read-light':''),i,r.ok||chosen?'disabled':'');
           }).join('');
@@ -120,7 +120,7 @@
     const paper=()=>box().querySelector('#story-text');
     const status=()=>box().querySelector('.story-autosave');
     function sync(value){
-      const draft=R.put(s,key,value),saved=commit();
+      const draft=R.put(s,key,value,edition),saved=commit();
       status().textContent=Array.from(draft).length+'もじ ・ '+(saved?(draft?'したがきを のこしたよ':'まだ かいていないよ'):'ほぞん できなかったよ');
       box().querySelector('[data-lab=publish]').disabled=!draft.trim()||s.posts.length>=R.maxPosts;
     }
@@ -139,12 +139,13 @@
     }
     function compose(){
       const retell=key.startsWith('retell_'),letter=key==='letter',value=s.drafts[key]||'';
-      const b=key==='retell_daily'&&s.draftSource?R.article(s.draftSource):retell?R.text(s,key.slice(7)):null;
+      const b=edition?R.article(edition):retell?R.text(s,key.slice(7)):null;
       const hint=retell?'だれが、なにを したかな？ だいじな ことを みじかく かこう。':
         letter?'にわっちに おしえたい ことや、きいてみたい ことを かこう。':'きょうの できごとを ひとつ かいてみよう。';
       const stems=retell?['はじめに、','そのあと、','だから、']:letter?['きょうは、','こんど、','ありがとう。']:['きょう、','いちばん ','たのしかった。'];
       const caps=(v,label)=>B('insert',label,'key',v);
       render('かいてみよう',`${ctx.tip(retell?1:0,hint)}
+        ${edition?`<b>${label(edition.day+1)}の にわだより</b>${edition.day!==s.daily.day?'<p>まえの したがきだよ。本に のこすと、新しい 号も かけるよ。</p>':''}`:''}
         ${b?`<details class="story-again"><summary>本文を ひらく</summary>${body(b)}</details>`:''}
         <div class="story-letter"><label for="story-text">${esc(title(key))}</label>
           <textarea id="story-text" maxlength="360" rows="5" autocomplete="off" spellcheck="false" placeholder="ここに かこう"></textarea>
@@ -193,14 +194,15 @@
       }
       if(a==='listen'&&voiceOn()){
         const b=R.text(s,s.latest),r=s.runs[b.id];
-        const prompt=r.phase===1?b.ask+'。'+R.options(b.id,1).map(i=>b.choices[i]).join('。'):
+        const prompt=r.phase===1?b.ask+'。'+R.options(b.id,1,s.daily?.day).map(i=>b.choices[i]).join('。'):
           r.phase===2?b.clue+'。'+b.paragraphs.join('。'):
-          r.phase===3?'じゅんに おそう。'+R.options(b.id,3).map(i=>b.order[i]).join('。'):
+          r.phase===3?'じゅんに おそう。'+R.options(b.id,3,s.daily?.day).map(i=>b.order[i]).join('。'):
           b.title+'。'+b.paragraphs.join(' ');
         return speak(prompt);
       }
       if(a==='compose'&&R.fields.includes(v)){
-        key=v;mood=0;kana=false;return compose();
+        key=v;edition=key==='retell_daily'?(s.draftSource||s.daily):null;
+        mood=0;kana=false;return compose();
       }
       if(a==='mood'){
         mood=Number(v);

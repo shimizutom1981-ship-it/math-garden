@@ -37,5 +37,20 @@ run(async({p,tap,act,child,shot,profile,state,resize,find})=>{
   assert.equal((await state()).reading.daily.id,'count');
   await tap('books');await tap('shelf','news');await tap('read','news3');
   assert.equal(await find('next').isVisible(),true);
+
+  await tap('books');await tap('hub');await tap('enter','town');
+  await tap('atlas','trip');await tap('region',7);await tap('visit',47);await tap('match',0);
+  assert.equal((await state()).news[0].id,'trip.47');
+  await tap('atlas-list');await tap('city');await tap('hub');
+  await p.evaluate(()=>{
+    const next=new Date((LearningPath.day(todayKey())+1)*86400000).toISOString().slice(0,10);
+    todayKey=()=>next;
+  });
+  await tap('enter','story');await tap('today');await shot('news-travel');
+  assert.match(await p.locator('.read-paper').innerText(),/沖縄県/);
+  await tap('next');await tap('answer',0);await tap('next');await tap('answer',2);
+  await tap('next');for(const n of [0,1,2])await tap('answer',n);await tap('next');
+  await tap('compose','retell_daily');await p.fill('#story-text','さんごの しま');
+  assert.equal((await state()).reading.draftSource.id,'trip.47');
   console.log('PASS reader, quiz, evidence, saved ordering, kana editor, summaries, escaped letters, separate profiles and daily news');
 });
