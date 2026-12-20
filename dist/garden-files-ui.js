@@ -14,17 +14,18 @@
       action('single',esc(person().name)+'さんだけ書き出す')+'</div>'+
       (F.blocked&&F.original?action('raw','開けなかった元の記録を保管する'):'')+
       '<p class="file-note">ファイルには名前と学習の記録が入っています。ほかのご家庭にアプリを渡すときは、アプリのURLだけをお伝えください。</p>'+
-      '<h3>見る・引き継ぐ</h3><p>保護者のスマホでも、この画面からファイルを選ぶだけで進み具合を見られます。取り込むまで今の記録は変わりません。</p>'+
+      '<h3>見る・引き継ぐ</h3><p>保護者のスマホでも、ファイルを選ぶだけで保存時の7日間のレポートと進み具合を見られます。取り込むまで今の記録は変わりません。</p>'+
       '<label class="file-picker">記録ファイルを選ぶ<input type="file" id="restore" accept=".json,application/json" aria-label="きろくを読み込む"></label>'+
       '<div class="file-actions">'+action('local','この端末の控えを見る')+'</div>'+
       '<p class="file-note" id="file-local">'+(F.unavailable?'このブラウザでは自動の控えを使えません。ファイルを保存してください。':
         'このブラウザ内に、直近7日分と取り込み直前の3回分まで自動で控えを残します。サイトデータを消すと控えも消えます。')+'</p>'+
       '<div id="file-list"></div><p id="importStatus" role="status"></p><div id="file-preview"></div></details>';
   }
-  function show(value,when){
+  function show(value,time){
+    const when=time?date(time):'';
     const options=value.profiles.map((p,i)=>'<option value="'+i+'">'+(i+1)+'　'+esc(p.name)+'</option>').join('');
     return '<section class="file-summary"><h3 tabindex="-1">記録のプレビュー</h3>'+
-      '<p>この端末の記録は変わっていません。</p>'+(when?'<p>'+esc(when)+'</p>':'')+F.summary(value)+
+      '<p>この端末の記録は変わっていません。</p>'+(when?'<p>'+esc(when)+'</p>':'')+F.summary(value,time)+
       action('close','見終わったので閉じる')+'</section>'+
       '<details class="file-confirm"><summary>この端末に取り込む</summary>'+
       '<p>別々の端末で進めた記録は合算されません。今の内容が必要な場合は先に書き出してください。</p>'+
@@ -48,8 +49,8 @@
     function clear(){
       token++;preview=null;result.innerHTML='';status.textContent='';input.value='';
     }
-    function inspect(value,when){
-      result.innerHTML=show(value,when);
+    function inspect(value,time){
+      result.innerHTML=show(value,time);
       preview=value;
       result.querySelector('h3').focus();
       result.scrollIntoView({block:'start'});
@@ -60,7 +61,7 @@
       try{
         const value=await F.fromFile(file);
         if(token!==current||!box.isConnected)return;
-        inspect(value,value.exportedAt?date(value.exportedAt):'');
+        inspect(value,value.exportedAt);
       }catch{
         if(token===current)status.textContent='読み込めませんでした。数の庭から書き出した8MB以下のJSONファイルを選んでください。今の記録は変わっていません。';
       }
@@ -95,7 +96,7 @@
       }
       if(a==='pick'){
         clear();const row=copies[Number(el.dataset.at)];
-        try{inspect(F.parse(row.raw),date(row.time))}
+        try{inspect(F.parse(row.raw),row.time)}
         catch{status.textContent='この控えは開けませんでした。ほかの日時を選んでください。'}
         return;
       }

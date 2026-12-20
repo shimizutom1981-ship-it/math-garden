@@ -171,7 +171,7 @@
   }
   function exportFile(one=false){
     const value=one?{version:1,mentalCurriculum:2,sound:data.sound,music:data.music,noListening:data.noListening,profiles:[person()],current:0}:data;
-    download(JSON.stringify({...value,exportedAt:new Date().toISOString()}),one?'one':'family');
+    download(JSON.stringify({...value,exportedAt:new Date().toISOString(),exportedDay:localDay()}),one?'one':'family');
     if(!one)try{localStorage.setItem('kazunoniwa-last-export',String(Date.now()))}catch{}
   }
   function reminder(){
@@ -180,7 +180,13 @@
       return !time||Date.now()-time>14*86400000;
     }catch{return true}
   }
-  function summary(value){
+  function summary(value,time=value.exportedAt){
+    // A file read next month should still describe the week it was saved.
+    const d=typeof time==='string'||typeof time==='number'?new Date(time):null;
+    const local=typeof value.exportedDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.exportedDay)&&
+      Number.isInteger(LearningPath.day(value.exportedDay))&&new Date(value.exportedDay).toISOString().slice(0,10)===value.exportedDay;
+    const anchor=local?value.exportedDay:d&&d.getFullYear()>=1970&&d.getFullYear()<=9999?
+      [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'):localDay();
     const names={m:'算数',j:'国語',e:'英語',s:'理科',g:'社会'};
     return value.profiles.map((p,i)=>{
       const b=p.learningPath;
@@ -197,13 +203,13 @@
         .map(id=>esc(PathTopics[id].title)+'　'+esc(GardenReview.notes[b.memory[id].issue.key])):[];
       const exam=b?.exam?'<p>前回の冒険試験　自力で '+b.exam.log.filter(q=>q.ok).length+' / 5問</p>':'';
       return '<article><b>'+esc(p.name||'こども '+(i+1))+'</b><p>花 '+p.flowers+'本 ・ '+n+'コイン'+(b?' ・ 学習 '+b.visits+'回':'')+'</p>'+
-        plants+exam+(review.length?'<p>一緒に確認するところ<br>'+review.join('<br>')+'</p>':'')+(b?'<p>確認したテーマ<br>'+rows.join('<br>')+'</p>':'')+
+        (b?root.GardenWeek.html(b,anchor):'')+plants+exam+(review.length?'<p>一緒に確認するところ<br>'+review.join('<br>')+'</p>':'')+(b?'<p>確認したテーマ<br>'+rows.join('<br>')+'</p>':'')+
         (recent.length?'<p>最近の学習<br>'+recent.map(l=>esc(String(l.date||'').slice(0,10))+'　'+esc(PathTopics[l.id].title)).join('<br>')+'</p>':'')+'</article>';
     }).join('');
   }
   function combine(value,mode,i){
     if(mode==='all'){
-      const {exportedAt,...next}=value;
+      const {exportedAt,exportedDay,...next}=value;
       return next;
     }
     if(!Number.isInteger(i)||!value.profiles[i]||!['add','one'].includes(mode))throw Error();
