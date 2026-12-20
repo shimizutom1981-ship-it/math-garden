@@ -104,7 +104,7 @@
         m.recent.some(x=>integer(x)!==x||x>=T[id].size))return false;
     }
     for(const r of Object.values(b.records))if(!Array.isArray(r.samples)||r.samples.length>8||!r.samples.every(x=>x&&Number.isInteger(x.i))||!Number.isFinite(r.points))return false;
-    if(!root.GardenReview.valid(b)||!root.GardenGrowth.valid(b)||!root.GardenTrail.valid(b))return false;
+    if(!root.GardenReview.valid(b)||!root.GardenGrowth.valid(b)||!root.GardenTrail.valid(b)||!root.GardenPace.valid(b))return false;
     const c=b.current;
     if(!c)return true;
     if(c.q?.input&&!['number','time','letters','kana'].includes(c.q.input))return false;
@@ -324,7 +324,7 @@
     target.marks[row]=[...list,index];
     return list.length+1;
   }
-  function evidence(b,q,ok,date) {
+  function evidence(b,q,ok,date,ms) {
     const today=day(date),id=q.id;
     const m=b.memory[id]??={cursor:0,step:0};
     // Advance by one, including after a coached correction. Never count repeated
@@ -359,11 +359,13 @@
     root.GardenGrowth.record(b,q,ok,today,applied);
     m.last=today;
     b.week=b.week.filter(e=>e&&ids.has(e.id)&&e.day>=today-6&&e.day<=today);
-    b.week.push({id,i:q.index,day:today,ok,delayed});
+    const row={id,i:q.index,day:today,ok,delayed};
+    root.GardenPace.record(b,q,row,ms);
+    b.week.push(row);
     b.week=b.week.slice(-500);
     return delayed;
   }
-  function answer(b,i,date,unhurried=true){
+  function answer(b,i,date,unhurried=true,ms){
     const c=b.current;
     if(c?.phase!=='ask')return false;
     const q=c.q,t=question(b);
@@ -388,7 +390,7 @@
     if(!q.review)c.attempts.push({id:q.id,i:q.index,ok,...(q.input&&!root.GardenAnswers.model(q)?{entry:true}:{}),day:day(date),binary:t.choices.length<3});
     if(!q.review){c.asked++;c.streak=ok?c.streak+1:0}
     if(ok)c.independent++;
-    if(evidence(b,q,ok,date)){c.checks++;if(ok)c.passed++}
+    if(evidence(b,q,ok,date,ms)){c.checks++;if(ok)c.passed++}
     c.phase='right';
     return true;
   }

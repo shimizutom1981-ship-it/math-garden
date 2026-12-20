@@ -10,6 +10,7 @@
   const quiet=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
   const button=(action,label,cls='mb-main',attrs='')=>'<button type="button" data-month="'+action+'" class="'+cls+'" '+attrs+'>'+label+'</button>';
   const clock=()=>Date.now();
+  const P=GardenPace,timer=P.timer(clock);
   let owner,shownAt=0,say='',voice='',currentRoot,renderNumber=0;
   const book=()=>person().learningPath;
   const validBook=()=>{const b=M.migrate(person());return M.valid(b)?b:null};
@@ -34,14 +35,21 @@
   }
   function control(b){
     const p=M.progress(b),action=b.current||p.slot?'つづきから':'きょうの がくしゅう';
+    const choice=pace.entry(b);
+    if(choice.auto)return '<div class="mb-entry">'+button('pace-auto','<span>'+A.seed+'</span><strong>'+choice.label+'</strong><span>→</span>')+
+      '<div class="mb-promise">'+choice.promise+'</div></div>'+choice.menu;
     return '<div class="mb-entry">'+button('start','<span>'+A.book+'</span><strong>'+action+'</strong><span>→</span>')+
       '<div class="mb-promise">'+nextBud(p.visit)+'<span>'+blossom(p.visit)+'を さかせよう！</span><b>🪙 ＋8</b></div>'+
-      (p.visit?'<div class="path-total">いままでに そだてた おはな　'+p.visit+'ほん</div>':'')+'</div>';
+      (p.visit?'<div class="path-total">いままでに そだてた おはな　'+p.visit+'ほん</div>':'')+'</div>'+choice.menu;
   }
   // Keep the existing garden actions, keyboard controls and reward handlers intact.
   const hostHome=home;
   home=function(){
-    currentRoot=null;hostHome();
+    if(view==='month'&&person()===owner&&currentRoot?.isConnected&&currentRoot.querySelector('.mb-lesson:not(.pace-quiz) .mb-meta')){
+      const b=book(),q=b?.current?.q;
+      if(q&&b.current.phase==='ask'&&timer.read(q)>=5000){P.pause(b,todayKey());save()}
+    }
+    timer.start(null);currentRoot=null;hostHome();
     const scene=app.querySelector('.rw-home');
     if(!scene?.querySelector('.rw-land')?.after)return;
     const b=validBook()||M.create(M.defaults(person()));
@@ -85,6 +93,7 @@
     document.addEventListener('click',e=>{if(!menu.contains(e.target)||e.target.closest('button'))menu.open=false});
   }
   function openPage(html){
+    timer.stop();
     owner=person();view='month';session=null;englishSession=null;practiceContinuation=null;
     cancelAutoNext();timingStop();leaveQuizScreen();quiet();
     app.innerHTML='<section class="mb-page">'+html+'</section>';
@@ -107,7 +116,7 @@
     if(!voiceOn())return;
     if(voice)englishSay(voice);else if(say)speak(say);
   }
-  function counting(task,state,showAll=false,help=false){
+  function counting(task,state,showAll=false,help=false,action='count'){
     return '<div class="mb-counts">'+task.touch.map(([icon,n],row)=>{
       const order=M.marks(state,row,n),all=Array.from({length:n},(_,i)=>i);
       const unmarked=all.filter(i=>!order.includes(i));
@@ -116,7 +125,7 @@
         const step=order.indexOf(i)+1;
         const next=help&&i===unmarked[0]&&!step;
         const label=icon+(step?'、'+step+'ばんめ':'を かぞえる');
-        return button('count','<span>'+icon+'</span><b>'+(step||'')+'</b>',
+        return button(action,'<span>'+icon+'</span><b>'+(step||'')+'</b>',
           'mb-object'+(step?' marked':next?' point':''),
           'data-row="'+row+'" data-object="'+i+'" aria-label="'+label+'" '+(step?'disabled':''));
       });
@@ -145,7 +154,7 @@
     buttons.forEach(el=>el.disabled=true);
     const token=renderNumber;
     setTimeout(()=>{
-      if(token===renderNumber&&view==='month'&&book()?.current?.q===q)
+      if(token===renderNumber&&view==='month'&&(book()?.current?.q===q||P.current(book())===q))
         buttons.forEach(el=>el.disabled=false);
     },left);
   }
@@ -174,6 +183,16 @@
         '<div class="mb-answers'+(item.choices.some(v=>v.length>4)?' mb-long':'')+'">'+
           item.choices.map((s,i)=>button('mini-pick',esc(s),'mb-choice','data-i="'+i+'"')).join('')+'</div>'+
           button('mini-back','もとの もんだいへ','gro-quiet'))+'</aside>';
+  }
+  function answerGrid(id,t,q,right,help,action='answer'){
+    const long=t.choices.some(x=>Array.from(x).length>4&&!GardenAnswers.picture(id,x));
+    const kana=id==='sounds1'&&t.choices.every(s=>s.length===1);
+    return '<div class="mb-answers'+(long?' mb-long':'')+(kana?' unit-kana':'')+'">'+t.choices.map((s,i)=>{
+        const chosen=(right||help.level===3)&&s===t.answer,miss=q.wrong.includes(i),ruledOut=!right&&help.skip===i;
+        const label=kana&&'っゃゅょッャュョ'.includes(s)?'<span class="unit-small">'+esc(s)+'</span>':GardenAnswers.choice(id,s);
+        return button(action,label,'mb-choice'+(chosen?' win':'')+(miss?' miss':'')+(ruledOut?' tutor-dim':''),
+          'data-i="'+i+'" '+(right||miss||ruledOut?'disabled':''));
+      }).join('')+'</div>';
   }
   function showLesson(){
     const b=book(),c=b.current,p=M.progress(b),id=c.q?.id||c.id;
@@ -217,7 +236,6 @@
       html+=title(t.text)+'<div class="mb-visual'+(spokenChoice?' unit-listen':'')+'">'+detail+
         (spokenChoice?button('script','文字も みる','mb-soft'):'')+
         (q.help&&!right?'<div class="tutor-hint" role="status">'+help.art+esc(GardenAnswers.label(help.hint))+'</div>':'')+'</div>';
-      const long=t.choices.some(x=>Array.from(x).length>4&&!GardenAnswers.picture(id,x));
       if(mini)html+=miniLesson(q,t);
       if(mini&&q.probe.open){
         say=mini.text;
@@ -235,12 +253,7 @@
           button('hear','🔊 '+(i+1),'mb-soft','data-option="'+i+'" aria-label="'+(i+1)+'ばんを きく"')+
           button('answer','<span class="unit-number">'+(i+1)+'ばん</span><span lang="en">'+esc(s)+'</span>','mb-choice','data-i="'+i+'"')+
           '</div>').join('')+'</div>';
-      }else html+='<div class="mb-answers'+(long?' mb-long':'')+(id==='sounds1'?' unit-kana':'')+'">'+t.choices.map((s,i)=>{
-        const chosen=(right||help.level===3)&&s===t.answer,miss=q.wrong.includes(i),ruledOut=!right&&help.skip===i;
-        const label=id==='sounds1'&&'っゃゅょッャュョ'.includes(s)?'<span class="unit-small">'+esc(s)+'</span>':GardenAnswers.choice(id,s);
-        return button('answer',label,'mb-choice'+(chosen?' win':'')+(miss?' miss':'')+(ruledOut?' tutor-dim':''),
-          'data-i="'+i+'" '+(right||miss||ruledOut?'disabled':''));
-      }).join('')+'</div>';
+      }else html+=answerGrid(id,t,q,right,help);
       if(right){
         const praise=['できたね！','そのとおり！','みつけたね！'];
         feedback='✓ '+(t.solution?G.remainderResult(t):t.why||(q.help&&!t.touch?help.explain:q.help?'いっしょに できたね！':praise[(p.visit+c.n-1)%praise.length]));
@@ -263,6 +276,7 @@
     openPage(html);
     if(c.phase==='ask'){
       if(!c.q.help)shownAt=clock();
+      if(!document.hidden)timer.start(c.q);
       const input=currentRoot.querySelector('#path-answer');
       if(input)input.value=c.q.draft||'';
       guardRetry(c.q);
@@ -371,7 +385,7 @@
       openPage('<article class="mb-lesson mb-between"><i class="mb-medal">'+(p.slot===1?A.water:A.sun)+'</i>'+
         title(p.slot===1?'おみずを あげたよ！':'おひさまが でたよ！')+
         '<p>あと '+(p.subjects.length-p.slot)+'つで '+blossom(v-1)+'が さくよ</p>'+
-        review+button('start','つぎは '+M.labels[l.kind]+' →')+growth.gained(b,result.grown)+'</article>'+back());
+        review+button('start','つぎは '+M.labels[l.kind]+' →')+pace.after(b,result)+growth.gained(b,result.grown)+'</article>'+back());
       if(voiceOn())speak('あと '+(p.subjects.length-p.slot)+'つ。つぎは '+M.labels[l.kind]+'！');
       return;
     }
@@ -383,8 +397,8 @@
       title(result.milestone?v+'かい できたよ！':line)+
       (result.milestone?'<p class="path-bunch">'+line+' <span>はなたば '+v/20+'こめ！</span></p>'+bouquet(20):'')+
       '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋8</span></p>'+
-      review+button('home','さいた はなを みにいく →')+next+goal(b)+growth.examInvite(b)+growth.gained(b,result.grown)+
-      '<div class="mb-actions">'+button('start','もう 1かい すすむ','mb-soft')+'</div>'+familyCard(b)+'</article>');
+      review+(result.extra?pace.after(b,result):'')+button('home','さいた はなを みにいく →',result.extra?'mb-soft':'mb-main')+next+goal(b)+growth.examInvite(b)+growth.gained(b,result.grown)+
+      '<div class="mb-actions">'+button('start','もう 1かい すすむ','mb-soft')+'</div>'+(result.extra?'':pace.after(b,result))+familyCard(b)+'</article>');
     const family=currentRoot?.querySelector('.unit-nudge div')?.textContent;
     if(voiceOn())speak((result.milestone?v+'かい できたよ！ ':'')+line+' にわで みてみよう！'+
       (family?' おうちのひとと やってみる？ '+family+' おやすみでも いいよ。':''));
@@ -404,6 +418,13 @@
     const el=e.target.closest?.('[data-month]');
     if(!el||el.disabled||!app.contains(el))return;
     const a=el.dataset.month;
+    if(a.startsWith('pace-')){
+      if(view==='home'||view==='month'&&owner===person()&&currentRoot?.contains(el)){
+        if(a==='pace-count')return tapObject(P.asBook(P.current(book())),el);
+        pace.click(el);
+      }
+      return;
+    }
     if(a.startsWith('gro-')){
       if(view==='home'||view==='parent'||view==='month'&&owner===person()&&currentRoot?.contains(el))growth.click(el);
       return;
@@ -466,13 +487,14 @@
     const task=M.question(b),date=todayKey();
     const value=a==='check'?currentRoot.querySelector('#path-answer').value.trim():Number(el.dataset.i);
     if(value==='')return currentRoot.querySelector('#path-answer').focus();
-    const success=M.answer(b,value,date,clock()-shownAt>=450);
+    const success=M.answer(b,value,date,clock()-shownAt>=450,timer.read(c.q));
     if(!success){
       c.q.retryUntil=clock()+800;
       c.q.hintLevel=c.q.wrong.length>1?3:Math.max(1,c.q.hintLevel||0);
     }
     const q=c.q;
     const result=success&&M.conclude(b,date);
+    if(result?.end)result.extra=P.finishVisit(b,date);
     if(result)reward(result);
     save();
     if(result)return finishStep(result,task,q);
@@ -491,6 +513,7 @@
   refresh=function(){
     priorRefresh();
     if(classroom.live())return classroom.refresh();
+    if(view==='month'&&person()===owner&&currentRoot?.querySelector('.pace-quiz')&&validBook()?.pace?.run)return pace.play(book(),false);
     if(view==='month'&&person()===owner&&currentRoot?.querySelector('.mb-meta')&&validBook()?.current)showLesson();
   };
   function configure(){
@@ -538,7 +561,7 @@
   }
   const priorParents=parents;
   parents=function(){
-    currentRoot=null;quiet();priorParents();
+    timer.start(null);currentRoot=null;quiet();priorParents();
     app.insertAdjacentHTML('afterbegin',panel());
     const report=app.querySelector('.mb-report');
     if(report?.prepend){
@@ -548,6 +571,14 @@
       window.scrollTo?.(0,0);
     }
   };
+  document.addEventListener?.('visibilitychange',()=>{
+    if(document.hidden)return timer.stop();
+    if(view!=='month'||owner!==person()||!currentRoot?.isConnected)return;
+    const q=currentRoot.querySelector('.pace-quiz')?P.current(book()):
+      currentRoot.querySelector('.mb-lesson .mb-meta')&&book()?.current?.phase==='ask'?book().current.q:null;
+    if(q&&!q.right)timer.start(q);
+  });
+  const pace=GardenPaceUI({openPage,button,title,back,begin,validBook,voiceOn,clock,counting,answerGrid,guardRetry,ico,timer});
   const growth=GardenGrowthUI({openPage,button,title,back,validBook,voiceOn,clock,counting,tapObject,entryPad,ico,names});
   document.querySelector('#parent').onclick=parents;
   if(view==='home')home();
