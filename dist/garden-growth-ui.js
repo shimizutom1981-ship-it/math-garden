@@ -93,7 +93,7 @@
       if(!x)return forest(b);
       if(x.phase==='result')return result(b,x);
       const q=x.q,t=H.question(x),k=M.byId[q.id].k,right=x.phase==='answer';
-      const long=t.choices.some(s=>Array.from(s).length>4);
+      const long=t.choices.some(s=>Array.from(s).length>4&&!GardenAnswers.picture(q.id,s));
       const prompt=F.fields[x.key].title;
       const art=t.touch?counting(t,q,right,q.help).replaceAll('data-month="count"','data-month="gro-count"'):t.art;
       let html='<div class="mb-top">'+back()+'<span>'+prompt+'　'+(x.log.length+1)+' / 4</span></div>'+
@@ -101,8 +101,8 @@
         [0,1,2,3].map(i=>'<i class="'+(i<x.log.length||right&&i===x.log.length?'done':i===x.log.length?'here':'')+'"></i>').join('')+
         '</div>'+title(esc(t.text))+'<div class="mb-visual">'+art+'</div>';
       html+='<div class="mb-answers'+(long?' mb-long':'')+'">'+t.choices.map((s,i)=>
-        act('answer',esc(s),'mb-choice'+(right&&s===t.answer?' win':''),'data-i="'+i+'" '+(right?'disabled':''))).join('')+'</div>';
-      if(right)html+='<div role="status" class="mb-feedback">'+(q.correct?'✓ できたね！':'「'+esc(t.answer)+'」だよ。')+
+        act('answer',GardenAnswers.choice(q.id,s),'mb-choice'+(right&&s===t.answer?' win':''),'data-i="'+i+'" '+(right?'disabled':''))).join('')+'</div>';
+      if(right)html+='<div role="status" class="mb-feedback">'+(q.correct?'✓ できたね！':'「'+esc(GardenAnswers.label(t.answer))+'」だよ。')+
         '</div><p class="gro-caption">'+esc(G.reason(q.id,t,q.index))+'</p>';
       html+='<div class="mb-actions">'+(voiceOn()?act('listen','🔊 きく'):'')+
         (right?act('next',x.log.length===3?'ゴールへ →':'つぎへ →','mb-main'):act('skip','パス'))+'</div></article>'+

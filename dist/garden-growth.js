@@ -81,8 +81,8 @@
     for(const f of list(k)){
       const g=position(b,f);
       const placed=b.starts?.[f.key]!=null;
-      if(f.key!==key&&(g<=anchor||!placed&&(!stuck||!f.topics.some(id=>M.byId[id].g<=anchor&&M.mastered(b,id)))))continue;
-      if(f.key!==key&&recent.some(l=>M.byId[l.id]?.g>anchor))continue;
+      if(f.key!==key&&!placed&&(g<=anchor||!stuck||!f.topics.some(id=>M.byId[id].g<=anchor&&M.mastered(b,id))))continue;
+      if(f.key!==key&&recent.some(l=>M.byId[l.id]?.g>anchor||b.starts?.[fieldOf[l.id]]!=null))continue;
       let ids=within(f,g).filter(id=>!M.mastered(b,id));
       if(f.key===key){
         const start=b.starts?.[key]??g;

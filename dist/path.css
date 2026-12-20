@@ -367,3 +367,10 @@ button.gro-quiet{text-decoration:underline;text-underline-offset:4px}
 .gro-report ul{padding-left:18px}
 .gro-report li{margin:4px 0}
 
+
+.path-try{align-items:center}
+.path-try strong{font-size:18px;white-space:nowrap}
+.path-pad.pad-last .path-key.erase{grid-column:span 1}
+.path-pad .path-key{font-family:inherit}
+
+.mb-choice>svg{display:block;max-width:100%;height:auto;margin:auto}

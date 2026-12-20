@@ -142,21 +142,13 @@
   }
   // A touch keypad keeps the prompt in view. Always accept hardware-keyboard input too.
   function entryPad(q,t){
-    const number=q.input==='number';
-    let symbols='1234567890'+(number&&t.answer.includes('.')?'.':'');
-    if(!number){
-      const chars=new Set(t.answer.toLowerCase());
-      const needed=Math.min(10,chars.size+3);
-      for(let i=0;chars.size<needed&&i<26;i++)chars.add('abcdefghijklmnopqrstuvwxyz'[(q.seed+i*7)%26]);
-      symbols=[...chars].sort().join('');
-    }
-    const initial=!number&&/^[A-Z]/.test(t.answer)?t.answer[0]:'';
-    const keys=[...symbols].map(s=>button('key',s===initial.toLowerCase()?initial:s,'path-key','data-key="'+s+'"')).join('');
+    const {symbols,unit,placeholder}=GardenAnswers.pad(q,t);
+    const keys=[...symbols].map(s=>button('key',esc(s),'path-key','data-key="'+esc(s)+'"')).join('');
     const erase=button('key','⌫','path-key erase','data-key="back" aria-label="ひとつ けす"');
-    const model=number?'':'<div class="unit-copy">お手本を見て うつそう　<b lang="en">'+esc(t.answer)+'</b></div>';
+    const model=GardenAnswers.model(q)?'<div class="unit-copy">お手本を見て うつそう　<b lang="en">'+esc(t.answer)+'</b></div>':'';
     return model+'<div class="path-try"><input id="path-answer" inputmode="none" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="24" aria-label="こたえ" placeholder="'+
-      (number?'数字でこたえる':'文字をならべよう')+'">'+button('check','決定')+'</div>'+
-      '<div class="path-pad" aria-label="こたえのキー">'+keys+erase+'</div>';
+      placeholder+'">'+(unit?'<strong>'+esc(unit)+'</strong>':'')+button('check','決定')+'</div>'+
+      '<div class="path-pad'+(symbols.length%4===3?' pad-last':'')+'" aria-label="こたえのキー">'+keys+erase+'</div>';
   }
   function showLesson(){
     const b=book(),c=b.current,p=M.progress(b),id=c.q?.id||c.id;
@@ -195,8 +187,8 @@
       const detail=vertical?'<div class="path-column"><div>'+vertical[1]+'</div><div>− '+vertical[2]+'</div></div>':picture;
       html+=title(t.text)+'<div class="mb-visual'+(spokenChoice?' unit-listen':'')+'">'+detail+
         (spokenChoice?button('script','文字も みる','mb-soft'):'')+
-        (q.help&&!right?'<div class="tutor-hint" role="status">'+help.art+esc(help.hint)+'</div>':'')+'</div>';
-      const long=t.choices.some(x=>Array.from(x).length>4);
+        (q.help&&!right?'<div class="tutor-hint" role="status">'+help.art+esc(GardenAnswers.label(help.hint))+'</div>':'')+'</div>';
+      const long=t.choices.some(x=>Array.from(x).length>4&&!GardenAnswers.picture(id,x));
       if(q.input&&!right&&!q.help){
         html+=entryPad(q,t);
       }else if(soundChoices){
@@ -213,7 +205,7 @@
           '</div>').join('')+'</div>';
       }else html+='<div class="mb-answers'+(long?' mb-long':'')+(id==='sounds1'?' unit-kana':'')+'">'+t.choices.map((s,i)=>{
         const chosen=(right||help.level===3)&&s===t.answer,miss=q.wrong.includes(i),ruledOut=!right&&help.skip===i;
-        const label=id==='sounds1'&&'っゃゅょッャュョ'.includes(s)?'<span class="unit-small">'+esc(s)+'</span>':esc(s);
+        const label=id==='sounds1'&&'っゃゅょッャュョ'.includes(s)?'<span class="unit-small">'+esc(s)+'</span>':GardenAnswers.choice(id,s);
         return button('answer',label,'mb-choice'+(chosen?' win':'')+(miss?' miss':'')+(ruledOut?' tutor-dim':''),
           'data-i="'+i+'" '+(right||miss||ruledOut?'disabled':''));
       }).join('')+'</div>';
@@ -224,7 +216,8 @@
       }else if(help.level<3){
         actions=button('hint',['ヒント','もうすこし','こたえを みる'][help.level],'mb-soft');
       }
-      say=right?feedback:q.help?help.hint:
+      feedback=GardenAnswers.label(feedback);
+      say=right?feedback:q.help?GardenAnswers.label(help.hint):
         (t.art.includes('mb-text')&&!G.kanji(id)?G.plain(t.art)+'。':'')+t.text;
       if(!right&&!q.help){
         voice=t.voice;
@@ -292,7 +285,7 @@
             const lesson=T[id],t=G.task(id,G.lessons[id].sample||0);
             return '<details class="unit-sample"><summary>'+esc(lesson.title)+
               (M.mastered(b,id)?'　✓ 確認済み':'')+'</summary><p>'+esc(t.text)+'</p><div class="mb-visual">'+t.art+'</div>'+
-              '<p>答え　'+esc(t.answer)+'</p><p>'+esc(G.reason(id,t,G.lessons[id].sample??0))+'</p><div class="tutor-sample">'+challenge(id,0)+'</div></details>';
+              '<p>答え　'+esc(GardenAnswers.label(t.answer))+'</p><p>'+esc(G.reason(id,t,G.lessons[id].sample??0))+'</p><div class="tutor-sample">'+challenge(id,0)+'</div></details>';
           };
           return '<div class="unit-item"><b>'+esc(r.name)+'</b>'+list.map(sample).join('')+
             '<p>別に確かめたいこと　'+esc(r.gap)+'</p>'+
@@ -337,7 +330,7 @@
   function finishStep(result,task,q){
     const b=book(),v=result.visit;
     const review=task.applied||q.help||task.solution?
-      '<details class="tutor-review"'+(q.help||task.applied||task.solution?' open':'')+'><summary>さいごの もんだい　✓ '+esc(task.answer)+'</summary>'+
+      '<details class="tutor-review"'+(q.help||task.applied||task.solution?' open':'')+'><summary>さいごの もんだい　✓ '+esc(GardenAnswers.label(task.answer))+'</summary>'+
       '<p>'+esc(task.text)+'</p><div class="mb-visual">'+task.art+'</div><p>'+esc(G.reason(q.id,task,q.index))+'</p>'+
       (voiceOn()?button('review-voice','🔊 きく','mb-soft'):'')+'</details>':'';
     if(!result.end){
@@ -486,7 +479,7 @@
       '<p>月20回ほどで約1か月分を想定しています。実際の進みは理解度で変わります。学年は収録教材の目安で、学校の全範囲や学力を認定するものではありません。従来の5問練習の設定とは別です。</p></details>'+
       '<p id="mb-status" role="status"></p>'+growth.panel(b)+
       '<details><summary>テーマごとの確認状況</summary>'+
-      '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて確認した学年に戻した場合も、別の日に復習してから次へ進みます。英語の文字入力は見本を写す練習です。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+
+      '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて確認した学年に戻した場合も、別の日に復習してから次へ進みます。計算、かな・漢字の読み、英単語のつづりなどは、慣れると少しずつ自分で入力します。これらのテーマは別々の日に2回以上、自力で入力できてから確認済みにします。英語のお手本を写した解答は練習として記録します。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+
       [...new Set([...Object.keys(b.memory),...Object.keys(b.records).filter(id=>b.records[id].prior)])].map(id=>{
         const m=b.memory[id]||{},rec=b.records[id];
         return '<p>'+names[M.byId[id].k]+' ・ '+T[id].title+'　'+(rec?.prior&&!rec.days?'前の記録あり・たしかめ待ち':rec?.misses>=3?'一緒に確認':m.needsHelp?'もう一度':

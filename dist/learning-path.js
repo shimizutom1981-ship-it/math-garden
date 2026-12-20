@@ -284,12 +284,7 @@
     const candidates=c.tutor&&!c.asked&&!review&&picks.length>1&&picks.includes(sample)?picks.filter(i=>i!==sample):picks;
     const index=candidates[Math.floor(Math.random()*candidates.length)];
     c.q={id,index,review,wrong:[],help:false,seed:Math.floor(Math.random()*0x100000000)};
-    // Later encounters start with numeric entry or copying an English model.
-    const a=topic.make(index).answer;
-    if(!review&&!c.mixed&&!c.legacy&&c.asked===0){
-      if(b.records[id]?.days&&c.level>=3&&c.kind==='m'&&/^\d{1,5}(\.\d{1,3})?$/.test(a))c.q.input='number';
-      if(c.kind==='e'&&id.startsWith('enSpelling'))c.q.input='letters';
-    }
+    root.GardenAnswers.prepare(b,c,c.q);
     c.phase='ask';
   }
   function question(b) {
@@ -352,6 +347,7 @@
     }else if(!Number.isFinite(m.due)){
       m.origin=today;m.step=0;m.due=today+1;
     }
+    root.GardenAnswers.record(m,q,ok,today);
     root.GardenGrowth.record(b,q,ok,today,applied);
     m.last=today;
     b.week=b.week.filter(e=>e&&ids.has(e.id)&&e.day>=today-6&&e.day<=today);
@@ -365,7 +361,7 @@
     const q=c.q,t=question(b);
     if(q.input&&!q.help){
       if(typeof i!=='string'||!i.trim())return false;
-      if(i.normalize('NFKC').trim().toLowerCase()!==t.answer.normalize('NFKC').toLowerCase()){q.help=true;q.tried=true;return false}
+      if(!root.GardenAnswers.matches(q,t,i)){q.help=true;q.tried=true;return false}
       i=t.choices.indexOf(t.answer);
     }
     if(!Number.isInteger(i)||!t.choices[i]||q.wrong.includes(i))return false;
@@ -375,9 +371,9 @@
       if(!t.applied&&q.id==='area'&&Number.parseInt(t.choices[i])===2*(2+q.index%5+3+Math.floor(q.index/5)))q.note='border';
       return false;
     }
-    const ok=!q.help&&!q.wrong.length&&unhurried;
+    const ok=!q.help&&!q.wrong.length&&unhurried&&!root.GardenAnswers.model(q);
     q.ok=ok;c.n++;
-    if(!q.review)c.attempts.push({id:q.id,i:q.index,ok,day:day(date),binary:t.choices.length<3});
+    if(!q.review)c.attempts.push({id:q.id,i:q.index,ok,...(q.input&&!root.GardenAnswers.model(q)?{entry:true}:{}),day:day(date),binary:t.choices.length<3});
     if(!q.review){c.asked++;c.streak=ok?c.streak+1:0}
     if(ok)c.independent++;
     if(evidence(b,q,ok,date)){c.checks++;if(ok)c.passed++}
@@ -409,7 +405,8 @@
     const clean=c.attempts.filter(a=>a.ok).length,rate=clean/c.attempts.length;
     r.samples=r.samples.concat(c.attempts.map(a=>({...a,day:today}))).slice(-8);
     const binary=r.samples.some(a=>a.binary);
-    const enough=rate>=(binary ? .75 : .6);
+    const failedEntry=b.memory[c.id]?.skill?.errors>0&&c.attempts.some(a=>a.entry)&&!c.attempts.some(a=>a.entry&&a.ok);
+    const enough=!failedEntry&&rate>=(binary ? .75 : .6);
     r.misses=enough?0:integer(r.misses)+1;
     r.perfect=rate===1?integer(r.perfect)+1:0;
     const need=target(b,c.id);
@@ -421,6 +418,7 @@
     const multiDay=new Set(successes.map(a=>a.day)).size>1;
     const proof=trials.length===(binary?8:5)&&correct.length>=(binary?7:4)&&varied&&multiDay;
     if(!proof||rate<.75||!c.attempts.at(-1).ok||r.passed)return false;
+    if(!root.GardenAnswers.demonstrated(b,c))return false;
     // Do not let accelerated progress skip unseen reading cards or vocabulary.
     if((c.id.startsWith('kanjiSet')||c.id.startsWith('wordEN_')||c.id.startsWith('alphabet')||c.id.startsWith('atlas4_'))&&integer(b.memory[c.id]?.cursor)<T[c.id].size)return false;
     // Small banks and prior skills can pass after two perfect days.

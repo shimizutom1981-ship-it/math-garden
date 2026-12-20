@@ -82,3 +82,92 @@ F.record(sprout,q,false,day(5),false);
 assert.equal(F.stage(sprout,q.id),4);
 assert.deepEqual(copy(F.planted(sprout,all)),[365,0,0,0,1]);
 console.log('PASS seed to fruit, later application required, no loss after help');
+
+const A=run('GardenAnswers');
+let entries=0,decks=0;
+for(const id of all.filter(A.supports)){
+  decks++;
+  for(let i=0;i<T[id].size;i++){
+    const q={id,index:i,seed:12345};
+    const t=G.task(id,i);
+    assert.ok(A.enable(q,t),id+' '+t.answer);
+    const pad=A.pad(q,t);
+    const answer=t.answer.replace(pad.unit,'').trim().toLowerCase();
+    for(const ch of answer)assert.ok(pad.symbols.includes(ch),id+' '+answer+' '+pad.symbols);
+    assert.ok(A.matches(q,t,t.answer));
+    assert.ok(A.matches(q,t,answer));
+    assert.ok(!A.matches(q,t,'?#'));
+    assert.ok(!A.matches(q,t,''));
+    assert.ok(!A.matches(q,t,'1/0'));
+    assert.deepEqual(A.pad(copy(q),t),pad);
+    entries++;
+  }
+}
+assert.ok(decks>120);
+for(const id of ['decimal','evenodd5','readingAdvanced0','position4','formula5'])assert.ok(!A.supports(id));
+const num=(answer,value,id='fracMul')=>A.matches({input:'number',id},{answer},value);
+assert.ok(num('2/4','１／２'));
+assert.ok(num('2/4','０．５'));
+assert.ok(num('2/20','2/20','equiv5'));
+assert.ok(!num('2/20','1/10','equiv5'));
+assert.ok(num('6 cm²','６'));
+assert.ok(!num('6 cm²','6cm'));
+assert.ok(!num('6 cm²','6cm³'));
+assert.ok(!num('1','1e0'));
+assert.ok(A.matches({input:'time'},{answer:'12じはん'},'12:30'));
+assert.ok(!A.matches({input:'time'},{answer:'12じはん'},'12:15'));
+console.log('PASS',entries,'constructible answers in',decks,'themes, units, fractions, kana and time');
+
+function finish(b,n,respond){
+  M.start(b,date(n));const c=b.current;
+  let result;
+  while(b.current){
+    if(c.phase!=='ask'){M.next(b);continue}
+    const t=M.question(b),q=c.q;
+    respond?.(q,t,c);
+    const value=q.input&&!q.help?t.answer:t.choices.indexOf(t.answer);
+    assert.ok(M.answer(b,value,date(n)));
+    result=M.conclude(b,date(n));
+  }
+  return result;
+}
+const failed=M.create({m:3,j:3,e:3});
+let attempts=0;
+while(failed.visits<100){
+  const n=failed.visits;
+  finish(failed,n,(q,t,c)=>{
+    if(c.kind==='m'&&q.input){
+      attempts++;
+      assert.equal(M.answer(failed,'?',date(n)),false);
+      assert.ok(q.tried&&q.help);
+    }
+  });
+}
+assert.ok(attempts>50);
+assert.equal(failed.levels.m,3);
+assert.ok(!M.route.m[3].some(id=>A.supports(id)&&M.mastered(failed,id)));
+assert.ok(failed.levels.j>3);
+assert.ok(M.valid(copy(failed)));
+const self=M.create({m:1});
+finish(self,0);assert.equal(self.memory.sum10.skill.direct,1);
+assert.equal(F.stage(self,'sum10'),3);
+for(let i=0;i<24;i++)finish(self,0);
+assert.equal(self.memory.sum10.skill.direct,1);
+assert.ok(!M.mastered(self,'sum10'));
+while(self.visits<30)finish(self,self.visits);
+assert.ok(M.mastered(self,'sum10'));
+const spell=M.create({e:6,mode:'five'});
+spell.visits=1;spell.slot=1;spell.session='mes';
+F.setStart(spell,'writing',6);
+for(const id of F.within(F.fields.writing,6))if(id!=='enSpelling2')spell.records[id]={passed:true,points:1,samples:[]};
+M.start(spell,date(1));M.next(spell);M.next(spell);
+assert.ok(A.model(spell.current.q));
+assert.ok(M.answer(spell,M.question(spell).answer,date(1)));
+assert.equal(spell.current.independent,0);
+assert.equal(F.stage(spell,'enSpelling2'),1);
+assert.ok(!spell.memory.enSpelling2.skill.direct);
+let unaided=0;
+while(spell.visits<60)finish(spell,spell.visits,q=>{if(q.id==='enSpelling2'&&q.input&&!A.model(q))unaided++});
+assert.ok(unaided>=2);
+assert.ok(M.mastered(spell,'enSpelling2'));
+console.log('PASS copying, skipping and failed direct input cannot grant mastery, direct answers on separate days can');
