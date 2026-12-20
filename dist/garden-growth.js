@@ -94,11 +94,35 @@
     }
     return candidates.sort((x,y)=>(b.records[x]?.lastDay??-1)-(b.records[y]?.lastDay??-1))[0];
   }
+
+  const steps=['たね','ふたば','つぼみ','おはな','みのり'];
+  const meaning=['これから出会う','お手本や助けと一緒に','選択肢から自分で正解','自分で入力、または選択問題を別の日にも自力で正解','後日の応用問題も自力で正解'];
+  function stage(b,id){
+    const m=b.memory[id],s=m?.skill,r=b.records[id];
+    // Previously saved scores contain no reliable distinction between a
+    // copied answer and one produced without seeing a model.
+    if(s?.fruit!=null)return 4;
+    if(s?.bloom!=null)return 3;
+    if(s?.choice!=null||r?.passed||r?.samples?.some(a=>a.ok))return 2;
+    return m||r?.days?1:0;
+  }
+  function planted(b,ids){
+    const counts=steps.map(()=>0);
+    for(const id of ids)counts[stage(b,id)]++;
+    return counts;
+  }
+  function record(b,q,ok,today,applied){
+    const m=b.memory[q.id],s=m.skill??={};
+    if(!ok||q.model)return;
+    if(s.bloom<today&&applied)s.fruit??=today;
+    if(q.input||s.choice<today&&!root.GardenAnswers?.supports(q.id))s.bloom??=today;
+    if(!q.input)s.choice??=today;
+  }
   function valid(b){
     if(b.starts&&(!plain(b.starts)||Object.entries(b.starts).some(([key,g])=>!fields[key]?.bands.includes(g))))return false;
     if(b.priority&&(!plain(b.priority)||Object.entries(b.priority).some(([k,key])=>fields[key]?.k!==k)))return false;
     return true;
   }
   const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
-  root.GardenGrowth={fields,fieldOf,list,enabled,within,nearest,position,scope,align,setStart,reset,pick,valid};
+  root.GardenGrowth={stage,steps,meaning,planted,record,fields,fieldOf,list,enabled,within,nearest,position,scope,align,setStart,reset,pick,valid};
 })(globalThis);

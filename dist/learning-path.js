@@ -352,6 +352,7 @@
     }else if(!Number.isFinite(m.due)){
       m.origin=today;m.step=0;m.due=today+1;
     }
+    root.GardenGrowth.record(b,q,ok,today,applied);
     m.last=today;
     b.week=b.week.filter(e=>e&&ids.has(e.id)&&e.day>=today-6&&e.day<=today);
     b.week.push({id,i:q.index,day:today,ok,delayed});

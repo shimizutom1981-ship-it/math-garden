@@ -10,11 +10,65 @@
     let shown=0;
     const short=(a,label)=>act(a,label,'gro-link');
     function invite(b){
-      return '<div class="gro-links">'+short('forest',b.trip?'もりの つづき':'ちからだめしの もり')+'</div>';
+      return '<div class="gro-links">'+short('garden','まなびの にわ')+short('forest',b.trip?'もりの つづき':'ちからだめしの もり')+'</div>';
     }
     function tabs(b,k,action){
       return '<nav class="gro-tabs" aria-label="きょうか">'+M.kinds.filter(s=>F.enabled(b,s)).map(s=>
         act(action,'<i>'+ico[s]+'</i>'+M.labels[s],'gro-tab','data-subject="'+s+'" aria-pressed="'+(s===k)+'"')).join('')+'</nav>';
+    }
+
+    // One plant for each theme. The label and the silhouette both distinguish
+    // stages, even without colour. These illustrations use no downloaded assets.
+    const art=F.steps.map((name,i)=>{
+      const leaves='<path d="M34 53Q36 39 33 30" stroke="#468052" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+        '<path fill="#66a457" d="M34 46Q15 50 11 32Q28 29 34 46"/>'+
+        '<path fill="#88bc59" d="M34 40Q38 24 56 30Q53 43 34 40"/>';
+      const bloom=i===2?'<path d="M33 32Q14 29 23 11L30 15L34 8L38 15L45 11Q51 30 33 32" fill="#e98c72"/><path d="M20 23L33 27L47 23Q36 43 20 23" fill="#589b51"/>':
+        i===3?Array.from({length:6},(_,j)=>'<ellipse cx="34" cy="10" rx="7" ry="9" fill="#fa987d" transform="rotate('+60*j+' 34 20)"/>').join('')+
+          '<circle cx="34" cy="20" r="8" fill="#ffdb62"/><circle cx="31" cy="17" r="2" fill="#fff2ac"/>':
+        i===4?'<path d="M33 13Q34 9 30 4" stroke="#804526" stroke-width="3" fill="none"/><path d="M34 9Q40 -2 50 5Q47 12 34 9" fill="#4d9452"/>'+
+          '<path d="M34 12C52 4 53 26 39 34L34 33L29 34C15 26 16 4 34 12" fill="#dc5c42"/><ellipse cx="26" cy="17" rx="3" ry="4" fill="#ffbea2"/>':'';
+      return '<svg viewBox="0 0 68 63" aria-hidden="true"><ellipse cx="34" cy="54" rx="26" ry="6" fill="#dbc4a0"/>'+
+        '<path d="M12 54Q24 41 55 54" fill="#b4855b"/>'+
+        (i?(i===1?'<g transform="translate(0 6)">'+leaves+'</g>':leaves+bloom):
+          '<path d="M25 43Q21 32 42 30Q46 48 30 47Z" fill="#a4663d"/><path d="M28 39Q31 35 37 34" stroke="#e3bc80" stroke-width="3" fill="none" stroke-linecap="round"/>')+'</svg>';
+    });
+    const legend=()=>'<div class="gro-legend">'+F.steps.map((s,i)=>'<span>'+art[i]+s+'</span>').join('')+'</div>';
+    function garden(b,k='m',key){
+      if(!M.kinds.includes(k)||!F.enabled(b,k))k='m';
+      const f=F.fields[key]?.k===k?F.fields[key]:F.list(k)[0];
+      const g=F.position(b,f);
+      const stats=F.planted(b,f.topics);
+      const beds=f.bands.map(n=>{
+        const items=F.within(f,n).map(id=>{
+          const i=F.stage(b,id);
+          return '<li class="gro-plant"><i>'+art[i]+'</i><div><b>'+esc(T[id].title)+'</b><small>'+F.steps[i]+'</small></div></li>';
+        }).join('');
+        return '<details class="gro-bed" '+(n===g||F.within(f,n).some(id=>F.stage(b,id))?'open':'')+'><summary>'+band(n)+(n===g?' ・ いまの ところ':'')+'</summary><ul>'+items+'</ul></details>';
+      }).join('');
+      openPage('<div class="mb-top">'+back()+short('forest',b.trip?'もりの つづき':'ちからだめしの もり')+'</div>'+
+        '<article class="mb-lesson gro-garden">'+title('まなびの にわ')+legend()+
+        '<p class="gro-caption">ひとりで できると はなが さくよ。<br>べつの ひに つかえると みが なるよ！</p>'+
+        tabs(b,k,'garden')+'<div class="gro-choose">'+F.list(k).map(item=>
+          act('garden',item.title,'gro-tag','data-field="'+item.key+'" data-subject="'+k+'" aria-pressed="'+(item===f)+'"')).join('')+'</div>'+
+        '<div class="gro-bed-title">'+f.title+'<small>おはな '+stats[3]+' ・ みのり '+stats[4]+'</small></div>'+beds+
+        '<div class="mb-actions">'+(b.trip?'':act('place','ここで ちからだめし','mb-soft','data-field="'+f.key+'"'))+back()+'</div></article>');
+    }
+    function growthReport(b){
+      const active=Object.keys(b.memory);
+      const labels=F.meaning.map((s,i)=>'<li><strong>'+F.steps[i]+'</strong>　'+s+'</li>').join('');
+      const rows=M.kinds.map(k=>{
+        const fields=F.list(k).map(f=>{
+          const touched=f.topics.filter(id=>F.stage(b,id)>0);
+          if(!touched.length)return '';
+          const states=touched.map(id=>'<li>'+esc(T[id].title)+'　<b>'+F.steps[F.stage(b,id)]+'</b></li>').join('');
+          return '<details><summary>'+f.title+'　'+touched.length+' / '+f.topics.length+'テーマ</summary><ul>'+states+'</ul></details>';
+        }).join('');
+        return fields?'<h3>'+names[k]+'</h3>'+fields:'';
+      }).join('');
+      return '<details class="gro-report"><summary>学びの庭 ・ 理解度の5段階</summary>'+legend()+'<ul>'+labels+
+        '</ul><p>これまでに見せた力を表示します。復習で助けを使っても、育った花は残ります。以前の記録で正解の仕方がわからないものは、つぼみまで引き継ぎます。</p>'+
+        (active.length?rows:'<p>学習を始めるとテーマごとに表示します。</p>')+'</details>';
     }
     function forest(b,k='m'){
       if(b.trip)return trip(b);
@@ -68,7 +122,7 @@
         const f=F.fields[key];
         return '<p>'+names[f.k]+' ・ '+f.title+'　'+band(g)+'から　'+act('reset','解除','gro-quiet','data-field="'+key+'"')+'</p>';
       });
-      return '<details class="gro-report"><summary>分野別の実力診断</summary>'+
+      return growthReport(b)+'<details class="gro-report"><summary>分野別の実力診断</summary>'+
         '<p>4問で開始位置の目安を探します。結果を採用すると、その分野だけ次のレッスンから調整します。飛ばしたテーマは未確認のまま残ります。設定は何度でも変更できます。</p>'+
         settings.join('')+act('forest',b.trip?'続きから開く':'ちからだめしの森へ')+'</details>';
     }
@@ -81,6 +135,7 @@
         if(b.priority?.[k]===key)delete b.priority[k];
         save();parents();return;
       }
+      if(a==='garden')return garden(b,el.dataset.subject,el.dataset.field);
       if(a==='forest')return forest(b,el.dataset.subject);
       if(a==='place'){
         if(!H.place(b,el.dataset.field))return;
