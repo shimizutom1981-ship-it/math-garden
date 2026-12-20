@@ -78,6 +78,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       await act('gc-exit');
     }
 
+
+    for(const id of ['tenPlace','tenSkip','sum100','diff100','tens']){
+      await example(id);const original=await get();await act('gc-open');
+      for(let i=0;i<4;i++){await act('gc-next');if(id==='tens'&&i===0)await shot('exchange')}
+      const steps=await p.evaluate(id=>GardenClass.build(id).exercise.work,id);
+      for(const [i,step] of steps.entries()){
+        assert.equal(await p.locator('.gc-bubble').innerText(),step.prompt);
+        const choices=p.locator('.gc-work button'),options=await choices.allTextContents();
+        if(!i){
+          await choices.nth(options.findIndex(c=>c!==step.answer)).tap();
+          assert.equal(await p.locator('.gc-bubble').innerText(),step.tip);
+        }
+        await choices.nth(options.indexOf(step.answer)).tap();
+        if(!i)await shot(id+'-step');
+      }
+      assert.equal(await p.locator('.gc-bubble.won').count(),1);
+      await act('gc-exit');assert.deepEqual(await get(),original);
+    }
     for(const id of ['kanjiSet1_0','kanjiContext1','enSpelling1','enSpelling2']){
       await example(id);const original=await get();await act('gc-open');
       for(let i=0;i<4;i++)await act('gc-next');

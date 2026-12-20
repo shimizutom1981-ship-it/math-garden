@@ -76,6 +76,83 @@
         n=>draw(n,Math.max(0,n-1),count?0:a-1),`ぴったり ${total}こ！ かぞえられたね。`)};
   }
 
+
+  // A rod always contains ten individual blocks. Exchange one rod for ten
+  // single blocks before taking any away, keeping the represented sum fixed.
+  function blocks(tens,ones,equation,change=''){
+    const rod=i=>repeat(10,j=>rect(20+i*28,37+10*j,16,9,'#448e69',2));
+    const sticks=repeat(tens,i=>change==='rod'&&i===tens-1?moving(rod(i),0,-34):rod(i));
+    const loose=repeat(ones,i=>{
+      const x=197+i%5*31,y=50+Math.floor(i/5)*30;
+      const item=rect(x,y,18,18,'#da922d',5)+rect(x+3,y+2,10,3,'#ffeac2',2);
+      if(change==='split'&&i>=ones-10){
+        const j=i-ones+10;
+        return moving(item,20+tens*28-x,37+j*10-y,55*j);
+      }
+      return change==='ones'?moving(item,0,-12,40*i):item;
+    });
+    return svg(rect(4,2,170,175,'#e2f0d6',17)+rect(185,2,171,175,'#fff0d2',17)+
+      label(89,26,'10の たば','#305b45',18)+label(270,26,'ばら','#865327',18)+
+      sticks+loose+label(89,163,tens+'たば')+label(270,163,ones+'こ'),
+      '10が '+tens+'たば、ばらが '+ones+'こ。')+line(equation);
+  }
+  function handsOn(stages,boards,done){
+    const work=stages.map(([prompt,answer,other,tip])=>({prompt,answer,choices:[answer,other],tip}));
+    return {...move(work[0].prompt,work.length,'えらぶ',n=>blocks(...boards[n]),done),work};
+  }
+  function placeValue(id){
+    const skip=id==='tenSkip';
+    return {frames:[
+      frame(blocks(1,0,'10'),'みどりの たばには 10こ。ひとつずつ かぞえてみよう。'),
+      frame(blocks(2,0,'10 ＋ 10 ＝ 20','rod'),'たばが 2つに なると 20だね。'),
+      frame(blocks(2,4,'20 ＋ 4 ＝ 24','ones'),'ばらを 4こ おくと、20と 4で 24だよ。'),
+      frame(blocks(3,4,'24 ＋ 10 ＝ '+mark('34'),'rod'),'たばを ひとつ ふやすと 34。ばらは 4この ままだね。')],
+      exercise:skip?handsOn([
+        ['16に 10を たそう。なにを おく？','1たば','ばら 1こ','10こ いっしょの ほうだよ。'],
+        ['さらに 10を たすと、たばは いくつ？','3たば','2たば','2たばの となりに もう 1たばだよ。'],
+        ['たばと ばら。ぜんぶで いくつ？','36','63','たばは 10が 3つ。そこに ばらを たそう。']
+      ],[[1,6,'16 ＋ 10'],[2,6,'26 ＋ 10','rod'],[3,6,'30 ＋ 6 ＝ ？','rod'],[3,6,'30 ＋ 6 ＝ '+mark('36')]],
+      '16、26、36。10ずつ ふやしても、おしまいは 6だね！'):
+      handsOn([
+        ['32を つくろう。10の たばを いくつ おく？','3たば','2たば','32の ひだりを みよう。30は 10が いくつ？'],
+        ['30まで できたね。ばらは あと いくつ？','2こ','3こ','32の みぎが ばらの かずだね。']
+      ],[[0,0,'32'],[3,0,'30 ＋ ？ ＝ 32','rod'],[3,2,'30 ＋ 2 ＝ '+mark('32'),'ones']],
+      '10の たばが 3つと、ばらが 2こ。32が できたよ！')};
+  }
+  function columns(id){
+    if(id==='tens')return {frames:[
+      frame(blocks(5,2,'52 − 18'),'52から 18を 引くよ。ばらは 2こ。8こを 取るには たりないね。'),
+      frame(blocks(4,12,'52 ＝ 40 ＋ '+mark('12'),'split'),'10の たばを 1つ くずそう。ばらは 12こ。合計は 52の ままだよ。'),
+      frame(blocks(4,4,'12 − 8 ＝ '+mark('4')),'ばらの 12こから 8こ 取ると 4こ。たばは 4つ のこっているね。'),
+      frame(blocks(3,4,'52 − 18 ＝ '+mark('34')),'18の うち、あと 10を 引こう。たばを 1つ 取ると 30と 4で 34！')],
+      exercise:handsOn([
+        ['43 − 16。ばらが 3こ。6こ 取るには？','1たば くずす','1たば ふやす','ぜんぶで 43の まま、ばらを ふやそう。'],
+        ['ばら 13こから 6こ 取るよ。のこりは？','7こ','3こ','10から 6を 引いて、3を たそう。'],
+        ['16の うち、あと 10を 引くよ。のこる たばは？','2たば','3たば','今ある 3たばから 1たば 取ろう。'],
+        ['のこった たばと ばらを 合わせると？','27','72','10が 2つと、ばらが 7こだよ。']
+      ],[[4,3,'43 − 16'],[3,13,'13 − 6 ＝ ？','split'],[3,7,'37 − 10 ＝ ？'],[2,7,'20 ＋ 7 ＝ ？'],[2,7,'43 − 16 ＝ '+mark('27')]],
+      '10の たばを ひらいても、ぜんぶの 数は 同じ。27に なったね！')};
+    if(id==='sum100')return {frames:[
+      frame(blocks(2,3,'23 ＋ 14'),'23に 14を たすよ。14を 10と 4に わけよう。'),
+      frame(blocks(2,7,'23 ＋ 4 ＝ 27','ones'),'まず ばらを 4こ たしたよ。3こと 4こで 7こ。'),
+      frame(blocks(3,7,'27 ＋ 10 ＝ 37','rod'),'10の たばも 1つ たそう。たばは 3つに なったね。'),
+      frame(blocks(3,7,'23 ＋ 14 ＝ '+mark('37')),'たばは たば、ばらは ばらで 合わせたよ。')],
+      exercise:handsOn([
+        ['32 ＋ 25。まず ばらを いくつ たす？','5こ','2こ','25の 一の位を 見よう。'],
+        ['次に、10の たばを いくつ たす？','2たば','5たば','25の うち あとは 20だよ。'],
+        ['ぜんぶで いくつに なった？','57','75','10が 5つと ばら 7こだね。']
+      ],[[3,2,'32 ＋ 25'],[3,7,'37 ＋ ？','ones'],[5,7,'50 ＋ 7 ＝ ？','rod'],[5,7,'32 ＋ 25 ＝ '+mark('57')]],'32に 5を たして 37。20を たして 57だよ！')};
+    return {frames:[
+      frame(blocks(4,7,'47 − 25'),'47から 25を 引くよ。25を 20と 5に わけよう。'),
+      frame(blocks(4,2,'47 − 5 ＝ 42'),'はじめに ばらを 5こ 取るよ。のこりの ばらは 2こだね。'),
+      frame(blocks(2,2,'42 − 20 ＝ 22'),'10の たばを 2つ 取ると、たばは 2つ のこったね。'),
+      frame(blocks(2,2,'47 − 25 ＝ '+mark('22')),'20と 2で 22。たばと ばらに わけると わかりやすいね。')],
+      exercise:handsOn([
+        ['56 − 23。はじめに ばらを いくつ 取る？','3こ','2こ','23の 一の位を 見よう。'],
+        ['つぎは たばを いくつ 取る？','2たば','3たば','23の うち あとは 20だよ。'],
+        ['のこりは ぜんぶで？','33','53','たばは 3つ のこったね。']
+      ],[[5,6,'56 − 23'],[5,3,'53 − ？'],[3,3,'30 ＋ 3 ＝ ？'],[3,3,'56 − 23 ＝ '+mark('33')]],'ばらから 3こ、たばから 2つ 取って 33だよ！')};
+  }
   function countSteps(id){
     const plus=['sum10','order'].includes(id),one=id==='order',amount=one?1:2,start=plus?4:6;
     const display=(first,moves)=>{
@@ -208,6 +285,8 @@
   }
   root.GardenClass={teachers,frame,move,choose,svg,label,rect,repeat,moving,line,mark,apple,
     buildMath(id){
+      if(id==='tenPlace'||id==='tenSkip')return placeValue(id);
+      if(['sum100','diff100','tens'].includes(id))return columns(id);
       if(id==='more')return compare();
       if(id==='length')return measure();
       if(['take','order','sum10','diff10'].includes(id))return countSteps(id);

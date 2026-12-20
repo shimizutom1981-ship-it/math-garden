@@ -14,8 +14,9 @@
       const {course,at,hits,miss}=room,x=course.exercise;
       if(at<4)return course.frames[at];
       const done=hits===(x.steps||1);
-      const tip=x.parts?'つぎは「'+x.parts[hits]+'」だよ。':x.tip;
-      return {caption:done?x.done:miss?tip:x.prompt,art:x.draw?x.draw(hits):x.art,
+      const step=x.work?.[hits];
+      const tip=step?.tip||(x.parts?'つぎは「'+x.parts[hits]+'」だよ。':x.tip);
+      return {caption:done?x.done:miss?tip:step?.prompt||x.prompt,art:x.draw?x.draw(hits):x.art,
         voice:!done&&!miss?x.voice:'',spoken:!done&&!miss?x.spoken:'',done};
     }
     function read(){
@@ -55,7 +56,9 @@
       const stage=box.querySelector('.gc-scene');
       const audio=voiceOn()?btn('read','きく','gc-audio','aria-label="もういちど きく"'):'';
       const label=trial?(done?'できたね！':'やってみよう'):(at+1)+' / 4';
-      const action=trial?!done?x.parts?
+      const action=trial?!done?x.work?
+        '<div class="gc-choices gc-work">'+x.work[hits].choices.map((s,i)=>btn('work',esc(s),'mb-choice',
+          'data-idx="'+i+'" '+(room.tried.includes(i)?'disabled':''))).join('')+'</div>':x.parts?
         '<div class="gc-letters">'+x.keys.map((s,i)=>btn('letter',esc(s),'mb-choice'+(miss&&s===x.parts[hits]?' gc-guide-key':''),
           'data-idx="'+i+'" '+(room.tried.includes(i)?'disabled':''))).join('')+'</div>':x.draw?
         '<div class="gc-do">'+btn('move',esc(x.action),'mb-main')+
@@ -73,7 +76,7 @@
         const next=stage.querySelector('[data-month="'+focus+'"]:enabled')||stage.querySelector('.gc-letters button:enabled, .gc-choices button:enabled, .gc-do button, .gc-done button');
         next?.focus({preventScroll:true});
       }
-      if(announce&&(!x.draw||!trial||hits===0||done||miss))read();
+      if(announce&&(!x.draw||x.work||!trial||hits===0||done||miss))read();
       schedule();
     }
     function enter(id,fromGarden){
@@ -83,8 +86,9 @@
       // Guest teachers can visit before the child unlocks them as companions.
       const pet=f.id==='main'?petArt(f,false):ForestArt.pet(f,1,{},{},false);
       const actor=`<div class="gc-actor"><div class="mb-teacher">${pet}</div><b>${f.name}</b></div>`;
-      const list=course.exercise.keys||course.exercise.choices;
-      if(list)for(let n=list.length-1;n>0;n--){
+      const x=course.exercise;
+      const lists=x.work?x.work.map(s=>s.choices):[x.keys||x.choices||[]];
+      for(const list of lists)for(let n=list.length-1;n>0;n--){
         const i=Math.floor(Math.random()*(n+1));[list[i],list[n]]=[list[n],list[i]];
       }
       openPage(`<article class="mb-lesson gc-room"><div class="gc-header">${btn('exit',fromGarden?'← にわへ':'← おてほん')}${title(esc(T[id].title))}</div>
@@ -103,13 +107,19 @@
         room.play=true;playState();read();schedule();return;
       }else if(a==='prev'&&room.at>0){room.at--;room.play=false}
       else if(a==='next'&&room.at<4)room.at++;
-      else if(room.at===4&&a==='letter'&&x.parts&&room.hits<x.steps){
+      else if(room.at===4&&a==='work'&&x.work&&room.hits<x.steps){
+        const i=Number(el.dataset.idx),step=x.work[room.hits];
+        if(!step.choices[i]||room.tried.includes(i))return;
+        room.miss=step.choices[i]!==step.answer;
+        if(room.miss)room.tried.push(i);
+        else{room.hits++;room.tried=[]}
+      }else if(room.at===4&&a==='letter'&&x.parts&&room.hits<x.steps){
         const i=Number(el.dataset.idx);
         if(!x.keys[i]||room.tried.includes(i))return;
         room.miss=x.keys[i]!==x.parts[room.hits];
         if(room.miss)room.tried.push(i);
         else{room.hits++;room.tried=[]}
-      }else if(room.at===4&&a==='move'&&!x.parts&&x.draw&&room.hits<x.steps)room.hits++;
+      }else if(room.at===4&&a==='move'&&!x.parts&&!x.work&&x.draw&&room.hits<x.steps)room.hits++;
       else if(room.at===4&&a==='pick'&&x.choices&&!room.hits){
         const i=Number(el.dataset.idx);
         if(!x.choices[i]||room.tried.includes(i))return;

@@ -17,6 +17,13 @@ for(const id of Object.keys(M.byId)){
   const sample=G.task(id,G.lessons[id].sample||0);
   assert.ok(x.art!==sample.art||x.answer!==sample.answer,'repeats model '+id);
   if(x.draw){
+    if(x.work){
+      assert.equal(x.work.length,x.steps);
+      for(const step of x.work){
+        content(id,step.prompt,step.tip,step.answer,...step.choices);
+        assert.ok(step.choices.includes(step.answer)&&new Set(step.choices).size===2);
+      }
+    }
     if(x.parts){
       spelled++;assert.equal(x.steps,x.parts.length,id);
       assert.deepEqual(new Set(x.parts),new Set(x.keys));
@@ -33,12 +40,15 @@ for(const id of Object.keys(M.byId)){
     assert.equal(x.choices.length,new Set(x.choices).size,id);
   }
 }
-assert.ok(moved-spelled>=26);assert.ok(spelled>=51);
+assert.ok(moved-spelled>=31);assert.ok(spelled>=51);
 assert.equal(C.build('__proto__'),null);
 assert.match(C.build('carry').frames[2].art,/ひだり 10こ、みぎ 5こ/);
 assert.match(C.build('carry').exercise.draw(4),/ひだり 10こ、みぎ 3こ/);
 assert.match(C.build('borrow').exercise.draw(5),/10から 5こ とって 5こ/);
 assert.match(C.build('split').frames[3].art,/3さらに 12こ/);
+assert.match(C.build('tens').frames[1].art,/4たば、ばらが 12こ/);
+assert.match(C.build('tens').exercise.draw(1),/3たば、ばらが 13こ/);
+assert.equal(C.build('tens').exercise.work.at(-1).answer,'27');
 assert.match(C.build('clock').exercise.draw(3),/6時15分/);
 assert.match(C.build('unlike').frames[2].art,/3\/6 と 2\/6/);
 assert.match(C.build('subUnlike5').frames[3].art,/1\/6/);
