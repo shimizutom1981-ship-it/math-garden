@@ -102,7 +102,7 @@
         m.recent.some(x=>integer(x)!==x||x>=T[id].size))return false;
     }
     for(const r of Object.values(b.records))if(!Array.isArray(r.samples)||r.samples.length>8||!r.samples.every(x=>x&&Number.isInteger(x.i))||!Number.isFinite(r.points))return false;
-    if(!root.GardenGrowth.valid(b)||!root.GardenTrail.valid(b))return false;
+    if(!root.GardenReview.valid(b)||!root.GardenGrowth.valid(b)||!root.GardenTrail.valid(b))return false;
     const c=b.current;
     if(!c)return true;
     const isTopic=id=>ids.has(id)&&byId[id].k===c.kind;
@@ -217,26 +217,22 @@
     const id=pool[0];
     return {kind,id,level:mixed?level:byId[id].g,pool,mixed,title:mixed?'これまでの おさらい':T[id].title};
   }
-  const pre={carry:'fill10',borrow:'take',tens:'borrow',table:'groups',split:'table',rem:'split',remainder:'rem',divide:'split',
-    fraction:'fractionUnit',unlike:'fraction',fracDiv:'fracMul',triangle:'area',prism:'volume',share:'ratio',inverse:'proportion',
-    discount:'percent',speed:'perOne',angle:'radius',decAdd:'decimal',byDec:'timesDec',kanji1:'kanaFill',kanji2:'kanji1',
-    honor:'polite',flower5:'plant3',power6:'lamp',gov6:'constitution6'};
-  function previous(id){
-    const {k}=byId[id],list=route[k].flat();
-    return pre[id]||list[list.indexOf(id)-1];
+  function supportFor(b,l){
+    const issue=b.memory[l.id]?.issue;
+    return !l.mixed&&!issue?.resolved&&(b.records[l.id]?.misses>=2||!!issue?.pre||issue?.count>=2);
   }
   function start(b,date){
     if(b.current)return;
     b.session||=schedule(b.visits,wide(b));
     const l=outline(b,date),today=day(date),small=l.level===0,r=b.records[l.id];
     if(b.priority)delete b.priority[l.kind];
-    const support=!l.mixed&&r?.misses>=2,earlier=support&&previous(l.id);
+    const support=supportFor(b,l),earlier=support&&root.GardenReview.prior(b,l.id);
     // Spread up to two reviews across the visit. With three lessons, rotate
     // priority so the last subject also gets a turn. Reserve help first.
     const later=[...b.session.slice(b.slot+1)].map((kind,i)=>outline({...b,slot:b.slot+i+1},date));
-    const reserve=later.filter(x=>!x.mixed&&b.records[x.id]?.misses>=2&&previous(x.id)).length;
+    const reserve=later.filter(x=>supportFor(b,x)&&root.GardenReview.prior(b,x.id)).length;
     const skip=!support&&b.session.length===3&&b.slot===Math.floor(b.visits/2)%3&&
-      later.filter(x=>!x.mixed&&(b.records[x.id]?.misses>=2||due(b,x.kind,today).some(id=>id!==x.id))).length>=2-b.reviews;
+      later.filter(x=>!x.mixed&&(supportFor(b,x)||due(b,x.kind,today).some(id=>id!==x.id))).length>=2-b.reviews;
     const limit=Math.min(later.length?1:2,Math.max(0,2-b.reviews-(support?0:reserve)));
     const reviews=l.mixed||skip?[]:[...new Set([earlier,...due(b,l.kind,today)])]
       .filter(id=>id&&id!==l.id).slice(0,limit);
@@ -277,6 +273,7 @@
       const missed=pool.filter(i=>retry.includes(i));
       if(missed.length)pool=missed;
     }
+    pool=root.GardenReview.similar(id,b.memory[id]?.issue,pool);
     const varied=pool.filter(i=>topic.make(i).answer!==last);
     const picks=varied.length?varied:pool;
     // Don't immediately ask for a verbatim copy of a demonstrated card.
@@ -347,6 +344,7 @@
     }else if(!Number.isFinite(m.due)){
       m.origin=today;m.step=0;m.due=today+1;
     }
+    root.GardenReview.record(m,q,ok,today);
     root.GardenAnswers.record(m,q,ok,today);
     root.GardenGrowth.record(b,q,ok,today,applied);
     m.last=today;
@@ -361,11 +359,15 @@
     const q=c.q,t=question(b);
     if(q.input&&!q.help){
       if(typeof i!=='string'||!i.trim())return false;
-      if(!root.GardenAnswers.matches(q,t,i)){q.help=true;q.tried=true;return false}
+      if(!root.GardenAnswers.matches(q,t,i)){
+        root.GardenReview.notice(q,t,i);
+        q.help=true;q.tried=true;delete q.draft;return false;
+      }
       i=t.choices.indexOf(t.answer);
     }
     if(!Number.isInteger(i)||!t.choices[i]||q.wrong.includes(i))return false;
     if(t.choices[i]!==t.answer){
+      root.GardenReview.notice(q,t,t.choices[i]);
       q.wrong.push(i);q.help=true;
       if(!t.applied&&q.id==='tens'&&Number(t.choices[i])===Number(t.answer)+10)q.note='ten';
       if(!t.applied&&q.id==='area'&&Number.parseInt(t.choices[i])===2*(2+q.index%5+3+Math.floor(q.index/5)))q.note='border';

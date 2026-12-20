@@ -56,6 +56,13 @@
     }
     function growthReport(b){
       const active=Object.keys(b.memory);
+      const recent=active.filter(id=>b.memory[id].issue).sort((a,z)=>b.memory[z].issue.day-b.memory[a].issue.day).slice(0,4);
+      const help=recent.map(id=>{
+        const issue=b.memory[id].issue;
+        return '<li>'+esc(T[id].title)+'　'+esc(GardenReview.notes[issue.key])+'。'+
+          (issue.resolved?'小さな確認はできました。次は似た問題で確かめます。':
+           issue.pre?'次に「'+esc(T[issue.pre].title)+'」を短く復習します。':'もう一度、別の問題で確かめます。')+'</li>';
+      }).join('');
       const labels=F.meaning.map((s,i)=>'<li><strong>'+F.steps[i]+'</strong>　'+s+'</li>').join('');
       const rows=M.kinds.map(k=>{
         const fields=F.list(k).map(f=>{
@@ -68,6 +75,7 @@
       }).join('');
       return '<details class="gro-report"><summary>学びの庭 ・ 理解度の5段階</summary>'+legend()+'<ul>'+labels+
         '</ul><p>これまでに見せた力を表示します。復習で助けを使っても、育った花は残ります。以前の記録で正解の仕方がわからないものは、つぼみまで引き継ぎます。</p>'+
+        (help?'<h3>一緒に確認するところ</h3><p>答え方から考えられる手がかりです。</p><ul>'+help+'</ul>':'')+
         (active.length?rows:'<p>学習を始めるとテーマごとに表示します。</p>')+'</details>';
     }
     function forest(b,k='m'){

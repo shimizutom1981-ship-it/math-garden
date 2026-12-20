@@ -150,6 +150,21 @@
       placeholder+'">'+(unit?'<strong>'+esc(unit)+'</strong>':'')+button('check','決定')+'</div>'+
       '<div class="path-pad'+(symbols.length%4===3?' pad-last':'')+'" aria-label="こたえのキー">'+keys+erase+'</div>';
   }
+
+  const R=GardenReview;
+  function miniLesson(q,t){
+    const item=R.probe(q,t),p=q.probe;
+    if(!item||p.done)return '';
+    if(!p.open)return '<div class="mini-offer">'+button('mini-open','にわっちと ここだけ やる →','mb-soft')+'</div>';
+    const done=p.results.length>p.at;
+    return '<aside class="mini-lesson"><small>ここだけ いっしょに　'+(p.at+1)+' / '+item.checks.length+'</small>'+
+      '<strong>'+esc(item.text)+'</strong>'+
+      (done?'<div role="status">'+(p.results[p.at]?'✓ できたね！':'「'+esc(item.answer)+'」だよ。')+' '+esc(item.why)+'</div>'+
+         button('mini-next',p.at+1===item.checks.length?'もとの もんだいへ':'もう ひとつ →','mb-soft'):
+        '<div class="mb-answers'+(item.choices.some(v=>v.length>4)?' mb-long':'')+'">'+
+          item.choices.map((s,i)=>button('mini-pick',esc(s),'mb-choice','data-i="'+i+'"')).join('')+'</div>'+
+          button('mini-back','もとの もんだいへ','gro-quiet'))+'</aside>';
+  }
   function showLesson(){
     const b=book(),c=b.current,p=M.progress(b),id=c.q?.id||c.id;
     const lesson=T[id],preview=c.phase==='guide'||c.phase==='reveal';
@@ -177,6 +192,8 @@
       }
     }else{
       const t=M.question(b),q=c.q,right=c.phase==='right',help=G.support(id,t,q);
+      const mini=!right&&R.probe(q,t);
+      if(mini&&help.level===1)help.hint=mini.tip;
       const picture=t.touch?counting(t,q,right,q.help):
         right&&t.solution?'<div class="mb-solution">'+esc(t.solution)+'</div>':
         q.help&&t.hintArt&&(id==='remainder'||help.level>1)?t.hintArt:t.art;
@@ -189,7 +206,10 @@
         (spokenChoice?button('script','文字も みる','mb-soft'):'')+
         (q.help&&!right?'<div class="tutor-hint" role="status">'+help.art+esc(GardenAnswers.label(help.hint))+'</div>':'')+'</div>';
       const long=t.choices.some(x=>Array.from(x).length>4&&!GardenAnswers.picture(id,x));
-      if(q.input&&!right&&!q.help){
+      if(mini)html+=miniLesson(q,t);
+      if(mini&&q.probe.open){
+        say=mini.text;
+      }else if(q.input&&!right&&!q.help){
         html+=entryPad(q,t);
       }else if(soundChoices){
         html+='<div class="unit-audio">'+t.choices.map((s,i)=>{
@@ -213,12 +233,13 @@
         const praise=['できたね！','そのとおり！','みつけたね！'];
         feedback='✓ '+(t.solution?G.remainderResult(t):t.why||(q.help&&!t.touch?help.explain:q.help?'いっしょに できたね！':praise[(p.visit+c.n-1)%praise.length]));
         actions=button('next','つぎへ →');
-      }else if(help.level<3){
+      }else if(help.level<3&&!(mini&&q.probe.open)){
         actions=button('hint',['ヒント','もうすこし','こたえを みる'][help.level],'mb-soft');
       }
       feedback=GardenAnswers.label(feedback);
       say=right?feedback:q.help?GardenAnswers.label(help.hint):
         (t.art.includes('mb-text')&&!G.kanji(id)?G.plain(t.art)+'。':'')+t.text;
+      if(mini&&q.probe.open)say=q.probe.results.length>q.probe.at?mini.why:mini.text;
       if(!right&&!q.help){
         voice=t.voice;
         if(t.jpSound)say=t.jpSound+'。'+t.text;
@@ -407,6 +428,15 @@
       input.value=(el.dataset.key==='back'?input.value.slice(0,-1):input.value+(input.value?el.dataset.key:el.textContent)).slice(0,24);
       input.dispatchEvent(new Event('input',{bubbles:true}));
       return;
+    }
+    if(a.startsWith('mini-')&&c.phase==='ask'&&c.q.probe){
+      const q=c.q,t=M.question(b),p=q.probe;
+      if(a==='mini-open'&&!p.done)p.open=true;
+      else if(a==='mini-back')p.open=false;
+      else if(a==='mini-pick')R.tryStep(q,t,Number(el.dataset.i));
+      else if(a==='mini-next')R.next(q,t);
+      else return;
+      save();return showLesson();
     }
     if(a==='hint'&&c.phase==='ask'){
       const q=c.q;q.hintLevel=q.help?Math.min(3,(q.hintLevel||1)+1):1;

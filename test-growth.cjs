@@ -171,3 +171,60 @@ while(spell.visits<60)finish(spell,spell.visits,q=>{if(q.id==='enSpelling2'&&q.i
 assert.ok(unaided>=2);
 assert.ok(M.mastered(spell,'enSpelling2'));
 console.log('PASS copying, skipping and failed direct input cannot grant mastery, direct answers on separate days can');
+
+const R=run('GardenReview');
+let probes=0;
+for(const id of all){
+  const pre=R.prior(M.create(),id);
+  if(pre)assert.ok(pre!==id&&M.byId[pre]?.k===M.byId[id].k, id+' => '+pre);
+  for(let i=0;i<T[id].size;i++){
+    const t=G.task(id,i),q={id,index:i,seed:i,wrong:[]};
+    R.notice(q,t,t.choices.find(x=>x!==t.answer));
+    if(!q.probe)continue;
+    const probe=R.probe(q,t);
+    assert.ok(probe,id+' '+i);
+    for(const s of probe.checks){
+      assert.ok(s.choices.length>=2&&s.choices.includes(s.answer),id+' '+i);
+      assert.doesNotMatch(JSON.stringify(s),/NaN|undefined|<svg|Infinity/,id+' '+i);
+      if(s.pre)assert.equal(M.byId[s.pre]?.k,M.byId[id].k);
+    }
+    probes++;
+  }
+}
+function checkBorrow(wrong,failAt,pre){
+  const b=M.create({m:2});
+  F.setStart(b,'minus',2);
+  b.records.diff100={passed:true,samples:[],points:1};
+  M.start(b,date(0));M.next(b);M.next(b);
+  const q=b.current.q;
+  assert.equal(q.id,'tens');q.index=2;q.input='number';
+  const t=M.question(b);
+  assert.ok(t.art.includes('52 − 18'));
+  assert.equal(t.answer,'34');
+  assert.ok(!M.answer(b,wrong,date(0)));
+  assert.equal(q.probe.key,wrong==='46'?'flip':'takeTen');
+  q.probe.open=true;
+  assert.deepEqual(copy(R.probe(q,t).checks.map(s=>s.text)).sort(),['12 − 8 ＝ □','52 ＝ 40 ＋ □']);
+  for(let i=0;i<2;i++){
+    const s=R.probe(q,t);
+    assert.ok(R.tryStep(q,t,s.choices.findIndex(o=>failAt===i?o!==s.answer:o===s.answer)));
+    assert.ok(!R.tryStep(q,t,0));
+    assert.ok(M.valid(copy(b)));
+    assert.ok(R.next(q,t));
+  }
+  assert.ok(M.answer(b,t.choices.indexOf(t.answer),date(0)));
+  assert.equal(R.prior(b,q.id),pre);
+  assert.ok(!q.ok);
+  M.next(b);
+  assert.notEqual(b.current.q.index,q.index);
+  assert.equal(b.current.q.id,q.id);
+  if(pre){
+    b.slot=0;b.current=null;b.reviews=0;
+    F.setStart(b,'minus',2);M.start(b,date(1));
+    assert.equal(b.current.bridge,pre);
+    assert.equal(b.current.q.id,pre);
+  }
+}
+checkBorrow('46',0,'borrow');checkBorrow('46',1,'tenPlace');
+checkBorrow('44',0,'tenPlace');checkBorrow('46',-1,undefined);
+console.log('PASS',probes,'short checks, different follow-up for reversed digits, forgotten borrowing and slips');

@@ -374,3 +374,12 @@ button.gro-quiet{text-decoration:underline;text-underline-offset:4px}
 .path-pad .path-key{font-family:inherit}
 
 .mb-choice>svg{display:block;max-width:100%;height:auto;margin:auto}
+
+.mini-offer{margin:4px 0 14px}
+.mini-offer .mb-soft{background:#fff2d4;color:#7b4d15;border:1px solid #eaca92;min-height:44px;font-size:16px}
+.mini-lesson{margin:8px 0 12px;padding:12px;background:#fffae8;border-radius:16px;border:1px solid #ead4a6}
+.mini-lesson small{color:#836129;font-weight:bold}
+.mini-lesson strong{display:block;margin:3px 0 9px;font-size:20px;line-height:1.45}
+.mini-lesson .mb-choice{min-height:48px;font-size:19px;padding:8px}
+.mini-lesson .mb-soft,.mini-lesson .gro-quiet{margin-top:9px}
+
