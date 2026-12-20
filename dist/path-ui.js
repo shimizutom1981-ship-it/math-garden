@@ -52,7 +52,7 @@
     // Preserve DOM order and listeners, including the old 5-question sessions.
     while(land.nextElementSibling)more.append(land.nextElementSibling);
     while(scene.nextElementSibling)more.append(scene.nextElementSibling);
-    land.insertAdjacentHTML('afterend',control(b));
+    land.insertAdjacentHTML('afterend',control(b)+growth.invite(b));
     scene.after(more);
     scene.setAttribute('aria-label','きょうの がくしゅう');
     // Both shortcuts also exist in the garden menu. Only show a ready reward.
@@ -142,21 +142,29 @@
   }
   // A touch keypad keeps the prompt in view. Always accept hardware-keyboard input too.
   function entryPad(q,t){
-    const number=q.input==='number';
-    let symbols='1234567890'+(number&&t.answer.includes('.')?'.':'');
-    if(!number){
-      const chars=new Set(t.answer.toLowerCase());
-      const needed=Math.min(10,chars.size+3);
-      for(let i=0;chars.size<needed&&i<26;i++)chars.add('abcdefghijklmnopqrstuvwxyz'[(q.seed+i*7)%26]);
-      symbols=[...chars].sort().join('');
-    }
-    const initial=!number&&/^[A-Z]/.test(t.answer)?t.answer[0]:'';
-    const keys=[...symbols].map(s=>button('key',s===initial.toLowerCase()?initial:s,'path-key','data-key="'+s+'"')).join('');
+    const {symbols,unit,placeholder}=GardenAnswers.pad(q,t);
+    const initial=q.input==='letters'&&/^[A-Z]/.test(t.answer)?t.answer[0]:'';
+    const keys=[...symbols].map(s=>button('key',esc(s===initial.toLowerCase()?initial:s),'path-key','data-key="'+esc(s)+'"')).join('');
     const erase=button('key','⌫','path-key erase','data-key="back" aria-label="ひとつ けす"');
-    const model=number?'':'<div class="unit-copy">お手本を見て うつそう　<b lang="en">'+esc(t.answer)+'</b></div>';
+    const model=GardenAnswers.model(q)?'<div class="unit-copy">お手本を見て うつそう　<b lang="en">'+esc(t.answer)+'</b></div>':'';
     return model+'<div class="path-try"><input id="path-answer" inputmode="none" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="24" aria-label="こたえ" placeholder="'+
-      (number?'数字でこたえる':'文字をならべよう')+'">'+button('check','決定')+'</div>'+
-      '<div class="path-pad" aria-label="こたえのキー">'+keys+erase+'</div>';
+      placeholder+'">'+(unit?'<strong>'+esc(unit)+'</strong>':'')+button('check','決定')+'</div>'+
+      '<div class="path-pad'+(q.input==='time'?' pad-time':'')+(symbols.length%4===3?' pad-last':'')+'" aria-label="こたえのキー">'+keys+erase+'</div>';
+  }
+
+  const R=GardenReview;
+  function miniLesson(q,t){
+    const item=R.probe(q,t),p=q.probe;
+    if(!item||p.done)return '';
+    if(!p.open)return '<div class="mini-offer">'+button('mini-open','にわっちと ここだけ やる →','mb-soft')+'</div>';
+    const done=p.results.length>p.at;
+    return '<aside class="mini-lesson"><small>ここだけ いっしょに　'+(p.at+1)+' / '+item.checks.length+'</small>'+
+      '<strong>'+esc(item.text)+'</strong>'+
+      (done?'<div role="status">'+(p.results[p.at]?'✓ できたね！':'「'+esc(item.answer)+'」だよ。')+' '+esc(item.why)+'</div>'+
+         button('mini-next',p.at+1===item.checks.length?'もとの もんだいへ':'もう ひとつ →','mb-soft'):
+        '<div class="mb-answers'+(item.choices.some(v=>v.length>4)?' mb-long':'')+'">'+
+          item.choices.map((s,i)=>button('mini-pick',esc(s),'mb-choice','data-i="'+i+'"')).join('')+'</div>'+
+          button('mini-back','もとの もんだいへ','gro-quiet'))+'</aside>';
   }
   function showLesson(){
     const b=book(),c=b.current,p=M.progress(b),id=c.q?.id||c.id;
@@ -185,6 +193,8 @@
       }
     }else{
       const t=M.question(b),q=c.q,right=c.phase==='right',help=G.support(id,t,q);
+      const mini=!right&&R.probe(q,t);
+      if(mini&&help.level===1)help.hint=mini.tip;
       const picture=t.touch?counting(t,q,right,q.help):
         right&&t.solution?'<div class="mb-solution">'+esc(t.solution)+'</div>':
         q.help&&t.hintArt&&(id==='remainder'||help.level>1)?t.hintArt:t.art;
@@ -195,9 +205,12 @@
       const detail=vertical?'<div class="path-column"><div>'+vertical[1]+'</div><div>− '+vertical[2]+'</div></div>':picture;
       html+=title(t.text)+'<div class="mb-visual'+(spokenChoice?' unit-listen':'')+'">'+detail+
         (spokenChoice?button('script','文字も みる','mb-soft'):'')+
-        (q.help&&!right?'<div class="tutor-hint" role="status">'+help.art+esc(help.hint)+'</div>':'')+'</div>';
-      const long=t.choices.some(x=>Array.from(x).length>4);
-      if(q.input&&!right&&!q.help){
+        (q.help&&!right?'<div class="tutor-hint" role="status">'+help.art+esc(GardenAnswers.label(help.hint))+'</div>':'')+'</div>';
+      const long=t.choices.some(x=>Array.from(x).length>4&&!GardenAnswers.picture(id,x));
+      if(mini)html+=miniLesson(q,t);
+      if(mini&&q.probe.open){
+        say=mini.text;
+      }else if(q.input&&!right&&!q.help){
         html+=entryPad(q,t);
       }else if(soundChoices){
         html+='<div class="unit-audio">'+t.choices.map((s,i)=>{
@@ -213,7 +226,7 @@
           '</div>').join('')+'</div>';
       }else html+='<div class="mb-answers'+(long?' mb-long':'')+(id==='sounds1'?' unit-kana':'')+'">'+t.choices.map((s,i)=>{
         const chosen=(right||help.level===3)&&s===t.answer,miss=q.wrong.includes(i),ruledOut=!right&&help.skip===i;
-        const label=id==='sounds1'&&'っゃゅょッャュョ'.includes(s)?'<span class="unit-small">'+esc(s)+'</span>':esc(s);
+        const label=id==='sounds1'&&'っゃゅょッャュョ'.includes(s)?'<span class="unit-small">'+esc(s)+'</span>':GardenAnswers.choice(id,s);
         return button('answer',label,'mb-choice'+(chosen?' win':'')+(miss?' miss':'')+(ruledOut?' tutor-dim':''),
           'data-i="'+i+'" '+(right||miss||ruledOut?'disabled':''));
       }).join('')+'</div>';
@@ -221,11 +234,13 @@
         const praise=['できたね！','そのとおり！','みつけたね！'];
         feedback='✓ '+(t.solution?G.remainderResult(t):t.why||(q.help&&!t.touch?help.explain:q.help?'いっしょに できたね！':praise[(p.visit+c.n-1)%praise.length]));
         actions=button('next','つぎへ →');
-      }else if(help.level<3){
+      }else if(help.level<3&&!(mini&&q.probe.open)){
         actions=button('hint',['ヒント','もうすこし','こたえを みる'][help.level],'mb-soft');
       }
-      say=right?feedback:q.help?help.hint:
+      feedback=GardenAnswers.label(feedback);
+      say=right?feedback:q.help?GardenAnswers.label(help.hint):
         (t.art.includes('mb-text')&&!G.kanji(id)?G.plain(t.art)+'。':'')+t.text;
+      if(mini&&q.probe.open)say=q.probe.results.length>q.probe.at?mini.why:mini.text;
       if(!right&&!q.help){
         voice=t.voice;
         if(t.jpSound)say=t.jpSound+'。'+t.text;
@@ -292,7 +307,7 @@
             const lesson=T[id],t=G.task(id,G.lessons[id].sample||0);
             return '<details class="unit-sample"><summary>'+esc(lesson.title)+
               (M.mastered(b,id)?'　✓ 確認済み':'')+'</summary><p>'+esc(t.text)+'</p><div class="mb-visual">'+t.art+'</div>'+
-              '<p>答え　'+esc(t.answer)+'</p><p>'+esc(G.reason(id,t,G.lessons[id].sample??0))+'</p><div class="tutor-sample">'+challenge(id,0)+'</div></details>';
+              '<p>答え　'+esc(GardenAnswers.label(t.answer))+'</p><p>'+esc(G.reason(id,t,G.lessons[id].sample??0))+'</p><div class="tutor-sample">'+challenge(id,0)+'</div></details>';
           };
           return '<div class="unit-item"><b>'+esc(r.name)+'</b>'+list.map(sample).join('')+
             '<p>別に確かめたいこと　'+esc(r.gap)+'</p>'+
@@ -337,7 +352,7 @@
   function finishStep(result,task,q){
     const b=book(),v=result.visit;
     const review=task.applied||q.help||task.solution?
-      '<details class="tutor-review"'+(q.help||task.applied||task.solution?' open':'')+'><summary>さいごの もんだい　✓ '+esc(task.answer)+'</summary>'+
+      '<details class="tutor-review"'+(q.help||task.applied||task.solution?' open':'')+'><summary>さいごの もんだい　✓ '+esc(GardenAnswers.label(task.answer))+'</summary>'+
       '<p>'+esc(task.text)+'</p><div class="mb-visual">'+task.art+'</div><p>'+esc(G.reason(q.id,task,q.index))+'</p>'+
       (voiceOn()?button('review-voice','🔊 きく','mb-soft'):'')+'</details>':'';
     if(!result.end){
@@ -345,7 +360,7 @@
       openPage('<article class="mb-lesson mb-between"><i class="mb-medal">'+(p.slot===1?A.water:A.sun)+'</i>'+
         title(p.slot===1?'おみずを あげたよ！':'おひさまが でたよ！')+
         '<p>あと '+(p.subjects.length-p.slot)+'つで '+blossom(v-1)+'が さくよ</p>'+
-        review+button('start','つぎは '+M.labels[l.kind]+' →')+'</article>'+back());
+        review+button('start','つぎは '+M.labels[l.kind]+' →')+growth.gained(b,result.grown)+'</article>'+back());
       if(voiceOn())speak('あと '+(p.subjects.length-p.slot)+'つ。つぎは '+M.labels[l.kind]+'！');
       return;
     }
@@ -357,7 +372,7 @@
       title(result.milestone?v+'かい できたよ！':line)+
       (result.milestone?'<p class="path-bunch">'+line+' <span>はなたば '+v/20+'こめ！</span></p>'+bouquet(20):'')+
       '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋8</span></p>'+
-      review+button('home','さいた はなを みにいく →')+next+goal(b)+
+      review+button('home','さいた はなを みにいく →')+next+goal(b)+growth.examInvite(b)+growth.gained(b,result.grown)+
       '<div class="mb-actions">'+button('start','もう 1かい すすむ','mb-soft')+'</div>'+familyCard(b)+'</article>');
     const family=currentRoot?.querySelector('.unit-nudge div')?.textContent;
     if(voiceOn())speak((result.milestone?v+'かい できたよ！ ':'')+line+' にわで みてみよう！'+
@@ -365,18 +380,23 @@
   }
   app.addEventListener('keydown',e=>{
     if(e.target.id==='path-answer'&&e.key==='Enter'&&!e.isComposing){
-      e.preventDefault();currentRoot.querySelector('[data-month="check"]')?.click();
+      e.preventDefault();currentRoot?.querySelector('[data-month="check"],[data-month="gro-check"]')?.click();
     }
   });
   app.addEventListener('input',e=>{
-    if(e.target.id==='path-answer'&&view==='month'&&book()?.current?.q?.input){
-      book().current.q.draft=e.target.value.slice(0,24);save();
+    if(e.target.id==='path-answer'&&view==='month'&&owner===person()&&currentRoot?.contains(e.target)){
+      const q=e.target.closest('.gro-trip')?book()?.trip?.q:book()?.current?.q;
+      if(q?.input){q.draft=e.target.value.slice(0,24);save()}
     }
   });
   app.addEventListener('click',e=>{
     const el=e.target.closest?.('[data-month]');
     if(!el||el.disabled||!app.contains(el))return;
     const a=el.dataset.month;
+    if(a.startsWith('gro-')){
+      if(view==='home'||view==='parent'||view==='month'&&owner===person()&&currentRoot?.contains(el))growth.click(el);
+      return;
+    }
     if(view==='home'&&a==='start')return begin();
     if(view==='parent'&&a==='settings')return configure();
     if(view==='parent'&&a==='sample'){
@@ -410,6 +430,15 @@
       input.value=(el.dataset.key==='back'?input.value.slice(0,-1):input.value+(input.value?el.dataset.key:el.textContent)).slice(0,24);
       input.dispatchEvent(new Event('input',{bubbles:true}));
       return;
+    }
+    if(a.startsWith('mini-')&&c.phase==='ask'&&c.q.probe){
+      const q=c.q,t=M.question(b),p=q.probe;
+      if(a==='mini-open'&&!p.done)p.open=true;
+      else if(a==='mini-back')p.open=false;
+      else if(a==='mini-pick')R.tryStep(q,t,Number(el.dataset.i));
+      else if(a==='mini-next')R.next(q,t);
+      else return;
+      save();return showLesson();
     }
     if(a==='hint'&&c.phase==='ask'){
       const q=c.q;q.hintLevel=q.help?Math.min(3,(q.hintLevel||1)+1):1;
@@ -454,7 +483,7 @@
   }
   function panel(){
     const b=validBook();
-    if(!b)return '<p>学習記録を読み込めません。バックアップをご確認ください。</p>';
+    if(!b)return '<section class="panel mb-report"><p>学習記録を読み込めません。バックアップをご確認ください。</p>'+GardenFilePanel.html()+'</section>';
     const date=todayKey(),r=M.report(b,date),p=M.progress(b);
     const c=b.current||M.outline(b,date);
 
@@ -468,7 +497,7 @@
       return '<li><b>'+names[k]+'</b><span>'+(!on?'―':bands[b.levels[k]])+'</span><small>'+info+'</small>'+
         (on?'<progress max="1" value="'+M.progressShare(b,k)+'" aria-label="'+names[k]+'の進み具合"></progress><small>'+passed+' / '+list.length+'テーマ確認済み</small>':'')+'</li>';
     }).join('');
-    return '<section class="panel mb-report"><h2>'+esc(gardenName())+'の学習記録</h2>'+
+    return '<section class="panel mb-report"><h2>'+esc(gardenName())+'の学習記録</h2>'+GardenFilePanel.link()+
       (b.recovered?'<p role="status">以前の記録に一部読めない箇所があり、確認できた分を引き継ぎました。元の記録とごほうびは残っています。</p>':'')+
       '<b>これまでに '+p.visit+'回 ・ '+b.lessons+'レッスン</b>'+
       '<p>次は '+names[c.kind]+'「'+esc(c.title)+'」</p>'+
@@ -480,9 +509,9 @@
       opt('auto','算数か国語が小3から自動で開始',b.mode)+opt('five','今から含める',b.mode)+opt('three','お休みする',b.mode)+'</select></label>'+
       button('settings','この設定を保存')+
       '<p>月20回ほどで約1か月分を想定しています。実際の進みは理解度で変わります。学年は収録教材の目安で、学校の全範囲や学力を認定するものではありません。従来の5問練習の設定とは別です。</p></details>'+
-      '<p id="mb-status" role="status"></p>'+
+      '<p id="mb-status" role="status"></p>'+GardenFilePanel.html()+growth.panel(b)+
       '<details><summary>テーマごとの確認状況</summary>'+
-      '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて確認した学年に戻した場合も、別の日に復習してから次へ進みます。英語の文字入力は見本を写す練習です。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+
+      '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて確認した学年に戻した場合も、別の日に復習してから次へ進みます。計算、かな・漢字の読み、英単語のつづりなどは、慣れると少しずつ自分で入力します。これらのテーマは別々の日に2回以上、自力で入力できてから確認済みにします。英語のお手本を写した解答は練習として記録します。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+
       [...new Set([...Object.keys(b.memory),...Object.keys(b.records).filter(id=>b.records[id].prior)])].map(id=>{
         const m=b.memory[id]||{},rec=b.records[id];
         return '<p>'+names[M.byId[id].k]+' ・ '+T[id].title+'　'+(rec?.prior&&!rec.days?'前の記録あり・たしかめ待ち':rec?.misses>=3?'一緒に確認':m.needsHelp?'もう一度':
@@ -497,9 +526,11 @@
     if(report?.prepend){
       const back=app.querySelector('[onclick="home()"]');
       if(back)report.prepend(back);
+      GardenFilePanel.bind(report);
       window.scrollTo?.(0,0);
     }
   };
+  const growth=GardenGrowthUI({openPage,button,title,back,validBook,voiceOn,clock,counting,tapObject,entryPad,ico,names});
   document.querySelector('#parent').onclick=parents;
   if(view==='home')home();
 })();

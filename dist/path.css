@@ -310,3 +310,116 @@ button.mb-object.marked{opacity:1;background:#e0f4d4;border-color:#6eab65;box-sh
   .unit-audio>div{margin:6px auto}
   .unit-audio .mb-choice,.unit-audio .mb-soft{min-height:46px;padding-block:7px}
 }
+
+/* Short forest trips and individual beds */
+.gro-links,.gro-tabs,.gro-track,.gro-hero{display:flex;align-items:center;justify-content:center;gap:8px}
+.gro-links{margin:3px auto;flex-wrap:wrap}
+.gro-links button.gro-link,.rw .gro-links button.gro-link,button.gro-quiet{
+  background:transparent;color:#33654a;font-size:15px;font-weight:700;padding:7px 10px;
+  border:0;box-shadow:none;border-radius:12px;line-height:1.4;min-height:44px;touch-action:manipulation}
+.gro-links button.gro-link,.rw .gro-links button.gro-link{background:#eff6e9;border:1px solid #d6e6ce}
+button.gro-quiet{text-decoration:underline;text-underline-offset:4px}
+.gro-hero{text-align:left;gap:14px;margin:0 -4px 12px}
+.gro-hero h1{font-size:clamp(17px,4vw,26px);margin:0}
+.gro-hero p,.gro-caption{font-size:clamp(13px,3.5vw,16px);margin:5px 0;line-height:1.7;color:#4a6754}
+.gro-hero .mb-teacher,.gro-result .mb-teacher{width:clamp(60px,17vw,108px);flex:none;margin:0}
+.gro-tabs{margin:8px auto 18px;gap:5px;border-bottom:2px solid #c3ddbd}
+.gro-tab{display:grid;justify-items:center;align-items:center;min-width:0;flex:1;max-width:130px;color:#4e675a;background:transparent;border-radius:13px 13px 0 0;padding:8px 0;font-size:clamp(12px,3vw,17px)}
+.gro-tab[aria-pressed=true]{background:#dcf0ce;color:#22492c;box-shadow:inset 0 -4px #528655}
+.gro-tab i{display:grid;place-items:center;width:26px;height:28px;margin-bottom:3px}
+.gro-tab svg{width:100%}
+.gro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px auto 18px}
+.gro-field{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;min-height:54px;background:#f5f9ec;border:1px solid #c9dfba;border-radius:15px;color:#28563f;font-size:clamp(15px,3.5vw,19px);text-align:left;line-height:1.35}
+.gro-field span{color:#639575;font-size:22px}
+.gro-track{margin:8px auto 14px;gap:5px}
+.gro-track i{height:8px;max-width:50px;flex:1;background:#e5ecdf;border-radius:9px}
+.gro-track .here{background:#e6a446}
+.gro-track .done{background:#539052}
+.gro-start{background:#eaf4dc;border-radius:18px;padding:15px}
+.gro-start strong{display:block;font-size:21px}
+.gro-result .gro-caption{margin:15px 0}
+.gro-result .mb-teacher{display:block;margin:auto}
+.gro-report .gro-quiet{font-size:14px}
+@media(max-width:430px){
+ .gro-grid{gap:8px}
+ .gro-field{padding:8px;font-size:14px}
+ .gro-hero{gap:6px}
+ .gro-links button.gro-link,.rw .gro-links button.gro-link{font-size:13px;padding:6px 8px}
+}
+
+
+.gro-legend{display:flex;justify-content:center;max-width:420px;margin:12px auto;text-align:center}
+.gro-legend span{display:grid;justify-items:center;width:20%;color:#386849;font-weight:700;font-size:clamp(12px,3vw,16px)}
+.gro-legend svg{display:block;width:90%;max-width:62px}
+.gro-garden .gro-tabs{margin:18px 0 12px}
+.gro-choose{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.gro-choose .gro-tag{padding:6px 10px;background:#f3f5ec;color:#355646;min-height:44px;line-height:1.3;font-size:clamp(13px,3vw,16px);border:1px solid #dfe6d5}
+.gro-choose .gro-tag[aria-pressed=true]{background:#326c50;color:#fff;border-color:#326c50}
+.gro-bed-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;font-weight:bold;font-size:18px;margin:20px 0 9px}
+.gro-bed-title small{font-size:14px;color:#4d6352}
+.gro-bed{text-align:left;background:#f5f8eb;border:1px solid #dbe6ce;margin:8px 0;border-radius:16px}
+.gro-bed summary,.gro-report summary{padding:11px;font-size:16px;min-height:46px;color:#31553f;cursor:pointer;font-weight:700}
+.gro-bed ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));padding:0 10px 10px;margin:0;gap:8px}
+.gro-plant{display:flex;gap:10px;align-items:center;border-radius:14px;background:#fffdf6;padding:8px;line-height:1.45;font-size:15px}
+.gro-plant i{width:54px;flex:none}
+.gro-plant svg,.gro-plant small{display:block}
+.gro-plant small{color:#507155;font-size:13px;margin-top:2px}
+.gro-report ul{padding-left:18px}
+.gro-report li{margin:4px 0}
+
+
+.path-try{align-items:center}
+.path-try strong{font-size:18px;white-space:nowrap}
+.path-pad.pad-last .path-key.erase{grid-column:span 1}
+.path-pad .path-key{font-family:inherit}
+
+.mb-choice>svg{display:block;max-width:100%;height:auto;margin:auto}
+
+.mini-offer{margin:4px 0 14px}
+.mini-offer .mb-soft{background:#fff2d4;color:#7b4d15;border:1px solid #eaca92;min-height:44px;font-size:16px}
+.mini-lesson{margin:8px 0 12px;padding:12px;background:#fffae8;border-radius:16px;border:1px solid #ead4a6}
+.mini-lesson small{color:#836129;font-weight:bold}
+.mini-lesson strong{display:block;margin:3px 0 9px;font-size:20px;line-height:1.45}
+.mini-lesson .mb-choice{min-height:48px;font-size:19px;padding:8px}
+.mini-lesson .mb-soft,.mini-lesson .gro-quiet{margin-top:9px}
+
+
+.gro-exam{margin:9px auto 15px;max-width:460px}
+.gro-exam .gro-ticket,.rw .gro-exam .gro-ticket{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:clamp(14px,3.6vw,19px);background:#fff1c6;border:2px solid #efd397;color:#704317;padding:9px 6px;border-radius:19px;box-shadow:0 3px #ead1a2}
+.gro-ticket small{font-size:13px;background:#fffaf0;border-radius:12px;padding:3px 7px;white-space:nowrap}
+.gro-ticket i{display:block;width:28px;flex:none}
+.gro-ticket svg,.gro-star svg{display:block;width:100%}
+.gro-star{width:105px;margin:auto}
+.gro-trip .tutor-hint{margin:8px 0 14px}
+
+
+#storageWarning:empty{display:none}
+#storageWarning:not(:empty){border-radius:12px;background:#fff1cd;padding:12px;color:#754914;line-height:1.6;margin:8px 0}
+.file-link,.file-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.file-link small,.mb-report p.file-note{font-size:14px;color:#58685e;line-height:1.65}
+#garden-files{background:#f6f9f0;border-radius:14px;overflow-wrap:anywhere;scroll-margin:12px}
+#garden-files[open]{padding:4px 12px 16px;margin:10px 0}
+#garden-files h3{font-size:18px;margin:18px 0 8px;outline:none}
+.mb-report .file-action{background:#e4f0e2;color:#1f5438;min-height:46px;font-size:15px;line-height:1.5;padding:10px 14px;max-width:100%;border:1px solid #c0d6bc;border-radius:13px;overflow-wrap:anywhere}
+.mb-report [data-file="all"],.mb-report [data-file="close"]{background:#23644b;color:#fff}
+.mb-report [data-mode="one"],.mb-report [data-mode="all"]{background:#fff8e7;color:#73451b;border-color:#e3d09b}
+.mb-report #restore{width:100%;max-width:100%;height:auto;padding:8px 0;font-size:15px;min-width:0}
+.mb-report #restore::file-selector-button{padding:10px 12px;margin-right:8px;min-height:44px;border:1px solid #99ba9d;border-radius:10px;background:white;color:#22503e;font-weight:bold}
+#file-list{display:grid;gap:6px}
+#file-preview{scroll-margin:12px}
+.file-summary article{border:1px solid #dbe5d4;padding:12px;border-radius:14px;background:#fff;margin:10px 0}
+.file-summary article p{margin:7px 0}
+#garden-files #importStatus:not(:empty){background:#fff4d8;color:#714920;border-radius:10px;padding:9px}
+.gro-gain{display:flex;align-items:center;justify-content:center;gap:9px;margin:18px auto 0;background:#f0f7e9;border-radius:15px;padding:9px 10px;color:#315b40;font-weight:700;font-size:15px;line-height:1.45;max-width:395px}
+.gro-gain svg{display:block;width:45px;flex:none}
+
+/* Two rows for digits and a last row for the clock suffixes. On small
+   portrait devices keep Help reachable without reducing tap targets. */
+.path-pad.pad-time{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-height:620px) and (orientation:portrait){
+  .mb-lesson:has(.path-pad):has(.mb-visual svg,.unit-table) .mb-meta{display:none}
+  .mb-lesson:has(.path-pad) .mb-visual svg{max-height:112px}
+  .mb-lesson:has(.path-pad) .unit-table :is(td,th){padding-block:2px;line-height:1.4}
+  .mb-lesson:has(.path-pad) h1{line-height:1.32}
+  .mb-lesson:has(.path-pad) .mb-actions .mb-soft{padding:7px 12px;min-height:44px}
+}

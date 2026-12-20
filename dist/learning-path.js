@@ -87,7 +87,7 @@
       mode:['three','five'].includes(pref.mode)?pref.mode:'auto',visits:0,lessons:0,slot:0,
       session:'',reviews:0,current:null,memory:{},week:[],records:{},recent:[]};
   }
-  const scope=(b,k)=>route[k][b.levels[k]];
+  const scope=(b,k)=>root.GardenGrowth.scope(b,k);
   const mastered=(b,id)=>!!b.records[id]?.passed;
   const finished=(b,k)=>b.levels[k]===6&&scope(b,k).every(id=>mastered(b,id));
   function valid(b){
@@ -95,6 +95,8 @@
        ![b.visits,b.lessons,b.reviews,b.slot].every(n=>integer(n)===n)||!Array.isArray(b.week)||!Array.isArray(b.recent)||
        !b.memory||!b.records||typeof b.session!=='string'||(b.session&&![schedule(b.visits,false),schedule(b.visits,true)].includes(b.session))||
        b.reviews>2||(b.slot&&!b.session)||b.slot>=progress(b).subjects.length)return false;
+    if(b.recent.some(l=>!l||!ids.has(l.id)||typeof l.date!=='string')||
+       b.week.some(e=>!e||!ids.has(e.id)||!Number.isFinite(e.day)))return false;
     if([b.records,b.memory].some(o=>typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(id=>!ids.has(id)||!o[id])))return false;
     for(const [id,m] of Object.entries(b.memory)){
       if(integer(m.cursor)!==m.cursor||!Number.isFinite(m.last)||!Number.isFinite(m.due)||
@@ -102,8 +104,10 @@
         m.recent.some(x=>integer(x)!==x||x>=T[id].size))return false;
     }
     for(const r of Object.values(b.records))if(!Array.isArray(r.samples)||r.samples.length>8||!r.samples.every(x=>x&&Number.isInteger(x.i))||!Number.isFinite(r.points))return false;
+    if(!root.GardenReview.valid(b)||!root.GardenGrowth.valid(b)||!root.GardenTrail.valid(b))return false;
     const c=b.current;
     if(!c)return true;
+    if(c.q?.input&&!['number','time','letters','kana'].includes(c.q.input))return false;
     const isTopic=id=>ids.has(id)&&byId[id].k===c.kind;
     const limit=id=>c.tutor===1?tutor.count(id):T[id].size;
     return (c.tutor==null||c.tutor===1)&&c.kind===b.session[b.slot]&&isTopic(c.id)&&Array.isArray(c.attempts)&&c.attempts.length<=c.asked&&
@@ -181,6 +185,7 @@
   function configure(b,levels,mode){
     for(const k of kinds)if(band(k,levels[k])&&b.levels[k]!==levels[k]){
       b.levels[k]=levels[k];
+      root.GardenGrowth.reset(b,k);
       if(b.rechecks)delete b.rechecks[k];
     }
     if(['auto','three','five'].includes(mode))b.mode=mode;
@@ -195,49 +200,55 @@
     return Math.round(slots*(i+1)/list.length)-Math.round(slots*i/list.length);
   }
   function due(b,k,today){
-    return Object.keys(b.memory).filter(id=>byId[id].k===k&&byId[id].g<=b.levels[k]&&
+    return Object.keys(b.memory).filter(id=>byId[id].k===k&&(byId[id].g<=b.levels[k]||b.starts?.[root.GardenGrowth.fieldOf[id]]!=null)&&
       b.memory[id].due<=today&&b.memory[id].last<today)
       .sort((a,z)=>b.memory[a].due-b.memory[z].due||b.memory[a].step-b.memory[z].step);
   }
   function outline(b,date){
     const p=progress(b),kind=p.subjects[p.slot],today=day(date),level=b.levels[kind];
     const list=scope(b,kind),todo=list.filter(id=>!mastered(b,id)),mixed=!todo.length;
+    const focus=root.GardenGrowth.pick(b,kind,today,todo);
+    if(focus)return {kind,id:focus,level:byId[focus].g,pool:[focus],mixed:false,title:T[focus].title};
     const oldest=(a,z)=>(b.records[a]?.lastDay??-1)-(b.records[z]?.lastDay??-1);
     // Revisit active topics in turn. Staying on a problem never blocks another subject.
     // Give a difficult theme a break before offering it again. It is
     // never silently passed, and the grade cannot end without it.
-    const ready=todo.filter(id=>!(b.records[id]?.misses>=4&&today-b.records[id].lastDay<4));
+    const ready=todo.filter(id=>{
+      const r=b.records[id];
+      // If the same first few themes are hard for weeks, leave room for
+      // other fields. Short prerequisite reviews remain on the normal cycle.
+      const pause=r?.misses>=4?Math.min(28,4*(r.misses-3)):0;
+      return !pause||today-r.lastDay>=pause;
+    });
     const open=(ready.length?ready:todo).slice(0,3),fresh=open.filter(id=>b.records[id]?.lastDay!==today);
     const pool=mixed?[...new Set([...due(b,kind,today),...list.slice().sort((a,z)=>(b.memory[a]?.last||0)-(b.memory[z]?.last||0))])].slice(0,4):
       [(fresh.length?fresh:open).sort(oldest)[0]];
     const id=pool[0];
-    return {kind,id,level,pool,mixed,title:mixed?'これまでの おさらい':T[id].title};
+    return {kind,id,level:mixed?level:byId[id].g,pool,mixed,title:mixed?'これまでの おさらい':T[id].title};
   }
-  const pre={carry:'fill10',borrow:'take',tens:'borrow',table:'groups',split:'table',rem:'split',remainder:'rem',divide:'split',
-    fraction:'fractionUnit',unlike:'fraction',fracDiv:'fracMul',triangle:'area',prism:'volume',share:'ratio',inverse:'proportion',
-    discount:'percent',speed:'perOne',angle:'radius',decAdd:'decimal',byDec:'timesDec',kanji1:'kanaFill',kanji2:'kanji1',
-    honor:'polite',flower5:'plant3',power6:'lamp',gov6:'constitution6'};
-  function previous(id){
-    const {k}=byId[id],list=route[k].flat();
-    return pre[id]||list[list.indexOf(id)-1];
+  function supportFor(b,l){
+    const issue=b.memory[l.id]?.issue;
+    return !l.mixed&&!issue?.resolved&&(b.records[l.id]?.misses>=2||!!issue?.pre||issue?.count>=2);
   }
   function start(b,date){
     if(b.current)return;
     b.session||=schedule(b.visits,wide(b));
     const l=outline(b,date),today=day(date),small=l.level===0,r=b.records[l.id];
-    const support=!l.mixed&&r?.misses>=2,earlier=support&&previous(l.id);
+    if(b.priority)delete b.priority[l.kind];
+    const support=supportFor(b,l),earlier=support&&root.GardenReview.prior(b,l.id);
     // Spread up to two reviews across the visit. With three lessons, rotate
     // priority so the last subject also gets a turn. Reserve help first.
     const later=[...b.session.slice(b.slot+1)].map((kind,i)=>outline({...b,slot:b.slot+i+1},date));
-    const reserve=later.filter(x=>!x.mixed&&b.records[x.id]?.misses>=2&&previous(x.id)).length;
+    const reserve=later.filter(x=>supportFor(b,x)&&root.GardenReview.prior(b,x.id)).length;
     const skip=!support&&b.session.length===3&&b.slot===Math.floor(b.visits/2)%3&&
-      later.filter(x=>!x.mixed&&(b.records[x.id]?.misses>=2||due(b,x.kind,today).some(id=>id!==x.id))).length>=2-b.reviews;
+      later.filter(x=>!x.mixed&&(supportFor(b,x)||due(b,x.kind,today).some(id=>id!==x.id))).length>=2-b.reviews;
     const limit=Math.min(later.length?1:2,Math.max(0,2-b.reviews-(support?0:reserve)));
     const reviews=l.mixed||skip?[]:[...new Set([earlier,...due(b,l.kind,today)])]
       .filter(id=>id&&id!==l.id).slice(0,limit);
     b.reviews+=reviews.length;
     const guide=!l.mixed&&(support||(!r?.prior&&!r?.days)||!!b.memory[l.id]?.needsHelp);
     b.current={...l,tutor:1,phase:'ask',guide,reviews,n:0,independent:0,streak:0,asked:0,attempts:[],
+      firstStage:root.GardenGrowth.stage(b,l.id),
       support:!!support,bridge:earlier||null,min:small?3:4,max:small?4:5,checks:0,passed:0};
     prepare(b);
   }
@@ -272,6 +283,7 @@
       const missed=pool.filter(i=>retry.includes(i));
       if(missed.length)pool=missed;
     }
+    pool=root.GardenReview.similar(id,b.memory[id]?.issue,pool);
     const varied=pool.filter(i=>topic.make(i).answer!==last);
     const picks=varied.length?varied:pool;
     // Don't immediately ask for a verbatim copy of a demonstrated card.
@@ -279,16 +291,11 @@
     const candidates=c.tutor&&!c.asked&&!review&&picks.length>1&&picks.includes(sample)?picks.filter(i=>i!==sample):picks;
     const index=candidates[Math.floor(Math.random()*candidates.length)];
     c.q={id,index,review,wrong:[],help:false,seed:Math.floor(Math.random()*0x100000000)};
-    // Later encounters start with numeric entry or copying an English model.
-    const a=topic.make(index).answer;
-    if(!review&&!c.mixed&&!c.legacy&&c.asked===0){
-      if(b.records[id]?.days&&c.level>=3&&c.kind==='m'&&/^\d{1,5}(\.\d{1,3})?$/.test(a))c.q.input='number';
-      if(c.kind==='e'&&id.startsWith('enSpelling'))c.q.input='letters';
-    }
+    root.GardenAnswers.prepare(b,c,c.q);
     c.phase='ask';
   }
-  function question(b) {
-    const q=b.current.q,task=b.current.tutor?tutor.task(q.id,q.index):T[q.id].make(q.index);
+  function question(b,story) {
+    const q=b.current.q,task=story||(b.current.tutor?tutor.task(q.id,q.index):T[q.id].make(q.index));
     let seed=q.seed>>>0;
     const choices=task.choices.slice();
     for(let i=choices.length-1;i>0;i--){
@@ -347,6 +354,9 @@
     }else if(!Number.isFinite(m.due)){
       m.origin=today;m.step=0;m.due=today+1;
     }
+    root.GardenReview.record(m,q,ok,today);
+    root.GardenAnswers.record(m,q,ok,today);
+    root.GardenGrowth.record(b,q,ok,today,applied);
     m.last=today;
     b.week=b.week.filter(e=>e&&ids.has(e.id)&&e.day>=today-6&&e.day<=today);
     b.week.push({id,i:q.index,day:today,ok,delayed});
@@ -359,19 +369,23 @@
     const q=c.q,t=question(b);
     if(q.input&&!q.help){
       if(typeof i!=='string'||!i.trim())return false;
-      if(i.normalize('NFKC').trim().toLowerCase()!==t.answer.normalize('NFKC').toLowerCase()){q.help=true;q.tried=true;return false}
+      if(!root.GardenAnswers.matches(q,t,i)){
+        root.GardenReview.notice(q,t,i);
+        q.help=true;q.tried=true;delete q.draft;return false;
+      }
       i=t.choices.indexOf(t.answer);
     }
     if(!Number.isInteger(i)||!t.choices[i]||q.wrong.includes(i))return false;
     if(t.choices[i]!==t.answer){
+      root.GardenReview.notice(q,t,t.choices[i]);
       q.wrong.push(i);q.help=true;
       if(!t.applied&&q.id==='tens'&&Number(t.choices[i])===Number(t.answer)+10)q.note='ten';
       if(!t.applied&&q.id==='area'&&Number.parseInt(t.choices[i])===2*(2+q.index%5+3+Math.floor(q.index/5)))q.note='border';
       return false;
     }
-    const ok=!q.help&&!q.wrong.length&&unhurried;
+    const ok=!q.help&&!q.wrong.length&&unhurried&&!root.GardenAnswers.model(q);
     q.ok=ok;c.n++;
-    if(!q.review)c.attempts.push({id:q.id,i:q.index,ok,day:day(date),binary:t.choices.length<3});
+    if(!q.review)c.attempts.push({id:q.id,i:q.index,ok,...(q.input&&!root.GardenAnswers.model(q)?{entry:true}:{}),day:day(date),binary:t.choices.length<3});
     if(!q.review){c.asked++;c.streak=ok?c.streak+1:0}
     if(ok)c.independent++;
     if(evidence(b,q,ok,date)){c.checks++;if(ok)c.passed++}
@@ -392,7 +406,7 @@
       r.last=today;
       if(!c.attempts.every(a=>a.ok)){r.days=0;r.clean=0;return false}
       r.days++;r.clean+=c.attempts.filter(a=>!a.binary).length;
-      if(r.days>=2&&r.clean>=4){b.levels[k]++;delete b.rechecks[k]}
+      if(r.days>=2&&r.clean>=4){b.levels[k]++;root.GardenGrowth.align(b,k);delete b.rechecks[k]}
       return false;
     }
     const r=record(b,c.id);
@@ -403,7 +417,8 @@
     const clean=c.attempts.filter(a=>a.ok).length,rate=clean/c.attempts.length;
     r.samples=r.samples.concat(c.attempts.map(a=>({...a,day:today}))).slice(-8);
     const binary=r.samples.some(a=>a.binary);
-    const enough=rate>=(binary ? .75 : .6);
+    const failedEntry=(b.memory[c.id]?.skill?.errors>0||r.days>=2)&&c.attempts.some(a=>a.entry)&&!c.attempts.some(a=>a.entry&&a.ok);
+    const enough=!failedEntry&&rate>=(binary ? .75 : .6);
     r.misses=enough?0:integer(r.misses)+1;
     r.perfect=rate===1?integer(r.perfect)+1:0;
     const need=target(b,c.id);
@@ -415,6 +430,7 @@
     const multiDay=new Set(successes.map(a=>a.day)).size>1;
     const proof=trials.length===(binary?8:5)&&correct.length>=(binary?7:4)&&varied&&multiDay;
     if(!proof||rate<.75||!c.attempts.at(-1).ok||r.passed)return false;
+    if(!root.GardenAnswers.demonstrated(b,c))return false;
     // Do not let accelerated progress skip unseen reading cards or vocabulary.
     if((c.id.startsWith('kanjiSet')||c.id.startsWith('wordEN_')||c.id.startsWith('alphabet')||c.id.startsWith('atlas4_'))&&integer(b.memory[c.id]?.cursor)<T[c.id].size)return false;
     // Small banks and prior skills can pass after two perfect days.
@@ -423,7 +439,9 @@
     if(r.points<need&&!quick)return false;
     r.passed=true;
     const k=c.kind;
-    if(c.level===b.levels[k]&&scope(b,k).every(id=>mastered(b,id))&&b.levels[k]<6)b.levels[k]++;
+    if(scope(b,k).includes(c.id)&&scope(b,k).every(id=>mastered(b,id))&&b.levels[k]<6){
+      b.levels[k]++;root.GardenGrowth.align(b,k);
+    }
     return true;
   }
   function conclude(b,date){
@@ -436,7 +454,8 @@
     b.current=null;b.slot++;
     const end=b.slot===b.session.length;
     if(end){b.visits++;b.session='';b.slot=0;b.reviews=0}
-    return {end,visit:b.visits+(end?0:1),passed,milestone:end&&b.visits%20===0};
+    const grown=!c.mixed&&root.GardenGrowth.stage(b,c.id)>c.firstStage?c.id:null;
+    return {end,visit:b.visits+(end?0:1),passed,milestone:end&&b.visits%20===0,grown};
   }
   function next(b){
     const c=b.current;
