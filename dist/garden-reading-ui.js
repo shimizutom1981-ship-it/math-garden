@@ -223,7 +223,7 @@
       if(a==='album'){allowDelete=-1;afterPost=false;return album()}
       if(a==='publish'){
         if(!R.finish(s,key,mood,todayKey()))return;
-        afterPost=true;allowDelete=-1;commit();return album();
+        afterPost=true;allowDelete=-1;commit(true);return album();
       }
       if(a==='confirm'){afterPost=false;allowDelete=Number(v);return album()}
       if(a==='keep'){allowDelete=-1;return album()}

@@ -283,7 +283,7 @@
       if(action==='finish'&&mode==='check'&&page.lines.length){
         const k=write?page.key:page.key+page.at,a=write?s.chars:s.checked;
         if(!a.includes(k))a.push(k);
-        done=true;ctx.commit();
+        done=true;ctx.commit(true);
       }
       update();
     }

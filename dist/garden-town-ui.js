@@ -84,7 +84,7 @@
       }
       const k=s.plan;
       if(!T.place(s,i))return;
-      commit();
+      commit(true);
       render(T.buildings[k][0]+'が できた！',scene()+tip(1,T.buildings[k][2])+
         `<div class="lab-row">${B('build',T.built(s)===6?'ならびを 見る':'つぎの おねがい →','main')}${B('city','町へ')}</div>`,'city','← 町へ');
     }

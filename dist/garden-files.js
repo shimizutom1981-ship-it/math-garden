@@ -251,9 +251,13 @@
       refresh();parents();
       throw error;
     }
+    // A reload immediately after import can cancel the debounced daily copy.
+    // Include any migrations the freshly rendered profile just committed.
     const status=document.querySelector('#importStatus');
-    if(status)status.textContent='記録を読み込みました。';
     const panel=document.querySelector('#garden-files');
+    if(status)status.textContent='端末内の控えを更新しています。';
+    flush();await writing;
+    if(status)status.textContent='記録を読み込みました。'+(unavailable?'自動の控えを使えないので、ファイルを保管してください。':'');
     if(panel){panel.open=true;panel.scrollIntoView?.({block:'start'})}
     try{localStorage.removeItem('kazunoniwa-last-export')}catch{}
     return true;

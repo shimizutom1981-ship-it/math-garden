@@ -84,11 +84,13 @@
       const ctx={id,v,state,actor,tip,icon,button,voiceOn,quiet,
         lesson,live:()=>same()&&live(),box:()=>same()?box:null,
         render:(...args)=>{if(same())page(...args)},
-        commit(){
+        commit(checkpoint=false){
           if(!same()||!part.valid(state))return false;
           child.studio??={version:1};
           child.studio[part.id]=state;
-          return save();
+          const saved=save();
+          if(saved&&checkpoint)root.GardenFiles.flush();
+          return saved;
         }};
       token.controller=part.mount(ctx);
       token.controller.start();

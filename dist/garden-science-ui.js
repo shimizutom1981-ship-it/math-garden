@@ -49,7 +49,7 @@
         el.innerHTML=tip(3,'もうすこし！ '+t.goals[page][0]);
         el.scrollIntoView({block:'nearest'});return;
       }
-      commit();
+      commit(true);
       const n=Q.next(s,id),got=n===3;
       el.innerHTML=tip(3,'はっけん！ '+t.goals[page][3])+
         (got?`<b class="sc-gift">🎁 ${t.gift}が 町に ${before===3?'あるよ':'とどいたよ'}！</b>`:'')+

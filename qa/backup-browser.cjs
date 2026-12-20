@@ -49,6 +49,25 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
       person().name='はな';person().flowers=52;
       data.profiles[1].name='つき';
       person().sampleHistory='あ'.repeat(395000);
+
+      const ink=GardenInk.blank(),reading=GardenReading.blank(),english=GardenEnglish.blank(),
+        science=GardenScience.blank(),town=GardenTown.blank();
+      ink.chars=['木','あ'];ink.checked=['add0'];
+      const lines=[GardenInk.encode('p',1,[[165,200],[200,220],[582,613]])];
+      ink.pages.write={key:'山',at:0,lines};
+      ink.pages.math={key:'add',at:3,lines};ink.pages.free={key:'free',at:0,lines};
+      GardenReading.begin(reading,'bell1');GardenReading.next(reading);
+      GardenReading.put(reading,'note','ファイル用の作品本文');GardenReading.finish(reading,'note',1,todayKey());
+      GardenReading.put(reading,'letter','非表示の下書き 🌷 <img src=x>');
+      GardenEnglish.begin(english,'walk1');GardenEnglish.answer(english,1,true);GardenEnglish.mark(english,true);
+      GardenEnglish.input(GardenEnglish.begin(english,'spell1'),'ca');
+      GardenScience.begin(science,'shadow',2);GardenScience.set(science,0,4);GardenScience.keep(science);
+      GardenTown.solve(town,'trip',47,0);GardenTown.solve(town,'map',14,14);
+      GardenTown.choose(town,'school');GardenTown.place(town,5);GardenTown.produce(town,'fish',0,0);
+      person().studio={version:1,ink,reading,english,science,town};
+      data.profiles[1].studio={version:1,reading:GardenReading.blank()};
+      GardenReading.put(data.profiles[1].studio.reading,'note','ほかの子の下書き');
+      for(const mod of new Set(GardenStudio.types.values()))if(!mod.valid(person().studio[mod.id]))throw Error('atelier '+mod.id);
       GardenGrowth.setStart(b,'clock',1);LearningPath.start(b,todayKey());
       GardenTrail.place(b,'plus');
       save();
@@ -59,6 +78,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     assert.ok(single.length>1000000);
     assert.equal(JSON.parse(single).profiles.length,1);
     assert.ok(!single.toString().includes('つき'));
+    assert.ok(!single.toString().includes('ほかの子の下書き'));
+    assert.ok(all.toString().includes('ほかの子の下書き'));
+    assert.doesNotMatch(single.toString(),/blob:|audio\/(webm|mpeg)|base64,/);
+    const sample=JSON.parse(single).profiles[0].studio;
+    const brokenStudio=JSON.parse(single);
+    brokenStudio.profiles[0].studio.ink.pages.write.lines[0]='oops';
     assert.equal(JSON.parse(all).profiles.length,2);
     const adult=await family();
     await adult.evaluate(()=>{person().name='今の子';person().flowers=9;data.profiles[1].name='きょうだい';save()});
@@ -67,11 +92,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     await preview(adult,all);
     assert.equal(await raw(adult),original);
     assert.equal(await adult.locator('.file-summary article').count(),2);
+    const output=await adult.locator('.file-summary').innerText();
+    for(const word of ['手書き 3ページ','下書き 1件','漢字 1字','聞く 1 / 1問','話す練習 1回','理科の実験','旅 1 / 47'])assert.ok(output.includes(word),word);
+    assert.doesNotMatch(output,/ほかの子の下書き|非表示の下書き|ファイル用の作品本文/);
+    assert.equal(await adult.locator('.file-summary img[src="x"]').count(),0);
     await shot(adult,'preview');
     await apply(adult,'one',false);assert.equal(await raw(adult),original);
     await adult.locator(file('close')).click();
     await adult.locator(file('open')).click();
-    for(const buffer of [Buffer.from('bad JSON'),Buffer.from('{"version":1,"profiles":[]}'),Buffer.from('{"__proto__":{}}'),
+    for(const buffer of [Buffer.from('bad JSON'),Buffer.from(JSON.stringify(brokenStudio)),Buffer.from('{"version":1,"profiles":[]}'),Buffer.from('{"__proto__":{}}'),
       Buffer.from(JSON.stringify({...JSON.parse(single),profiles:[{...JSON.parse(single).profiles[0],learningPath:{v:3}}]})),Buffer.alloc(8*1024*1024+1)]){
       await read(adult,buffer);
       await adult.locator('#importStatus').filter({hasText:'読み込めませんでした'}).waitFor();
@@ -86,7 +115,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     assert.equal(await adult.locator('[data-mode="all"]').count(),0);
     await apply(adult,'one');
     const one=await profiles(adult);
-    assert.equal(one[0].flowers,52);
+    assert.equal(one[0].flowers,52);assert.deepEqual(one[0].studio,sample);
     assert.equal(one[0].learningPath.trip.key,'plus');
     assert.equal(one[0].learningPath.current.id,'hour');
     assert.deepEqual(one[1],JSON.parse(original).profiles[1]);
@@ -97,13 +126,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     assert.equal((await profiles(adult))[0].flowers,9);
     await preview(adult,single);await apply(adult,'add');
     const added=await profiles(adult);
-    assert.equal(added.length,3);assert.equal(added[0].name,'今の子');
+    assert.deepEqual(added[2].studio,sample);assert.equal(added.length,3);assert.equal(added[0].name,'今の子');
     assert.equal(added[1].name,'きょうだい');assert.equal(added[2].name,'はな');
     await preview(adult,all);await apply(adult,'all');
     assert.equal((await profiles(adult))[1].name,'つき');
     await adult.reload();await adult.locator('.profile-button').first().click();
     assert.equal((await profiles(adult))[0].name,'はな');
     assert.equal(await adult.evaluate(()=>GardenTrail.valid(person().learningPath)),true);
+    assert.deepEqual((await profiles(adult))[0].studio,sample);
+    assert.deepEqual((await profiles(adult))[1].studio,JSON.parse(all).profiles[1].studio);
+    const copy=await adult.evaluate(async()=>{
+      const rows=await GardenFiles.copies();
+      return JSON.parse(rows.find(row=>!row.before).raw).profiles[0].studio;
+    });
+    assert.deepEqual(copy,sample);
+    console.log('PASS private studio inventory, full child/family transfer, drafts, audio counters, malformed ink, daily checkpoint');
     const slots=await adult.evaluate(async()=>{
       const real=todayKey;
       for(let i=1;i<=12;i++){
