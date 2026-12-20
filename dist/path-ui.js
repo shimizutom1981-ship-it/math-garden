@@ -52,7 +52,7 @@
     // Preserve DOM order and listeners, including the old 5-question sessions.
     while(land.nextElementSibling)more.append(land.nextElementSibling);
     while(scene.nextElementSibling)more.append(scene.nextElementSibling);
-    land.insertAdjacentHTML('afterend',control(b));
+    land.insertAdjacentHTML('afterend',control(b)+growth.invite(b));
     scene.after(more);
     scene.setAttribute('aria-label','きょうの がくしゅう');
     // Both shortcuts also exist in the garden menu. Only show a ready reward.
@@ -377,6 +377,10 @@
     const el=e.target.closest?.('[data-month]');
     if(!el||el.disabled||!app.contains(el))return;
     const a=el.dataset.month;
+    if(a.startsWith('gro-')){
+      if(view==='home'||view==='parent'||view==='month'&&owner===person()&&currentRoot?.contains(el))growth.click(el);
+      return;
+    }
     if(view==='home'&&a==='start')return begin();
     if(view==='parent'&&a==='settings')return configure();
     if(view==='parent'&&a==='sample'){
@@ -480,7 +484,7 @@
       opt('auto','算数か国語が小3から自動で開始',b.mode)+opt('five','今から含める',b.mode)+opt('three','お休みする',b.mode)+'</select></label>'+
       button('settings','この設定を保存')+
       '<p>月20回ほどで約1か月分を想定しています。実際の進みは理解度で変わります。学年は収録教材の目安で、学校の全範囲や学力を認定するものではありません。従来の5問練習の設定とは別です。</p></details>'+
-      '<p id="mb-status" role="status"></p>'+
+      '<p id="mb-status" role="status"></p>'+growth.panel(b)+
       '<details><summary>テーマごとの確認状況</summary>'+
       '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて確認した学年に戻した場合も、別の日に復習してから次へ進みます。英語の文字入力は見本を写す練習です。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+
       [...new Set([...Object.keys(b.memory),...Object.keys(b.records).filter(id=>b.records[id].prior)])].map(id=>{
@@ -500,6 +504,7 @@
       window.scrollTo?.(0,0);
     }
   };
+  const growth=GardenGrowthUI({openPage,button,title,back,validBook,voiceOn,clock,counting,tapObject,entryPad,ico,names});
   document.querySelector('#parent').onclick=parents;
   if(view==='home')home();
 })();

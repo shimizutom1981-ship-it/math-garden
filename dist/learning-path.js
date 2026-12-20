@@ -87,7 +87,7 @@
       mode:['three','five'].includes(pref.mode)?pref.mode:'auto',visits:0,lessons:0,slot:0,
       session:'',reviews:0,current:null,memory:{},week:[],records:{},recent:[]};
   }
-  const scope=(b,k)=>route[k][b.levels[k]];
+  const scope=(b,k)=>root.GardenGrowth.scope(b,k);
   const mastered=(b,id)=>!!b.records[id]?.passed;
   const finished=(b,k)=>b.levels[k]===6&&scope(b,k).every(id=>mastered(b,id));
   function valid(b){
@@ -102,6 +102,7 @@
         m.recent.some(x=>integer(x)!==x||x>=T[id].size))return false;
     }
     for(const r of Object.values(b.records))if(!Array.isArray(r.samples)||r.samples.length>8||!r.samples.every(x=>x&&Number.isInteger(x.i))||!Number.isFinite(r.points))return false;
+    if(!root.GardenGrowth.valid(b)||!root.GardenTrail.valid(b))return false;
     const c=b.current;
     if(!c)return true;
     const isTopic=id=>ids.has(id)&&byId[id].k===c.kind;
@@ -181,6 +182,7 @@
   function configure(b,levels,mode){
     for(const k of kinds)if(band(k,levels[k])&&b.levels[k]!==levels[k]){
       b.levels[k]=levels[k];
+      root.GardenGrowth.reset(b,k);
       if(b.rechecks)delete b.rechecks[k];
     }
     if(['auto','three','five'].includes(mode))b.mode=mode;
@@ -195,13 +197,15 @@
     return Math.round(slots*(i+1)/list.length)-Math.round(slots*i/list.length);
   }
   function due(b,k,today){
-    return Object.keys(b.memory).filter(id=>byId[id].k===k&&byId[id].g<=b.levels[k]&&
+    return Object.keys(b.memory).filter(id=>byId[id].k===k&&(byId[id].g<=b.levels[k]||b.starts?.[root.GardenGrowth.fieldOf[id]]!=null)&&
       b.memory[id].due<=today&&b.memory[id].last<today)
       .sort((a,z)=>b.memory[a].due-b.memory[z].due||b.memory[a].step-b.memory[z].step);
   }
   function outline(b,date){
     const p=progress(b),kind=p.subjects[p.slot],today=day(date),level=b.levels[kind];
     const list=scope(b,kind),todo=list.filter(id=>!mastered(b,id)),mixed=!todo.length;
+    const focus=root.GardenGrowth.pick(b,kind,today,todo);
+    if(focus)return {kind,id:focus,level:byId[focus].g,pool:[focus],mixed:false,title:T[focus].title};
     const oldest=(a,z)=>(b.records[a]?.lastDay??-1)-(b.records[z]?.lastDay??-1);
     // Revisit active topics in turn. Staying on a problem never blocks another subject.
     // Give a difficult theme a break before offering it again. It is
@@ -211,7 +215,7 @@
     const pool=mixed?[...new Set([...due(b,kind,today),...list.slice().sort((a,z)=>(b.memory[a]?.last||0)-(b.memory[z]?.last||0))])].slice(0,4):
       [(fresh.length?fresh:open).sort(oldest)[0]];
     const id=pool[0];
-    return {kind,id,level,pool,mixed,title:mixed?'これまでの おさらい':T[id].title};
+    return {kind,id,level:mixed?level:byId[id].g,pool,mixed,title:mixed?'これまでの おさらい':T[id].title};
   }
   const pre={carry:'fill10',borrow:'take',tens:'borrow',table:'groups',split:'table',rem:'split',remainder:'rem',divide:'split',
     fraction:'fractionUnit',unlike:'fraction',fracDiv:'fracMul',triangle:'area',prism:'volume',share:'ratio',inverse:'proportion',
@@ -225,6 +229,7 @@
     if(b.current)return;
     b.session||=schedule(b.visits,wide(b));
     const l=outline(b,date),today=day(date),small=l.level===0,r=b.records[l.id];
+    if(b.priority)delete b.priority[l.kind];
     const support=!l.mixed&&r?.misses>=2,earlier=support&&previous(l.id);
     // Spread up to two reviews across the visit. With three lessons, rotate
     // priority so the last subject also gets a turn. Reserve help first.
@@ -392,7 +397,7 @@
       r.last=today;
       if(!c.attempts.every(a=>a.ok)){r.days=0;r.clean=0;return false}
       r.days++;r.clean+=c.attempts.filter(a=>!a.binary).length;
-      if(r.days>=2&&r.clean>=4){b.levels[k]++;delete b.rechecks[k]}
+      if(r.days>=2&&r.clean>=4){b.levels[k]++;root.GardenGrowth.align(b,k);delete b.rechecks[k]}
       return false;
     }
     const r=record(b,c.id);
@@ -423,7 +428,9 @@
     if(r.points<need&&!quick)return false;
     r.passed=true;
     const k=c.kind;
-    if(c.level===b.levels[k]&&scope(b,k).every(id=>mastered(b,id))&&b.levels[k]<6)b.levels[k]++;
+    if(scope(b,k).includes(c.id)&&scope(b,k).every(id=>mastered(b,id))&&b.levels[k]<6){
+      b.levels[k]++;root.GardenGrowth.align(b,k);
+    }
     return true;
   }
   function conclude(b,date){

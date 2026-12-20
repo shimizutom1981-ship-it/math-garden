@@ -310,3 +310,40 @@ button.mb-object.marked{opacity:1;background:#e0f4d4;border-color:#6eab65;box-sh
   .unit-audio>div{margin:6px auto}
   .unit-audio .mb-choice,.unit-audio .mb-soft{min-height:46px;padding-block:7px}
 }
+
+/* Short forest trips and individual beds */
+.gro-links,.gro-tabs,.gro-track,.gro-hero{display:flex;align-items:center;justify-content:center;gap:8px}
+.gro-links{margin:3px auto;flex-wrap:wrap}
+.gro-links button.gro-link,.rw .gro-links button.gro-link,button.gro-quiet{
+  background:transparent;color:#33654a;font-size:15px;font-weight:700;padding:7px 10px;
+  border:0;box-shadow:none;border-radius:12px;line-height:1.4;min-height:44px;touch-action:manipulation}
+.gro-links button.gro-link,.rw .gro-links button.gro-link{background:#eff6e9;border:1px solid #d6e6ce}
+button.gro-quiet{text-decoration:underline;text-underline-offset:4px}
+.gro-hero{text-align:left;gap:14px;margin:0 -4px 12px}
+.gro-hero h1{font-size:clamp(17px,4vw,26px);margin:0}
+.gro-hero p,.gro-caption{font-size:clamp(13px,3.5vw,16px);margin:5px 0;line-height:1.7;color:#4a6754}
+.gro-hero .mb-teacher,.gro-result .mb-teacher{width:clamp(60px,17vw,108px);flex:none;margin:0}
+.gro-tabs{margin:8px auto 18px;gap:5px;border-bottom:2px solid #c3ddbd}
+.gro-tab{display:grid;justify-items:center;align-items:center;min-width:0;flex:1;max-width:130px;color:#4e675a;background:transparent;border-radius:13px 13px 0 0;padding:8px 0;font-size:clamp(12px,3vw,17px)}
+.gro-tab[aria-pressed=true]{background:#dcf0ce;color:#22492c;box-shadow:inset 0 -4px #528655}
+.gro-tab i{display:grid;place-items:center;width:26px;height:28px;margin-bottom:3px}
+.gro-tab svg{width:100%}
+.gro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px auto 18px}
+.gro-field{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;min-height:54px;background:#f5f9ec;border:1px solid #c9dfba;border-radius:15px;color:#28563f;font-size:clamp(15px,3.5vw,19px);text-align:left;line-height:1.35}
+.gro-field span{color:#639575;font-size:22px}
+.gro-track{margin:8px auto 14px;gap:5px}
+.gro-track i{height:8px;max-width:50px;flex:1;background:#e5ecdf;border-radius:9px}
+.gro-track .here{background:#e6a446}
+.gro-track .done{background:#539052}
+.gro-start{background:#eaf4dc;border-radius:18px;padding:15px}
+.gro-start strong{display:block;font-size:21px}
+.gro-result .gro-caption{margin:15px 0}
+.gro-result .mb-teacher{display:block;margin:auto}
+.gro-report .gro-quiet{font-size:14px}
+@media(max-width:430px){
+ .gro-grid{gap:8px}
+ .gro-field{padding:8px;font-size:14px}
+ .gro-hero{gap:6px}
+ .gro-links button.gro-link,.rw .gro-links button.gro-link{font-size:13px;padding:6px 8px}
+}
+
