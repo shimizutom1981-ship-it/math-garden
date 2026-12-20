@@ -15,7 +15,7 @@
   margin-inline: auto;
 }
 </style><div class="wrap"><header><div class="brand">🌱 かずのにわ<small>LEARN AT YOUR OWN PACE</small></div><div class="tools"><select id="profile" aria-label="つかうひと"></select><button id="listeningMode" data-listening-mode onclick="setNoListening(!data.noListening)" aria-pressed="false">🔊 リスニングあり</button><button id="sound" aria-label="読み上げ切替">🔊 おと ON</button><button id="parent">おうちの方へ</button></div></header><div id="storageWarning" class="notice" role="alert"></div><main id="app"></main><footer>くらべなくて、だいじょうぶ。きみのペースで、ひとつずつ。</footer></div>
-<script src="./garden-files.js?v=3"></script>
+<script src="./garden-files.js?v=4"></script>
 <script>
 const TOPICS=[['🌱','かずを かぞえる','1〜5この かず', 'count',5],['🌷','10までの かず','6〜10こも やってみよう','count',10],['🐣','どちらが おおい？','かずを くらべよう','compare',10],['🧩','あわせて いくつ？','5までの たしざん','add',5],['🍎','のこりは いくつ？','5までの ひきざん','sub',5],['🌼','10までの たしざん','あわせて 10まで','add',10],['🍃','10までの ひきざん','へらすと いくつ？','sub',10],['🌈','20までの たしざん','10を こえる かず','add',20],['🦋','20までの ひきざん','10を またいで ひこう','sub',20],['🌳','100までの けいさん','2けたの たしざん・ひきざん','mixed',100],['🍒','かけざん','おなじ かずを あつめよう','mul',9],['🧺','わりざん','おなじ かずずつ わけよう','div',9],['🍰','ぶんすう','おなじ おおきさに わけよう','fraction',6]];
 TOPICS.push(['🧱','かずを わける・おぎなう','10・100のまとまり','mental',0],['🌉','10・100を けいゆする','まとまりを またぐ 暗算','mental',1],['🧮','かずを まとめる','じゅんばんを くふう','mental',2],['🚀','九九を ひろげる','大きな数の かけ算・わり算','mental',3],['🛒','くらしの 暗算','合計と おつり','mental',4]);
@@ -214,7 +214,13 @@ document.querySelector('#profile').onchange=e=>{data.current=Number(e.target.val
 <script src="./garden-class-ui.js?v=3"></script>
 <link rel="stylesheet" href="./garden-pace.css?v=1">
 <script src="./garden-pace-ui.js?v=1"></script>
-<script src="./path-ui.js?v=8"></script>
+<link rel="stylesheet" href="./garden-studio.css?v=1">
+<script src="./garden-studio.js?v=1"></script>
+<script src="./garden-studio-ui.js?v=1"></script>
+<link rel="stylesheet" href="./garden-ink.css?v=1">
+<script src="./garden-ink.js?v=1"></script>
+<script src="./garden-ink-ui.js?v=1"></script>
+<script src="./path-ui.js?v=9"></script>
 </html>
 
 
