@@ -42,6 +42,34 @@ run(async({p,act,tap,resize,shot,profile,state,child})=>{
   await tap('pick-page');await tap('book','shape');await tap('tool','l');await draw(20,30,80,30);
   await tap('tool','c');await draw(50,50,75,50);await shot('shapes');
   assert.equal(await p.locator('.ink-dry circle').count(),1);
+
+  // Exercise browser-generated touch and pen pointer streams in addition
+  // to mouse drawing. A cancelled stroke must not be persisted.
+  await tap('tool','p');
+  const paper=p.locator('.ink-paper');
+  await paper.scrollIntoViewIfNeeded();
+  const area=await paper.boundingBox();
+  const cdp=await p.context().newCDPSession(p);
+  const pointers=()=>p.evaluate(()=>window.qaPointers);
+  await paper.evaluate(el=>{
+    window.qaPointers=[];
+    el.addEventListener('pointerdown',e=>qaPointers.push(e.pointerType));
+  });
+  const point=x=>({x:area.x+x*area.width,y:area.y+x*.84*area.height});
+  const drag=async (type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[point(x)]:[]});
+  const lines=async()=>(await state()).ink.pages.math.lines.length;
+  const base=await lines();
+  await drag('touchStart',.15);await drag('touchMove',.42);await drag('touchCancel');
+  assert.equal(await lines(),base);
+  await drag('touchStart',.12);await drag('touchMove',.46);await drag('touchMove',.64);await drag('touchEnd');
+  assert.equal(await lines(),base+1);
+  for(const [type,x] of [['mousePressed',.19],['mouseMoved',.57],['mouseReleased',.67]]){
+    await cdp.send('Input.dispatchMouseEvent',{type,pointerType:'pen',button:'left',buttons:type==='mouseReleased'?0:1,
+      force:type==='mouseReleased'?0:.4,...point(x)});
+  }
+  assert.deepEqual(await pointers(),['touch','touch','pen']);
+  assert.equal(await lines(),base+2);
+  await cdp.detach();
   assert.equal(await profile(),baseline);
   await tap('pick-page');await tap('hub');await tap('home');
   await act('start');await act('next');await act('next');
