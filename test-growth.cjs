@@ -133,7 +133,7 @@ function finish(b,n,respond){
 }
 const failed=M.create({m:3,j:3,e:3});
 let attempts=0;
-while(failed.visits<100){
+while(failed.visits<160){
   const n=failed.visits;
   finish(failed,n,(q,t,c)=>{
     if(c.kind==='m'&&q.input){
@@ -145,11 +145,12 @@ while(failed.visits<100){
 }
 assert.ok(attempts>50);
 assert.equal(failed.levels.m,3);
+assert.ok(M.route.m[3].filter(id=>failed.records[id]).length>=12,'a few difficult skills must not block other fields');
 assert.ok(!M.route.m[3].some(id=>A.supports(id)&&M.mastered(failed,id)));
 assert.ok(failed.levels.j>3);
 assert.ok(M.valid(copy(failed)));
 const self=M.create({m:1});
-finish(self,0);assert.equal(self.memory.sum10.skill.direct,1);
+assert.equal(finish(self,0).grown,'sum10');assert.equal(self.memory.sum10.skill.direct,1);
 assert.equal(F.stage(self,'sum10'),3);
 for(let i=0;i<24;i++)finish(self,0);
 assert.equal(self.memory.sum10.skill.direct,1);

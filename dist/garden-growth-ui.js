@@ -60,8 +60,17 @@
           '<path d="M25 43Q21 32 42 30Q46 48 30 47Z" fill="#a4663d"/><path d="M28 39Q31 35 37 34" stroke="#e3bc80" stroke-width="3" fill="none" stroke-linecap="round"/>')+'</svg>';
     });
     const legend=()=>'<div class="gro-legend">'+F.steps.map((s,i)=>'<span>'+art[i]+s+'</span>').join('')+'</div>';
-    function garden(b,k='m',key){
+    function gained(b,id){
+      if(!id)return '';
+      const i=F.stage(b,id);
+      const line=['','ふたばが でたよ','つぼみが ついたよ','おはなが さいたよ','みが なったよ'][i];
+      return '<div class="gro-gain" role="status">'+art[i]+'<span>「'+esc(T[id].title)+'」<br>'+line+'</span></div>';
+    }
+    function garden(b,k,key){
+      k=k||b.recent.at(-1)?.kind||'m';
       if(!M.kinds.includes(k)||!F.enabled(b,k))k='m';
+      const last=b.recent.slice().reverse().find(l=>l.kind===k);
+      key=key||F.fieldOf[last?.id];
       const f=F.fields[key]?.k===k?F.fields[key]:F.list(k)[0];
       const g=F.position(b,f);
       const stats=F.planted(b,f.topics);
@@ -212,6 +221,6 @@
       }else return;
       save();trip(b);
     }
-    return {invite,click,panel,examInvite};
+    return {invite,click,panel,examInvite,gained};
   };
 })(globalThis);

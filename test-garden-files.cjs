@@ -44,4 +44,3 @@ assert.ok(Buffer.byteLength(saved)>1000000);
   await assert.rejects(F.fromFile({size:8*1024*1024+1,text:async()=>saved}));
   console.log('PASS file validation, read-only and escaped preview, profile boundaries, legacy migration and large backup');
 })().catch(e=>{console.error(e);process.exitCode=1});
-

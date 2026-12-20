@@ -149,7 +149,7 @@
     const model=GardenAnswers.model(q)?'<div class="unit-copy">お手本を見て うつそう　<b lang="en">'+esc(t.answer)+'</b></div>':'';
     return model+'<div class="path-try"><input id="path-answer" inputmode="none" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="24" aria-label="こたえ" placeholder="'+
       placeholder+'">'+(unit?'<strong>'+esc(unit)+'</strong>':'')+button('check','決定')+'</div>'+
-      '<div class="path-pad'+(symbols.length%4===3?' pad-last':'')+'" aria-label="こたえのキー">'+keys+erase+'</div>';
+      '<div class="path-pad'+(q.input==='time'?' pad-time':'')+(symbols.length%4===3?' pad-last':'')+'" aria-label="こたえのキー">'+keys+erase+'</div>';
   }
 
   const R=GardenReview;
@@ -360,7 +360,7 @@
       openPage('<article class="mb-lesson mb-between"><i class="mb-medal">'+(p.slot===1?A.water:A.sun)+'</i>'+
         title(p.slot===1?'おみずを あげたよ！':'おひさまが でたよ！')+
         '<p>あと '+(p.subjects.length-p.slot)+'つで '+blossom(v-1)+'が さくよ</p>'+
-        review+button('start','つぎは '+M.labels[l.kind]+' →')+'</article>'+back());
+        review+button('start','つぎは '+M.labels[l.kind]+' →')+growth.gained(b,result.grown)+'</article>'+back());
       if(voiceOn())speak('あと '+(p.subjects.length-p.slot)+'つ。つぎは '+M.labels[l.kind]+'！');
       return;
     }
@@ -372,7 +372,7 @@
       title(result.milestone?v+'かい できたよ！':line)+
       (result.milestone?'<p class="path-bunch">'+line+' <span>はなたば '+v/20+'こめ！</span></p>'+bouquet(20):'')+
       '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋8</span></p>'+
-      review+button('home','さいた はなを みにいく →')+next+goal(b)+growth.examInvite(b)+
+      review+button('home','さいた はなを みにいく →')+next+goal(b)+growth.examInvite(b)+growth.gained(b,result.grown)+
       '<div class="mb-actions">'+button('start','もう 1かい すすむ','mb-soft')+'</div>'+familyCard(b)+'</article>');
     const family=currentRoot?.querySelector('.unit-nudge div')?.textContent;
     if(voiceOn())speak((result.milestone?v+'かい できたよ！ ':'')+line+' にわで みてみよう！'+

@@ -410,4 +410,16 @@ button.gro-quiet{text-decoration:underline;text-underline-offset:4px}
 .file-summary article{border:1px solid #dbe5d4;padding:12px;border-radius:14px;background:#fff;margin:10px 0}
 .file-summary article p{margin:7px 0}
 #garden-files #importStatus:not(:empty){background:#fff4d8;color:#714920;border-radius:10px;padding:9px}
+.gro-gain{display:flex;align-items:center;justify-content:center;gap:9px;margin:18px auto 0;background:#f0f7e9;border-radius:15px;padding:9px 10px;color:#315b40;font-weight:700;font-size:15px;line-height:1.45;max-width:395px}
+.gro-gain svg{display:block;width:45px;flex:none}
 
+/* Two rows for digits and a last row for the clock suffixes. On small
+   portrait devices keep Help reachable without reducing tap targets. */
+.path-pad.pad-time{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-height:620px) and (orientation:portrait){
+  .mb-lesson:has(.path-pad):has(.mb-visual svg,.unit-table) .mb-meta{display:none}
+  .mb-lesson:has(.path-pad) .mb-visual svg{max-height:112px}
+  .mb-lesson:has(.path-pad) .unit-table :is(td,th){padding-block:2px;line-height:1.4}
+  .mb-lesson:has(.path-pad) h1{line-height:1.32}
+  .mb-lesson:has(.path-pad) .mb-actions .mb-soft{padding:7px 12px;min-height:44px}
+}

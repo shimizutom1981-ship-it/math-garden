@@ -213,7 +213,13 @@
     // Revisit active topics in turn. Staying on a problem never blocks another subject.
     // Give a difficult theme a break before offering it again. It is
     // never silently passed, and the grade cannot end without it.
-    const ready=todo.filter(id=>!(b.records[id]?.misses>=4&&today-b.records[id].lastDay<4));
+    const ready=todo.filter(id=>{
+      const r=b.records[id];
+      // If the same first few themes are hard for weeks, leave room for
+      // other fields. Short prerequisite reviews remain on the normal cycle.
+      const pause=r?.misses>=4?Math.min(28,4*(r.misses-3)):0;
+      return !pause||today-r.lastDay>=pause;
+    });
     const open=(ready.length?ready:todo).slice(0,3),fresh=open.filter(id=>b.records[id]?.lastDay!==today);
     const pool=mixed?[...new Set([...due(b,kind,today),...list.slice().sort((a,z)=>(b.memory[a]?.last||0)-(b.memory[z]?.last||0))])].slice(0,4):
       [(fresh.length?fresh:open).sort(oldest)[0]];
@@ -242,6 +248,7 @@
     b.reviews+=reviews.length;
     const guide=!l.mixed&&(support||(!r?.prior&&!r?.days)||!!b.memory[l.id]?.needsHelp);
     b.current={...l,tutor:1,phase:'ask',guide,reviews,n:0,independent:0,streak:0,asked:0,attempts:[],
+      firstStage:root.GardenGrowth.stage(b,l.id),
       support:!!support,bridge:earlier||null,min:small?3:4,max:small?4:5,checks:0,passed:0};
     prepare(b);
   }
@@ -447,7 +454,8 @@
     b.current=null;b.slot++;
     const end=b.slot===b.session.length;
     if(end){b.visits++;b.session='';b.slot=0;b.reviews=0}
-    return {end,visit:b.visits+(end?0:1),passed,milestone:end&&b.visits%20===0};
+    const grown=!c.mixed&&root.GardenGrowth.stage(b,c.id)>c.firstStage?c.id:null;
+    return {end,visit:b.visits+(end?0:1),passed,milestone:end&&b.visits%20===0,grown};
   }
   function next(b){
     const c=b.current;

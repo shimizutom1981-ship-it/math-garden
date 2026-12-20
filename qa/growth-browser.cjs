@@ -95,9 +95,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await tap('#parent');
     assert.match(await p.locator('.gro-report').allTextContents().then(a=>a.join('')),/5回目の冒険/);
     await p.evaluate(()=>home());
-    // Check each kind of touch keyboard in portrait and landscape.
-    for(const id of ['kanaPic','kanjiSet6_3','enSpelling2','clock','area','fracMul','jpFirst']){
-      await p.evaluate(id=>{
+    // Exercise a representative long answer on every keyboard at 320 x 568.
+    const layout=await p.evaluate(()=>{
+      window.prepareEntry=id=>{
         const M=LearningPath,{k,g}=M.byId[id];
         const b=person().learningPath=M.create({[k]:g,mode:'five'});
         b.visits=k==='j'?0:1;b.session=M.schedule(b.visits,true);b.slot=b.session.indexOf(k);
@@ -114,7 +114,22 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         }
         if(id.startsWith('enSpelling'))q.model=false;
         save();home();
-      },id);
+      };
+      const tests=Object.keys(PathTopics).filter(GardenAnswers.supports),misses=[];
+      for(const id of tests){
+        window.prepareEntry(id);
+        document.querySelector('[data-month="start"]').click();
+        const hint=document.querySelector('[data-month="hint"]')?.getBoundingClientRect();
+        const keys=Array.from(document.querySelectorAll('.path-key'));
+        if(!hint||hint.bottom>innerHeight+1||!keys.length||document.body.scrollWidth>innerWidth+1||
+           keys.some(key=>key.offsetHeight<44||key.offsetWidth<44))misses.push(id);
+      }
+      return {total:tests.length,misses};
+    });
+    assert.equal(layout.total,162);
+    assert.deepEqual(layout.misses,[]);
+    for(const id of ['kanaPic','kanjiSet6_3','enSpelling2','clock','area','fracMul','jpFirst']){
+      await p.evaluate(id=>window.prepareEntry(id),id);
       await act('start');await shot(id);
       if(id==='jpFirst'){
         assert.equal(await p.locator('.mb-choice svg').count(),3);
