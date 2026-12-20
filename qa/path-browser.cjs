@@ -360,7 +360,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     // On the narrowest viewport, render a long example of every topic.
     // Use a new synthetic profile state for each, without visiting any remote URL.
     const layout=await p.evaluate(()=>{
-      const M=LearningPath,bad=[],asked=[];
+      const M=LearningPath,G=GardenTutor,bad=[],asked=[];
+      let added=0;
       setNoListening(true);
       const tap=name=>document.querySelector('[data-month="'+name+'"]').click();
       const inspect=(id,step)=>{
@@ -392,12 +393,20 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         home();tap('start');inspect(id,'challenge');
         for(let j=0;j<3;j++)tap('hint');
         inspect(id,'reason');
+        for(let i=1;!id.startsWith('kanjiSet')&&i<G.size(id);i++){
+          b.current.q={id,index:bank.size+i,seed:42,wrong:[],help:false};
+          home();tap('start');inspect(id,'variant'+i);
+          if(!document.querySelector('.case-kind'))throw Error('Missing case '+id+'/'+i);
+          tap('hint');inspect(id,'variant-help'+i);
+          added++;
+        }
         asked.push(id);
       }
-      return [asked.length,bad];
+      return [asked.length,bad,added];
     });
     assert.deepEqual(layout[1],[]);
-    console.log('PASS narrow layout on',layout[0],'themes including hints');
+    assert.equal(layout[2],1387);
+    console.log('PASS narrow layout on',layout[0],'themes and',layout[2],'variants including hints');
     assert.deepEqual(errors,[]);
     console.log('PASS lesson endpoints, cross-profile resume, first completion, migration, typing, old paths and 21 full sessions, no horizontal scrolling');
   } finally { await browser.close() }

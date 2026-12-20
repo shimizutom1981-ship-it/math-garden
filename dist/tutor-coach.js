@@ -384,6 +384,7 @@ global6 世界の国が集まり平和のために話し合う国際連合。短
   function strategy(id,t){
     const {k,g}=root.LearningPath.byId[id],{focus}=G.lessons[id];
     const safe=g<=2?'ひとつずつ ためして、ぴったりの ものを さがそう。':'言葉や数字を一つずつ見比べて、ぴったり合うものを探そう。';
+    if(t.form)return t.hint;
     if(t.applied)return focus;
     if(t.touch)return t.hint;
     if(id==='remainder'&&t.answer.endsWith('袋'))return 'わくの外のあめは、もう1袋いっぱいにするのに足りるかな？';
@@ -427,6 +428,7 @@ global6 世界の国が集まり平和のために話し合う国際連合。短
   function cue(id,t){
     const hint=strategy(id,t),a=t.answer;
     if(a.length<2||!hint.toLowerCase().includes(a.toLowerCase()))return hint;
+    if(t.form)return 'もんだいを もういちど よんで、ひとつずつ ためそう。';
     if(G.kanji(id))return 'もじを ひとつずつ みて、くちに だしてみよう。';
     return instead[id]||'ならんだ ものを ひとつずつ みくらべてみよう。';
   }
@@ -442,6 +444,7 @@ global6 世界の国が集まり平和のために話し合う国際連合。短
   }
   function midway(id,t){
     const a=t.answer,[x,y,z,w]=numbers(t);
+    if(t.form)return t.step;
     if(t.applied){
       if(id==='enInformationDialog0')return 'one、two…。えんぴつはもう1本あるね。';
       if(id==='head')return 'さ・か・な。さいしょに「さ」が きこえたね。';

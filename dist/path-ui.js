@@ -203,13 +203,14 @@
       }
     }else{
       const t=M.question(b),q=c.q,right=c.phase==='right',help=G.support(id,t,q);
+      if(t.form)html+='<div class="case-kind">'+esc(t.form)+'</div>';
       const mini=!right&&R.probe(q,t);
       if(mini&&help.level===1)help.hint=mini.tip;
       const picture=t.touch?counting(t,q,right,q.help):
         right&&t.solution?'<div class="mb-solution">'+esc(t.solution)+'</div>':
         q.help&&t.hintArt&&(id==='remainder'||help.level>1)?t.hintArt:t.art;
-      const spokenChoice=voiceOn()&&G.palette.has(id)&&!q.help&&!right;
-      const soundChoices=t.applied&&voiceOn()&&(id==='head'||id==='enInformationDialog0')&&!right;
+      const spokenChoice=voiceOn()&&!t.form&&G.palette.has(id)&&!q.help&&!right;
+      const soundChoices=t.applied&&!t.form&&voiceOn()&&(id==='head'||id==='enInformationDialog0')&&!right;
       const column=q.input==='number'&&!q.help&&!right&&id==='diff1000';
       const vertical=column?t.art.match(/(\d+) − (\d+)/):null;
       const detail=vertical?'<div class="path-column"><div>'+vertical[1]+'</div><div>− '+vertical[2]+'</div></div>':picture;
@@ -298,7 +299,7 @@
   }
   function challenge(id,i){
     const item=G.task(id,T[id].size+i),size=G.size(id);
-    return '<p>応用　'+(i+1)+' / '+size+'　'+esc(item.text)+'</p><div class="mb-visual">'+item.art+'</div>'+
+    return '<p>応用　'+(i+1)+' / '+size+'　'+esc(item.form||item.text)+'</p><div class="mb-visual">'+item.art+'</div>'+
       '<p>'+item.choices.slice().sort().map(esc).join('　／　')+'</p>'+
       '<details><summary>答えと考え方</summary><p>'+esc(item.answer)+'　'+esc(item.why)+'</p></details>'+
       (size>1?button('sample','次の応用問題','mb-soft','data-topic="'+id+'" data-card="'+((i+1)%size)+'"'):'');

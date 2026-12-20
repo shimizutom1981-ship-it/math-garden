@@ -23,6 +23,32 @@
       lessons[id]={focus,tasks:[item]};
     }
   }
+
+  // Append only. The printed row order is the stored index. A scene may
+  // start with an English sentence; it is always readable without sound.
+  function extend(id,rows){
+    const deck=lessons[id];
+    if(!deck||id.startsWith('kanjiSet'))throw Error('Unknown case bank '+id);
+    for(const row of rows){
+      const [form,scene,answer,x,y,why,guide,step,...rest]=row.map(s=>String(s??'').trim());
+      if(!form||!scene||!answer||!x||!y||!why||rest.length||new Set([answer,x,y]).size!==3||
+         [form,scene,answer,x,y,why,guide,step].some(s=>s&&/[<>]|NaN|undefined|Infinity/.test(s)))
+        throw Error('Check case '+id+' '+row.join(' / '));
+      const parts=scene.split('~'),voice=/^[A-Za-z][A-Za-z0-9 ',.!?‘’–-]*$/.test(parts[0])?parts[0]:'';
+      const hint=guide||deck.focus;
+      const t=qa('',words(parts.join('<br>')),answer,[x,y],hint,voice);
+      deck.tasks.push({...t,form,scene,why,step:step||''});
+    }
+  }
+  function cases(source){
+    let id;
+    for(const row of source.trim().split('\n')){
+      const s=row.trim();
+      if(!s)continue;
+      if(!s.includes('|'))id=s;
+      else extend(id,[s.split('|')]);
+    }
+  }
   function contexts(source){
     for(const m of source.matchAll(/([^\s=]+)=([^=]*?)(?=\s+[^\s=]+=|$)/g)){
       const [_,key,sentence]=m;
@@ -66,7 +92,7 @@
   function task(id,index){
     if(isNew(id,index)){
       const t=lessons[id].tasks[index-T[id].size];
-      const art=palette.has(id)?words('<span lang="en">'+t.voice+'</span><br>'+t.scene.split('~')[1]):t.art;
+      const art=!t.form&&palette.has(id)?words('<span lang="en">'+t.voice+'</span><br>'+t.scene.split('~')[1]):t.art;
       return {...t,text:t.text||prompt(id),art,applied:true};
     }
     const t=T[id].make(index);
@@ -96,5 +122,5 @@
     }
     return T[id].size+n%total;
   }
-  root.GardenTutor={lessons,register,contexts,frames,plain,term,kanji,isNew,size,count,task,nextIndex,dialogue,palette};
+  root.GardenTutor={lessons,register,extend,cases,contexts,frames,plain,term,kanji,isNew,size,count,task,nextIndex,dialogue,palette};
 })(globalThis);

@@ -52,7 +52,31 @@ for(const id of ids){
     assert.equal(final.skip,-1);
   }
 }
-assert.deepEqual([ids.length,base,extra,reverse],[366,9562,1269,927]);
+assert.deepEqual([ids.length,base,extra,reverse],[366,9562,2656,927]);
+const added={m:0,j:0,e:0,s:0,g:0};
+for(const id of ids){
+  const cases=G.lessons[id].tasks.slice(1);
+  if(id.startsWith('kanjiSet'))continue;
+  assert.ok(cases.length>=4&&cases.length<=9,id);
+  assert.ok(new Set(cases.map(t=>t.form)).size>=4,id);
+  const seen=new Set();
+  for(const [i,t] of cases.entries()){
+    const {k}=M.byId[id];added[k]++;
+    valid(id,t.form,t.scene,t.why,t.hint);
+    assert.ok(!seen.has(t.scene),id);seen.add(t.scene);
+    assert.doesNotMatch(t.scene,/[<>]/,id);
+    const n=1+i,b={visits:n+1,memory:{[id]:{applied:n,lastApplied:n}}};
+    const c={tutor:1,min:4,asked:3,attempts:[{ok:true}]};
+    const index=G.nextIndex(b,c,id),task=G.task(id,index);
+    assert.equal(index,T[id].size+n,id);
+    assert.equal(task.scene,t.scene);
+    assert.equal(G.midway(id,task),t.step);
+    assert.equal(G.reason(id,task,index),t.why);
+    assert.ok(task.choices.includes(t.answer));
+    if(k==='e'&&t.voice)assert.ok(G.plain(t.art).includes(t.voice),id);
+  }
+}
+assert.deepEqual(added,{m:523,j:296,e:232,s:148,g:188});
 assert.ok([...schoolIds].every(id=>G.lessons[id]));
 assert.match(G.guide('mean').why,/6＋9＋9＝24/);
 assert.match(G.guide('unlike').why,/3\/6＋2\/6＝5\/6/);
