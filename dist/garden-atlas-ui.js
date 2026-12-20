@@ -50,12 +50,14 @@
       const head=`<div class="at-progress"><b>${region}</b><small>${amount()}</small></div>`;
       const question=map?'「？」に はまるのは どれ？':p.question;
       const intro=map?'':ticket(p)+`<p class="at-fact">${p.text}</p>`;
+      const spoken=map?question+'。'+A.choices(id).map(n=>A.get(n).kana).join('。'):
+        p.kana+'。'+p.text+'。'+p.question+'。'+A.sort([0,1,2],id+area*2).map(v=>p.options[v]).join('。');
       const answers=map?A.choices(id).map(v=>
         B('match',M.shape(v)+'<span>'+name(A.get(v))+'</span>','at-match',v)).join(''):
         A.sort([0,1,2],id+area*2).map(v=>B('match',p.options[v],'option',v)).join('');
       render(map?'地図パズル':'旅の スタンプ',head+
         `<div class="at-shape">${M.paint(s[k],area,id,!map)}</div><div class="at-quiz">${intro}
-        <h2>${question}</h2><div class="${map?'at-names':'at-answers'}">${answers}</div>
+        <h2>${question}</h2>${ctx.say(spoken)}<div class="${map?'at-names':'at-answers'}">${answers}</div>
         <div class="at-hint" role="status"></div></div>`,'atlas-list','← いちらん','at-page '+(map?'at-puzzle':'at-trip'));
     }
 

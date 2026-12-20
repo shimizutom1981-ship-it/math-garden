@@ -32,7 +32,11 @@
     function paint(){
       const id=s.latest,{page,args}=r(),t=lab(),el=box();
       el.querySelector('.sc-view').innerHTML=art(id,args);
-      el.querySelector('.sc-result').textContent=t.model(args).result;
+      const result=t.model(args).result;
+      const goal=page===3?t.about:t.goals[page][0];
+      const prompt=(goal+'。'+result).replace(/＋/g,'プラス').replace(/−/g,'マイナス')
+        .replace(/(\d)\.(\d) m/g,'$1てん$2 メートル').replace(/。+/g,'。');
+      el.querySelector('.sc-result').innerHTML=esc(result)+ctx.say(prompt);
       for(const b of el.querySelectorAll('[data-lab=set]')){
         const [i,k]=b.dataset.v.split('-').map(Number);
         b.setAttribute('aria-pressed',String(args[i]===k));
@@ -51,7 +55,7 @@
       }
       commit(true);
       const n=Q.next(s,id),got=n===3;
-      el.innerHTML=tip(3,'はっけん！ '+t.goals[page][3])+
+      el.innerHTML=tip(3,'はっけん！ '+t.goals[page][3])+ctx.say(t.goals[page][3])+
         (got?`<b class="sc-gift">🎁 ${t.gift}が 町に ${before===3?'あるよ':'とどいたよ'}！</b>`:'')+
         '<div class="lab-row">'+(got?B('enter','町へ →','main','town')+B('room','ほかの 実験'):B('round','つぎの はっけんへ →','main',n))+'</div>';
       el.scrollIntoView({block:'nearest'});

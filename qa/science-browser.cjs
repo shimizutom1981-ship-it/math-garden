@@ -29,6 +29,18 @@ run(async({p,tap,find,act,child,resize,profile,state,shot})=>{
     await tap('round','3');await tap('set','0-0');await tap('room');
   }
   assert.equal(await p.evaluate(()=>GardenScience.earned(person().studio.science).length),5);
+
+  await tap('lab','lamp');
+  assert.equal(await find('read-fixed').isVisible(),false);
+  await p.evaluate(()=>{
+    window.prompts=[];
+    speechSynthesis.speak=u=>prompts.push(u.text);
+    setNoListening(false);data.sound=true;refresh();
+  });
+  await tap('round',0);await tap('read-fixed');
+  assert.match(await p.evaluate(()=>prompts.at(-1)),/マイナス.+プラス/);
+  await p.evaluate(()=>setNoListening(true));
+  assert.equal(await find('read-fixed').isVisible(),false);await tap('room');
   await shot('all-discoveries');
   await tap('hub');await tap('home');
   assert.equal(await profile(),baseline);

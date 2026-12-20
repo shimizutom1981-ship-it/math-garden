@@ -51,6 +51,8 @@
   root.GardenStudioUI=function({openPage,voiceOn,quiet,inView,returnLesson}){
     let active=null,box=null,child=null,lesson=null;
     const live=()=>!!box?.isConnected&&person()===child&&inView(box);
+    // Only authored lesson lines are passed here, never the child's text.
+    const say=text=>button('read-fixed','🔊 よんで','say',text,voiceOn()?'':'hidden');
     function stop(){
       active?.controller?.stop?.();
       active=null;box=null;child=null;lesson=null;
@@ -81,7 +83,7 @@
       const state=child.studio?.[part.id]||part.blank();
       const token=active={};
       const same=()=>token===active&&person()===child;
-      const ctx={id,v,state,actor,tip,icon,button,voiceOn,quiet,
+      const ctx={id,v,state,actor,tip,icon,button,voiceOn,quiet,say,
         lesson,live:()=>same()&&live(),box:()=>same()?box:null,
         render:(...args)=>{if(same())page(...args)},
         commit(checkpoint=false){
@@ -99,6 +101,11 @@
       const el=e.target.closest?.('[data-lab]');
       if(!el||el.disabled||!live()||!box.contains(el))return;
       const {lab:a,v}=el.dataset;
+      if(a==='read-fixed'){
+        if(voiceOn()&&!el.hidden)speak(v);
+        return;
+      }
+      if(box.querySelector('.lab-say'))quiet();
       if(a==='home')return home();
       if(a==='hub')return hub();
       if(a==='lesson'){
@@ -111,9 +118,13 @@
     for(const type of ['change','input'])app.addEventListener(type,e=>{
       if(live()&&box.contains(e.target))active?.controller?.[type]?.(e.target,e);
     });
-    const suspend=()=>active?.controller?.pause?.();
+    const suspend=()=>{if(active){quiet();active.controller?.pause?.()}};
     document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
     root.addEventListener?.('pagehide',suspend);
-    return {stop,enter,live,refresh(){if(live())active?.controller?.refresh?.()}};
+    return {stop,enter,live,refresh(){
+      if(!live())return;
+      for(const btn of box.querySelectorAll('.lab-say'))btn.hidden=!voiceOn();
+      active?.controller?.refresh?.();
+    }};
   };
 })(globalThis);

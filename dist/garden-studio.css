@@ -62,3 +62,5 @@
   .lab button.lab-tile{padding:10px 3px}
 }
 @media(prefers-reduced-motion:reduce){.lab *,.lab *:before,.lab *:after{transition:none!important;animation:none!important}}
+.lab button.lab-say{margin:5px auto;padding:6px 12px;display:block;min-height:44px;box-shadow:none;background:#e2f0ee;color:#245954;font-size:15px}
+.lab button.lab-say[hidden]{display:none}

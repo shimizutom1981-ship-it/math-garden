@@ -60,7 +60,7 @@
         body=`<div class="city-pick">${options.map(k=>B('permit',site(k),'city-lot',k)).join('')}</div><div class="city-hint"></div>`;
       }else msg='みんなの おねがいが かなったよ。建物を ならべかえてみよう！';
       render('町を つくろう',`<div class="at-progress"><b>${swap?'ならべかえ':'町の人の おねがい'}</b>${stamp(n,6)}</div>`+
-        tip(1,msg)+body+lots()+`<div class="lab-row">${n&&!s.plan?B(swap?'build':'move',swap?'ならべかえ おわり':'ならべかえる'):''}${B('city','町を 見る')}</div>`,'city','← 町へ');
+        tip(1,msg)+ctx.say(msg)+body+lots()+`<div class="lab-row">${n&&!s.plan?B(swap?'build':'move',swap?'ならべかえ おわり':'ならべかえる'):''}${B('city','町を 見る')}</div>`,'city','← 町へ');
     }
     function retry(el,msg){
       el.disabled=true;
@@ -85,7 +85,7 @@
       const k=s.plan;
       if(!T.place(s,i))return;
       commit(true);
-      render(T.buildings[k][0]+'が できた！',scene()+tip(1,T.buildings[k][2])+
+      render(T.buildings[k][0]+'が できた！',scene()+tip(1,T.buildings[k][2])+ctx.say(T.buildings[k][2])+
         `<div class="lab-row">${B('build',T.built(s)===6?'ならびを 見る':'つぎの おねがい →','main')}${B('city','町へ')}</div>`,'city','← 町へ');
     }
 
@@ -117,7 +117,7 @@
       }else{
         const step=steps[n];
         body=`${route(k)}${before}<div class="lab-panel"><h2>${step[1]} ${step[0]}</h2><p>${step[2]}</p>`+
-          buttons('produce',step.slice(3,6),T.lines.indexOf(k)+n+1,n)+'</div>';
+          ctx.say((n?steps[n-1][6]:'')+step[2]+'。'+A.sort(step.slice(3,6),T.lines.indexOf(k)+n+1).join('。'))+buttons('produce',step.slice(3,6),T.lines.indexOf(k)+n+1,n)+'</div>';
       }
       render(d.name,body,'business','← しごと');
     }
@@ -133,7 +133,9 @@
       const [era,name,kana,icon,text,question,...opts]=T.history[n];
       render('時間旅行',`<div class="city-scroll"><span>${era}</span><i>${icon}</i><h2>${name}</h2><small>${kana}</small>
         <p>${text}</p><small>歴史を もとに 作った お話だよ。</small></div>
-        <div class="city-ask"><h2>${question}</h2>${buttons('remember',opts,n+Math.floor(n/3))}</div>`,'timeline','← 時代へ');
+        <div class="city-ask"><h2>${question}</h2>
+        ${ctx.say(era+'。'+kana+'。'+text+'。'+question+'。'+A.sort(opts,n+Math.floor(n/3)).join('。'))}
+        ${buttons('remember',opts,n+Math.floor(n/3))}</div>`,'timeline','← 時代へ');
     }
     function recall(v,el){
       const first=!s.past.length;

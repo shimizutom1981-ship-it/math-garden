@@ -55,6 +55,18 @@ run(async({p,tap,find,act,child,resize,profile,shot,state})=>{
   });
   await p.reload();await child(0);await go();await check('complete');await tap('gifts');await shot('gifts');
   await tap('city');await tap('atlas','map');await shot('all-japan');
+
+  await p.evaluate(()=>{
+    window.prompts=[];
+    speechSynthesis.speak=u=>prompts.push(u.text);
+    setNoListening(false);data.sound=true;refresh();
+  });
+  await tap('atlas','trip');await tap('region',3);await tap('visit',20);await tap('read-fixed');
+  assert.match(await p.evaluate(()=>prompts.at(-1)),/ながのけん.+レタス/);
+  await tap('atlas-list');await tap('city');await tap('timeline');await tap('meet',8);await tap('read-fixed');
+  assert.match(await p.evaluate(()=>prompts.at(-1)),/いのうただたか/);
+  await p.evaluate(()=>setNoListening(true));
+  assert.equal(await find('read-fixed').isVisible(),false);
   assert.equal(await profile(),baseline);
   await p.evaluate(()=>showWelcome());await child(1);assert.equal(await state(),undefined);
   console.log('PASS atlas, journey, all buildings and rearrangements, all production chains, history, five gifts and town linked to experiments');
