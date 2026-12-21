@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { readFile, mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { serve } from './serve.mjs';
+import { checkSpeech } from '../qa/orchard-speech.mjs';
 import { ordersCheck, layouts } from '../qa/orchard-ui.mjs';
 
 const family = process.argv[2] || 'chromium',
@@ -181,6 +182,25 @@ async function smoke(options) {
     voice.length ? 'audio verified' : 'no audio'
   );
 }
+async function voiceRetry() {
+  const p = await load({ still: true });
+  let failures = 0;
+  await p.route('**/orchard-voice.mp3', (r) =>
+    failures++ === 0 ? r.fulfill({ status: 503 }) : r.continue()
+  );
+  await p.tap('#keeper');
+  await p.getByText('いまは もじで あそぼう').waitFor();
+  assert.equal(await p.getAttribute('#sound', 'aria-pressed'), 'false');
+  await p.tap('#speech');
+  await p.waitForFunction(() => window.played.length === 1);
+  assert.equal(await p.getAttribute('#sound', 'aria-pressed'), 'true');
+  assert.equal(await p.textContent('#words'), 'はこの りんごを タッチ！');
+  await pickup(p, '#crate', 3);
+  await p.tap('#check');
+  assert.equal(await attr(p, 'phase'), 'won');
+  await p.close();
+  console.log('Voice unavailable → text → tap to retry → correct answer passed.');
+}
 async function demonstrations() {
   const p = await load({ course: 'ten', moving: true });
   await p.tap('#show');
@@ -239,6 +259,12 @@ try {
     await smoke({ moving: true });
     await smoke({ local: true });
     await smoke({ local: true, still: true });
+  }
+  if (!pick || pick === 'speech') {
+    const p = await load({ still: true });
+    await checkSpeech(p);
+    await p.close();
+    if (family === 'chromium' || process.env.REQUIRE_AUDIO) await voiceRetry();
   }
   if (family === 'chromium') {
     if (!pick || pick === 'demo') await demonstrations();

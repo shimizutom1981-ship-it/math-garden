@@ -1,25 +1,35 @@
 import { Order, allTasks } from './orders.js';
-// The browser uses the same text for visible prompts and the cue index.
-// Keep the few non-literal utterances here so the script can read them too.
+// Short display text doubles as the lookup key. Spoken Japanese lives in
+// scripts/orchard-lines.json and is only needed when rebuilding the audio.
 export const say = {
   show: '1こ うつしてみるね',
   yours: 'つぎは きみの ばん！',
-  more: 'もう いちど みてみよう',
   fixed: 'あかい りんごを うごかそう',
   ready: '「できた」を おしてみよう',
   full: 'そこは いっぱいだよ',
   empty: 'からっぽは 0こだよ',
-  welcome: 'いっしょに やってみよう！',
   done: 'ありがとう！ ぜんぶ できたね！',
   retry: 'いっしょに かぞえよう',
   count: 'かごの なかを かぞえよう',
   fill: 'あかい りんごを かぞえよう',
   ten: '10と はこの かずを たそう',
-  right: 'ぴったり！ ありがとう！',
 };
+// A child gets the same take when replaying a question. On the next order
+// the shopkeeper can ask it differently. The rule and its answer never change.
+const takes = new Map([
+  ['まず かごを 10こに しよう', ['かごに 10こ そろえてね', '10こに できるかな？']],
+  ['かごと はこで なんこ？', ['ぜんぶで なんこ？', 'かごと はこを あわせたら？']],
+  ['ぴったり！ ありがとう！', ['わあ、ぴったりだね！']],
+  ['のこりは なんこ？', ['かごに なんこ のこった？', 'のこったのは なんこ？']],
+  ['あわせて なんこ？', ['かごの りんごは なんこ？']],
+]);
+export function voiceKey(label, round) {
+  return takes.get(label)?.[round - 1] ?? label;
+}
 export const numberVoice = (n) => n + 'こ';
 export function lines() {
   const set = new Set(Object.values(say));
+  for (const options of takes.values()) for (const cue of options) set.add(cue);
   for (let i = 0; i <= 16; i++) set.add(numberVoice(i));
   for (const rule of allTasks) {
     const order = new Order(rule);
