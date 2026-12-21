@@ -3,6 +3,7 @@
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { Board, ink, sub } from './board.mjs';
 import { session } from './browser.mjs';
+import { gestures } from '../src/orchard/gestures.js';
 import { compareMasks } from './masks.mjs';
 
 const studio = [
@@ -38,8 +39,9 @@ const reactions = [
   ['Retry', 1.37],
   ['Bravo', 25 / 30, { cx: 30, cy: 350, span: 798 }],
 ];
-export async function renderViews(run, life = false) {
-  const shots = (life ? reactions : studio).map(([clip, time, options]) => ({
+const shop = Object.entries(gestures).map(([name, [, , time, camera]]) => [name, time, camera]);
+export async function renderViews(run, life = false, orchard = false) {
+  const shots = (orchard ? shop : life ? reactions : studio).map(([clip, time, options]) => ({
     name: clip,
     clip,
     time,
@@ -50,8 +52,8 @@ export async function renderViews(run, life = false) {
     span: 740,
     ...options,
   }));
-  const id = life ? 'C-life' : 'C-lite',
-    prefix = life ? 'life-godot' : 'godot';
+  const id = orchard ? 'C-orchard' : life ? 'C-life' : 'C-lite',
+    prefix = orchard ? 'orchard-godot' : life ? 'life-godot' : 'godot';
   const dir = '.work/' + prefix + '-views';
   const path = (engine, name) => dir + '/' + engine + '-' + name + '.png';
   await mkdir(dir, { recursive: true });
@@ -91,12 +93,18 @@ export async function renderViews(run, life = false) {
   const board = new Board(
     1640,
     1260,
-    life ? 'C しぐさ版　エンジン別の見え方' : 'C 軽量版　エンジン別の見え方',
+    orchard
+      ? 'C おみせ版　エンジン別の見え方'
+      : life
+        ? 'C しぐさ版　エンジン別の見え方'
+        : 'C 軽量版　エンジン別の見え方',
     '同じGLB・同じ姿勢とカメラ　｜　影を除いて比較'
   );
-  const columns = life
-    ? { Pet: 'なでなで', HighFiveL: 'ハイタッチ', Nap: 'おひるね', Bravo: '３もん れんぞく' }
-    : { Wave: '手をふる', Jump: 'やったね！', Land: '着地', Rear: '背面から' };
+  const columns = orchard
+    ? { Offer: 'どうぞ', Jump: 'やったね！', GroupTen: '10をつくる', Thanks: 'ありがとう' }
+    : life
+      ? { Pet: 'なでなで', HighFiveL: 'ハイタッチ', Nap: 'おひるね', Bravo: '３もん れんぞく' }
+      : { Wave: '手をふる', Jump: 'やったね！', Land: '着地', Rear: '背面から' };
   const rows = [
     ['three', 'Three.js', 'WebGL 2'],
     ['mobile', 'Godot', 'Mobile / Vulkan'],

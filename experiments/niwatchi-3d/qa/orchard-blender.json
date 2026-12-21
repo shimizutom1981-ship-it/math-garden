@@ -1,0 +1,112 @@
+{
+  "C-orchard": {
+    "Idle": {
+      "frames": 125,
+      "movingMeshes": 23,
+      "movingShapes": 6,
+      "floorMinMm": 0.0,
+      "bothOffFloorMm": 0.0,
+      "eachFootMaxMm": [
+        0.0,
+        0.0
+      ],
+      "loopMaxDeltaMm": 0.0
+    },
+    "Blink": {
+      "frames": 62,
+      "movingMeshes": 23,
+      "movingShapes": 6,
+      "floorMinMm": 0.0,
+      "bothOffFloorMm": 0.0,
+      "eachFootMaxMm": [
+        0.0,
+        0.0
+      ],
+      "loopMaxDeltaMm": 0.0
+    },
+    "Offer": {
+      "frames": 94,
+      "movingMeshes": 23,
+      "movingShapes": 0,
+      "floorMinMm": 0.0,
+      "bothOffFloorMm": 0.0,
+      "eachFootMaxMm": [
+        0.0,
+        0.0
+      ],
+      "loopMaxDeltaMm": 0.0
+    },
+    "Jump": {
+      "frames": 76,
+      "movingMeshes": 25,
+      "movingShapes": 4,
+      "floorMinMm": 0.0,
+      "bothOffFloorMm": 211.6911,
+      "eachFootMaxMm": [
+        223.891,
+        211.691
+      ],
+      "loopMaxDeltaMm": 0.0
+    },
+    "Tilt": {
+      "frames": 97,
+      "movingMeshes": 23,
+      "movingShapes": 10,
+      "floorMinMm": 0.0,
+      "bothOffFloorMm": 0.0,
+      "eachFootMaxMm": [
+        0.0,
+        0.0
+      ],
+      "loopMaxDeltaMm": 0.0
+    },
+    "Count": {
+      "frames": 117,
+      "movingMeshes": 23,
+      "movingShapes": 6,
+      "floorMinMm": 0.0,
+      "bothOffFloorMm": 0.0,
+      "eachFootMaxMm": [
+        0.0,
+        0.0
+      ],
+      "loopMaxDeltaMm": 0.0
+    },
+    "Request": {
+      "frames": 90,
+      "movingMeshes": 23,
+      "movingShapes": 9,
+      "floorMinMm": 0.0,
+      "bothOffFloorMm": 0.0,
+      "eachFootMaxMm": [
+        0.0,
+        0.0
+      ],
+      "loopMaxDeltaMm": 0.0
+    },
+    "GroupTen": {
+      "frames": 95,
+      "movingMeshes": 23,
+      "movingShapes": 9,
+      "floorMinMm": 0.0,
+      "bothOffFloorMm": 0.0,
+      "eachFootMaxMm": [
+        0.0,
+        0.0
+      ],
+      "loopMaxDeltaMm": 0.0
+    },
+    "Thanks": {
+      "frames": 94,
+      "movingMeshes": 23,
+      "movingShapes": 13,
+      "floorMinMm": 0.0,
+      "bothOffFloorMm": 0.0,
+      "eachFootMaxMm": [
+        0.0,
+        0.0
+      ],
+      "loopMaxDeltaMm": 0.0
+    }
+  }
+}

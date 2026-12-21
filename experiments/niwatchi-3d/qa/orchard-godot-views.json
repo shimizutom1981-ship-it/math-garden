@@ -1,0 +1,142 @@
+{
+  "poses": {
+    "C-orchard": {
+      "clips": {
+        "Blink": 2.033,
+        "Count": 3.867,
+        "GroupTen": 3.133,
+        "Idle": 4.133,
+        "Jump": 2.5,
+        "Offer": 3.1,
+        "Request": 2.967,
+        "Thanks": 3.1,
+        "Tilt": 3.2
+      },
+      "eye_closed": 0.9999,
+      "jump_m": 0.212,
+      "max_error": {
+        "basis": 3.74392570279269e-8,
+        "frames": 850,
+        "morph": 0.00000268220901489258,
+        "nodes": 38,
+        "position_m": 2.9805232770741e-7
+      },
+      "meshes": 25,
+      "paw_open": 0.08
+    }
+  },
+  "views": {
+    "mobile": [
+      {
+        "name": "Idle",
+        "size": 760,
+        "iou": 0.99692,
+        "mae": 4.831
+      },
+      {
+        "name": "Blink",
+        "size": 760,
+        "iou": 0.9966,
+        "mae": 4.682
+      },
+      {
+        "name": "Offer",
+        "size": 760,
+        "iou": 0.99732,
+        "mae": 5.034
+      },
+      {
+        "name": "Jump",
+        "size": 760,
+        "iou": 0.99691,
+        "mae": 4.787
+      },
+      {
+        "name": "Tilt",
+        "size": 760,
+        "iou": 0.99712,
+        "mae": 4.83
+      },
+      {
+        "name": "Count",
+        "size": 760,
+        "iou": 0.99646,
+        "mae": 4.843
+      },
+      {
+        "name": "Request",
+        "size": 760,
+        "iou": 0.997,
+        "mae": 4.819
+      },
+      {
+        "name": "GroupTen",
+        "size": 760,
+        "iou": 0.99718,
+        "mae": 4.789
+      },
+      {
+        "name": "Thanks",
+        "size": 760,
+        "iou": 0.99728,
+        "mae": 4.724
+      }
+    ],
+    "gl_compatibility": [
+      {
+        "name": "Idle",
+        "size": 760,
+        "iou": 0.99692,
+        "mae": 4.547
+      },
+      {
+        "name": "Blink",
+        "size": 760,
+        "iou": 0.99659,
+        "mae": 4.405
+      },
+      {
+        "name": "Offer",
+        "size": 760,
+        "iou": 0.99732,
+        "mae": 4.726
+      },
+      {
+        "name": "Jump",
+        "size": 760,
+        "iou": 0.99691,
+        "mae": 4.503
+      },
+      {
+        "name": "Tilt",
+        "size": 760,
+        "iou": 0.99712,
+        "mae": 4.519
+      },
+      {
+        "name": "Count",
+        "size": 760,
+        "iou": 0.99646,
+        "mae": 4.554
+      },
+      {
+        "name": "Request",
+        "size": 760,
+        "iou": 0.997,
+        "mae": 4.538
+      },
+      {
+        "name": "GroupTen",
+        "size": 760,
+        "iou": 0.99718,
+        "mae": 4.501
+      },
+      {
+        "name": "Thanks",
+        "size": 760,
+        "iou": 0.99728,
+        "mae": 4.439
+      }
+    ]
+  }
+}

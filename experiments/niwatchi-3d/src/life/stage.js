@@ -54,10 +54,10 @@ export async function stage(canvas, { capture = false, model = 'models/niwatchi-
     return [(1 + center.x) / 2, (1 - center.y) / 2];
   }
   let last;
-  function pose(mind, dt, snap = false) {
+  function pose(mind, dt, snap = false, aspect = canvas.width / canvas.height) {
     last = actor.pose(mind, dt, snap);
     const { hop, lift, sit } = last;
-    camera.aspect = canvas.width / canvas.height;
+    camera.aspect = aspect;
     const z = 3.45;
     const span = Math.max(1.476 + 0.161 * hop - 0.012 * mind.travel, 1.16 / camera.aspect);
     const cy = 0.606 + 0.094 * hop - 0.05 * sit + (mind.quiz ? 0.012 : 0);
@@ -84,6 +84,7 @@ export async function stage(canvas, { capture = false, model = 'models/niwatchi-
     renderer.render(scene, camera);
   }
   return {
+    scene,
     palm,
     compact: shading(actor.root),
     render,

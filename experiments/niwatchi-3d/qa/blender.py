@@ -130,7 +130,8 @@ def verify(letter, expected):
 
 
 life = "--life" in sys.argv
-values = json.loads((ROOT / ("qa/life-model.json" if life else "qa/models.json")).read_text())
+orchard = "--orchard" in sys.argv
+values = json.loads((ROOT / ("qa/orchard-glb.json" if orchard else "qa/life-model.json" if life else "qa/models.json")).read_text())
 report = {variant: verify(variant, values[variant]) for variant in values}
 (ROOT / ".work").mkdir(exist_ok=True)
-(ROOT / ("qa/life-blender.json" if life else ".work/blender.json")).write_text(json.dumps(report, indent=2) + "\n")
+(ROOT / ("qa/orchard-blender.json" if orchard else "qa/life-blender.json" if life else ".work/blender.json")).write_text(json.dumps(report, indent=2) + "\n")

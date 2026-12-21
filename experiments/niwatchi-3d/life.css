@@ -627,6 +627,23 @@ dialog .close i {
   border-radius: 18px;
   min-height: 56px;
 }
+#market {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  min-height: 48px;
+  margin: 0.2em 0 0.7em;
+  text-decoration: none;
+  background: #fff0c5;
+  border-radius: 16px;
+  color: #784328;
+}
+#market i {
+  width: 1.8em;
+  height: 1.8em;
+}
+.quiz #market,
 .quiz #dock,
 .quiz #fly,
 .quiz #parts,

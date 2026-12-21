@@ -15,7 +15,8 @@ import { pack } from './pack.mjs';
 const rate = 30,
   lead = 7,
   trail = 9;
-const clips = [
+const orchard = process.argv.includes('--orchard');
+const originalClips = [
   ['Pet', 'pet', 2.4],
   ['FlickR', 'ear', 1.55, -1],
   ['FlickL', 'ear', 1.55, 1],
@@ -54,7 +55,6 @@ const io = new NodeIO();
 const doc = await io.readBinary(source);
 const root = doc.getRoot(),
   buffer = root.listBuffers()[0];
-const nodes = new Map(root.listNodes().map((node) => [node.getName(), node]));
 const data = (type, array) =>
   doc.createAccessor().setType(type).setArray(new Float32Array(array)).setBuffer(buffer);
 async function rig(bytes) {
@@ -68,6 +68,11 @@ async function rig(bytes) {
 }
 const gltf = await rig(source);
 const actor = puppet(gltf);
+const performance = orchard
+  ? await (await import('./orchard-clips.mjs')).orchardPerformance(doc, actor, rate, lead)
+  : null;
+const clips = performance?.clips ?? originalClips;
+const nodes = new Map(root.listNodes().map((node) => [node.getName(), node]));
 const parts = new Map();
 actor.root.traverse((obj) => {
   if (nodes.has(obj.name)) parts.set(obj.name, obj);
@@ -116,7 +121,7 @@ function channelSet() {
     function track(path, type, rest, fetch) {
       tracks.push({ node, path, type, rest: [...rest], fetch, values: [] });
     }
-    if (!part.isMesh) {
+    if (!part.isMesh || name === 'OrchardApple') {
       track('translation', 'VEC3', node.getTranslation(), () => {
         const value = part.position.toArray();
         if (part.parent === actor.root) value[2] += actor.root.position.z;
@@ -150,18 +155,23 @@ for (const [name, cue, seconds, side = 1] of clips) {
     times = [];
   for (let tick = -lead; tick <= count + trail; tick++) {
     if (tick === 0) b.enter(cue, side);
-    if (tick >= 0) direct(b, name, tick);
+    if (tick >= 0) (performance?.direct ?? direct)(b, name, tick);
     if (tick > 0) b.update(1 / rate);
     actor.pose(b, tick > 0 ? 1 / rate : 0, tick === -lead);
+    performance?.apply(b, name, tick);
     const k = smooth(1 + tick / lead) * smooth(1 + (count - tick) / trail);
     times.push((tick + lead) / rate);
     for (const track of tracks) sample(track, k);
   }
   const animation = doc.createAnimation(name),
     input = data('SCALAR', times);
+  if (performance?.speech[name]) animation.setExtras({ voice: performance.speech[name] });
   for (const track of tracks) {
     const { node, path, type, values, rest } = track;
-    if (!values.some((x, i) => Math.abs(x - rest[i % rest.length]) > 1e-7)) continue;
+    // Godot discards constant nonzero mesh weights on import. Key the
+    // resting grip explicitly so both the finger and pad hold the fruit.
+    const hold = orchard && path === 'weights' && rest.some((x) => x !== 0);
+    if (!hold && !values.some((x, i) => Math.abs(x - rest[i % rest.length]) > 1e-7)) continue;
     const output = data(type, values);
     const sampler = doc.createAnimationSampler().setInput(input).setOutput(output);
     const channel = doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(sampler);
@@ -170,10 +180,12 @@ for (const [name, cue, seconds, side = 1] of clips) {
   recorded.push({ name, times, tracks });
 }
 const bytes = await pack(await io.writeBinary(doc));
-await mkdir('.work/life', { recursive: true });
-const file = 'models/niwatchi-C-life.glb';
+const dir = orchard ? '.work/orchard' : '.work/life';
+await mkdir(dir, { recursive: true });
+const id = orchard ? 'C-orchard' : 'C-life';
+const file = 'models/niwatchi-' + id + '.glb';
 const validation = await validator.validateBytes(bytes, { uri: file, maxIssues: 60 });
-await writeFile('.work/life/validator.json', JSON.stringify(validation, null, 2) + '\n');
+await writeFile(dir + '/validator.json', JSON.stringify(validation, null, 2) + '\n');
 const { numErrors, numWarnings, numInfos, numHints, messages } = validation.issues;
 if (messages.length) console.log(messages.slice(0, 3));
 assert.equal(numErrors + numWarnings, 0, 'Khronos validator');
@@ -185,8 +197,8 @@ for (const name of face)
     Yawn: 2,
   });
 const stats = inspect(result.scene, result.animations);
-assert.equal(stats.meshes, 24);
-assert.equal(stats.clips.length, 9 + clips.length);
+assert.equal(stats.meshes, orchard ? 25 : 24);
+assert.equal(stats.clips.length, (orchard ? 0 : 9) + clips.length);
 const reloaded = await io.readBinary(bytes);
 assert.deepEqual(
   reloaded
@@ -229,6 +241,7 @@ for (const { name, times, tracks } of recorded) {
 }
 const report = {
   ...stats,
+  speech: performance?.speech,
   bytes: bytes.byteLength,
   sha256: hash(bytes),
   sourceSha256: hash(source),
@@ -239,7 +252,10 @@ const report = {
   validation: { version: validation.validatorVersion, numErrors, numWarnings, numInfos, numHints },
 };
 await writeFile(file, bytes);
-await writeFile('qa/life-model.json', JSON.stringify({ 'C-life': report }, null, 2) + '\n');
+await writeFile(
+  orchard ? 'qa/orchard-glb.json' : 'qa/life-model.json',
+  JSON.stringify({ [id]: report }, null, 2) + '\n'
+);
 console.log(
   file,
   bytes.length,

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f27357" />
+    <title>にわっちの りんごやさん ｜ かずのにわ</title>
+    <link rel="icon" href="./art/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./orchard.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="shop">
+      <canvas id="park" aria-hidden="true"></canvas>
+      <header>
+        <h1>
+          <i data-icon="logo"></i><span><small>にわっちの</small>りんごやさん</span>
+        </h1>
+        <nav aria-label="せってい">
+          <button id="courses" aria-haspopup="dialog"><i data-icon="book"></i>コース</button>
+          <button id="sound" aria-pressed="false" aria-label="こえと おと" title="こえと おと">
+            <i data-icon="mute"></i>
+          </button>
+          <button id="help" aria-label="あそびかたと せってい" aria-haspopup="dialog">？</button>
+        </nav>
+      </header>
+      <div id="day">
+        <section id="grove" aria-label="にわっち">
+          <button id="speech" aria-label="こえで きく">
+            <i data-icon="sound"></i><span id="words" aria-live="polite">いっしょに あそぼう！</span>
+          </button>
+          <div id="portrait">
+            <button id="keeper" aria-label="にわっちに もういちど きく"><span id="still"></span></button>
+          </div>
+          <span id="mode" hidden>えで あそんでいるよ</span>
+        </section>
+        <section id="counter" aria-labelledby="prompt">
+          <div id="ticket">
+            <div id="status">
+              <span id="course"><i data-icon="apple"></i><span></span></span>
+              <span id="round"></span>
+              <div id="medals" aria-label="あつめた りんご"></div>
+            </div>
+            <h2 id="prompt" aria-live="polite"></h2>
+            <div id="board">
+              <div class="tray" id="basket" role="group" aria-label="かご">
+                <div class="label">
+                  <span><i data-icon="basket"></i>かご</span><strong></strong>
+                </div>
+                <div class="cells"></div>
+              </div>
+              <div class="tray" id="crate" role="group" aria-label="はこ">
+                <div class="label">
+                  <span><i data-icon="crate"></i>はこ</span><strong></strong>
+                </div>
+                <div class="cells"></div>
+              </div>
+            </div>
+            <div id="tools">
+              <button id="show"><i data-icon="idea"></i><span>おてほん</span></button>
+              <button id="undo"><i data-icon="back"></i>もどす</button>
+              <button id="check" class="green"><i data-icon="yes"></i>できた</button>
+              <div id="choices" hidden></div>
+              <button id="next" class="green" hidden><span>つぎへ</span><i data-icon="next"></i></button>
+            </div>
+            <div id="receipt" hidden>
+              <div class="award"><i data-icon="prize"></i></div>
+              <h3>おてつだい ありがとう！</h3>
+              <div id="answers"></div>
+              <div class="pair">
+                <button id="again"><i data-icon="back"></i>もういちど</button
+                ><button id="onward" class="green">つぎの コース</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <canvas id="world" aria-hidden="true"></canvas>
+      <div id="replicas" aria-hidden="true"></div>
+      <div id="labels" aria-hidden="true"></div>
+      <canvas id="shine" aria-hidden="true"></canvas>
+      <p id="hear" class="sr" role="status"></p>
+      <noscript>りんごやさんで遊ぶには、JavaScriptを有効にしてください。</noscript>
+    </main>
+    <dialog id="map" aria-labelledby="choose">
+      <button class="close" aria-label="とじる"><i data-icon="close"></i></button>
+      <h2 id="choose">コースを えらぼう</h2>
+      <p id="collection">りんごを あつめよう</p>
+      <div id="routes"></div>
+      <button class="green close">あそびに もどる</button>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <button class="close" aria-label="とじる"><i data-icon="close"></i></button>
+      <h2 id="guide-title">あそびかた</h2>
+      <ol>
+        <li>
+          <i data-icon="apple"></i
+          ><span
+            >りんごを タッチ！<small
+              >ゆびで はこんでも いいよ。<br />きいろい りんごは そのまま。</small
+            ></span
+          >
+        </li>
+        <li>
+          <i data-icon="yes"></i
+          ><span>「できた」を おそう<small>しつもんが でたら すうじを えらんでね。</small></span>
+        </li>
+        <li>
+          <i data-icon="idea"></i
+          ><span>まよったら「おてほん」<small>にわっちを さわると こえで きけるよ。</small></span>
+        </li>
+      </ol>
+      <button id="reduce" role="switch" aria-checked="false">うごきを へらす<span></span></button>
+      <button class="green close">わかった！</button>
+      <a href="./life.html" id="meet">にわっちと ふれあう <i data-icon="next"></i></a>
+      <details>
+        <summary>おうちの方へ・音声の出典</summary>
+        <p>
+          1コース3問です。時間制限や減点はありません。お手本は1個だけ動かして元に戻します。選んだコースの続きや集めたりんごは、この画面を開いている間だけ残ります。学習アプリの記録には影響しません。タブキーと決定キーでも遊べます。
+        </p>
+        <p>音声は端末内で再生します。マイクは使いません。合成音声の高さ、速さ、音量等を調整しました。</p>
+        <p lang="en">
+          HTS Voice “Mei” by MMDAgent Project Team, © 2009–2013 Nagoya Institute of Technology, Department of
+          Computer Science. CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+        </p>
+      </details>
+    </dialog>
+    <script type="module" src="./src/orchard/main.js"></script>
+  </body>
+</html>

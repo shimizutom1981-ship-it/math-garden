@@ -1,6 +1,6 @@
 // Paint once per layout, in CSS pixels. The clear patch follows the actor's
 // feet, even when the lesson takes the right side of a wide screen.
-export function landscape(canvas, w, h, cx, ground) {
+export function landscape(canvas, w, h, cx, ground, edgeWidth = Infinity) {
   const ratio = Math.min(devicePixelRatio, 2, 2350 / Math.max(w, h));
   canvas.width = Math.round(w * ratio);
   canvas.height = Math.round(h * ratio);
@@ -291,7 +291,7 @@ export function landscape(canvas, w, h, cx, ground) {
     flower(x, y, r, ['#fffde4', '#fed14b', '#fffef7', '#ff9978', '#ffc3b6'][i % 5]);
   }
   for (const side of [1, -1]) {
-    const width = Math.min(w * 0.46, h * 0.67);
+    const width = Math.min(w * 0.46, h * 0.67, edgeWidth);
     c.save();
     c.translate(side === 1 ? 0 : w, h);
     c.scale(side, 1);

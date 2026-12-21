@@ -13,6 +13,7 @@ await mkdir(evidence, { recursive: true });
 const info = {
   ...JSON.parse(await readFile('qa/models.json')),
   ...JSON.parse(await readFile('qa/life-model.json')),
+  ...JSON.parse(await readFile('qa/orchard-glb.json')),
 };
 const models = {};
 for (const id of Object.keys(info)) {
@@ -40,7 +41,7 @@ for (const id of Object.keys(info)) {
 assert(info['C-lite'].bytes < 2e6);
 assert(info['C-lite'].triangles < info.C.triangles * 0.3);
 assert(info['C-lite'].meshes < info.C.meshes);
-console.log('All five self-contained GLBs passed validation');
+console.log('All six self-contained GLBs passed validation');
 
 const settle = (page) =>
   page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))));
@@ -98,11 +99,33 @@ async function extraClips(page, all = false) {
     await page.waitForSelector('[data-variant=C-life]');
     assert.equal(await page.inputValue('#extras'), 'Bravo');
   }
+  await page.click('[data-quality=orchard]');
+  await page.waitForSelector('[data-variant=C-orchard]');
+  await save(page, 'C-orchard');
+  assert(await page.isHidden('#extras'));
+  if (all) {
+    for (const [w, h] of [
+      [320, 568],
+      [375, 667],
+      [701, 888],
+      [972, 768],
+      [1440, 900],
+    ]) {
+      await size(page, w, h);
+      if ([320, 1440].includes(w)) await shot(page, 'orchard-viewer-' + w);
+    }
+  }
+  for (const { name } of info['C-orchard'].clips) {
+    await page.click('[data-clip=' + name + ']');
+    assert.equal(await page.getAttribute('.stage', 'data-motion'), name);
+  }
   await page.click('[data-quality=lite]');
   await page.waitForSelector('[data-variant=C-lite]');
   assert(await page.isHidden('#extras'));
+  assert.equal(await page.locator('[data-clip=Wave]').count(), 1);
+  assert.equal(await page.locator('[data-clip=Offer]').count(), 0);
   assert.equal(await page.getAttribute('[data-clip=Idle]', 'aria-pressed'), 'true');
-  console.log('C-life choices, GLB download and return to C-lite passed');
+  console.log('C-life and C-orchard choices, GLB download and return to C-lite passed');
 }
 const errors = [];
 function watch(page) {
@@ -124,7 +147,7 @@ async function size(page, width, height) {
     if (document.body.scrollWidth > innerWidth) list.push('page');
     if (document.querySelector('nav').getBoundingClientRect().right > right + 1) list.push('navigation');
     for (const item of document.querySelectorAll(
-      '.tool, .choice, #clips button,.controls .spinners,.zoom, .quality button'
+      '.tool, .choice, #clips button,.controls .spinners,.zoom, .quality, .quality button'
     )) {
       if (item.getBoundingClientRect().right > right + 1 || item.scrollWidth > item.clientWidth + 1)
         list.push(item.textContent.trim());

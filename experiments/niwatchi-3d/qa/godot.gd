@@ -107,18 +107,20 @@ func run_checks():
                 player.advance(length/30.0)
             summary[clip]=snapped(length,0.001)
             player.stop()
+        var orchard = design == "C-orchard"
+        var lead = 7.0 / 30.0 if orchard else 0.0
         player.play("Jump")
-        player.seek(0.6,true)
+        player.seek(0.6 + lead,true)
         var lift = bounce.global_position.y
         player.play("Blink")
-        player.seek(0.47,true)
+        player.seek(0.48 + lead if orchard else 0.47,true)
         var blink = iris.get_blend_shape_value(iris.find_blend_shape_by_name("Blink"))
-        player.play("Wave")
+        player.play("Offer" if orchard else "Wave")
         player.seek(0.84,true)
         var spread = hand.get_blend_shape_value(hand.find_blend_shape_by_name("Spread"))
         report[design]={"clips":summary, "meshes":meshes.size(), "jump_m":snapped(lift,.0001),
             "eye_closed":snapped(blink,.0001),"paw_open":snapped(spread,.0001)}
-        if abs(lift-.212)>.002 or blink<.95 or spread<.95:
+        if abs(lift-.212)>.002 or blink<.95 or (abs(spread-.08)>.001 if orchard else spread<.95):
             push_error("Unexpected pose " + JSON.stringify(report[design]))
             quit(1)
             return

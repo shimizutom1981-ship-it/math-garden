@@ -1,6 +1,18 @@
 # にわっち 3Dずかん
 
-**採用モデルはLv.5「わかばの しっぽ」のC案です。** スマートフォンでの試遊には [C 軽量版（1.99 MB）](models/niwatchi-C-lite.glb)、毛先や葉脈の拡大確認には [C 高精細版（6.41 MB）](models/niwatchi-C.glb) を選べます。A・B・Cの3デザイン、GLBはCの3種類を含めて5ファイルです。
+**採用モデルはLv.5「わかばの しっぽ」のC案です。** スマートフォンでの試遊には [C 軽量版（1.99 MB）](models/niwatchi-C-lite.glb)、毛先や葉脈の拡大確認には [C 高精細版（6.41 MB）](models/niwatchi-C.glb) を選べます。A・B・Cの3デザイン、GLBはCの4種類を含めて6ファイルです。
+
+## 第3回　にわっちの りんごやさん
+
+[おみせを開く](http://127.0.0.1:3000/orchard.html) ・ [声付きの試遊動画（58秒）](images/orchard.mp4) ・ [おみせ版GLB](models/niwatchi-C-orchard.glb) ・ [制作・検証レポート](ORCHARD.md)
+
+![にわっちの注文、10のまとまり、正解したときの笑顔](images/orchard.webp)
+
+[起動手順](#画面を開く)に従い、にわっちが頼んだ数だけ木箱のりんごをかごへ入れます。りんごをタップするか、指で運んで「できた」を押してください。にわっちに触れると注文を声で聞けます。迷ったら「おてほん」で1個だけ一緒に動かしてみましょう。
+
+- [かぞえる](http://127.0.0.1:3000/orchard.html)・[たしざん](http://127.0.0.1:3000/orchard.html?course=add)・[ひきざん](http://127.0.0.1:3000/orchard.html?course=take)・[10をつくる](http://127.0.0.1:3000/orchard.html?course=ten)の4コース。1回3問で「もういちど」を押すと別の3問に替わります。[4画面で比較](images/orchard-courses.webp)できます。
+- [おみせ版の図鑑](http://127.0.0.1:3000/index.html?orchard=1)で、両手とりんごの位置や9つのしぐさを360度確認できます。声を聞くには「おみせへ」を押します。
+- 回答やスタンプは開いているページ内だけで保持します。音は最初はオフです。利用者名、マイク、クラウド音声APIは使いません。
 
 ## 第2回　にわっちに命を吹き込む
 
@@ -36,8 +48,9 @@
 | 大きく表示して鑑賞 | **C　立体感重視版・高精細**。葉の反り、胸と尾の厚み、毛先を強調 | [6.41 MB](models/niwatchi-C.glb) | [Cを見る](images/turntable-C.webp) |
 | スマートフォン・試遊 | **C　軽量版**。同じ形から毛束や葉脈を減らし、まぶたと横顔を調整 | [1.99 MB](models/niwatchi-C-lite.glb) | [軽量版を見る](images/turntable-C-lite.webp) |
 | 追加のしぐさを他のソフトで再生 | **C　しぐさ版・25動作**。軽量版に口元の変形と16動作を追加 | [2.45 MB](models/niwatchi-C-life.glb) | [同じ形の8方向](images/turntable-C-lite.webp) ・ [Godot比較](images/life-godot.webp) |
+| りんごを持つ店員役 | **C　おみせ版・9動作**。両手と実を一緒に動かし、3つのせりふに口の動きを合わせました | [2.21 MB](models/niwatchi-C-orchard.glb) | [おみせの8方向](images/orchard-views.webp) ・ [9動作](images/orchard-actions.webp) ・ [Godot比較](images/orchard-godot.webp) |
 
-すべてのGLBにテクスチャ6枚と基本9動作を内蔵しています。しぐさ版にはさらに16動作があります。照明、床、背景、蝶、音、触れた部位に応じた反応はビューアー側にあります。
+すべてのGLBにテクスチャ6枚を内蔵しています。A・B・Cの高精細版とC軽量版は基本9動作、しぐさ版は基本9動作と追加16動作、おみせ版はりんごを持った9動作です。照明、床、背景、蝶、音、触れた部位に応じた反応はビューアー側にあります。
 
 - [30.5秒の動作動画](images/niwatchi.mp4) ・ [9つのしぐさ](images/actions.webp) ・ [ジャンプの6コマ](images/jump.webp)
 - [初回と最終版](images/before-after.webp) ・ [輪郭の重ね図](images/silhouettes.webp) ・ [斜め上と96・51px](images/angles-small.webp)
@@ -45,12 +58,12 @@
 
 ## 画面を開く
 
-[PR #23](https://github.com/shimizutom1981-ship-it/math-garden/pull/23) で最初の3案をmainに統合しました。[PR #24](https://github.com/shimizutom1981-ship-it/math-garden/pull/24) でC軽量版と試遊を追加しました。実験ディレクトリは [GitHub Pages の配信対象外](../../_config.yml) です。起動時に学習用プログラムや保存データを読み込みません。
+[PR #23](https://github.com/shimizutom1981-ship-it/math-garden/pull/23) で最初の3案をmainに統合しました。[PR #24](https://github.com/shimizutom1981-ship-it/math-garden/pull/24) でC軽量版と試遊を追加し、[PR #25](https://github.com/shimizutom1981-ship-it/math-garden/pull/25)で第2回のふれあい版を統合しました。実験ディレクトリは [GitHub Pages の配信対象外](../../_config.yml) です。起動時に学習用プログラムや保存データを読み込みません。
 
 Node.js 22.12以上とnpmを使います。リポジトリが手元にある場合は、`experiments/niwatchi-3d` に移動し、次の最後の2行を実行します。
 
 ```sh
-git clone --single-branch --branch main https://github.com/shimizutom1981-ship-it/math-garden.git
+git clone --single-branch --branch experiment/niwatchi-orchard https://github.com/shimizutom1981-ship-it/math-garden.git
 cd math-garden/experiments/niwatchi-3d
 npm ci
 npm start
@@ -65,7 +78,7 @@ npm start
 | 横や背面、斜め上から見る | 画面を左右・上下にドラッグ。指でも回せます。「自動回転」はドラッグすると止まります。 |
 | 表情を拡大する | 2本指を開く、ホイール、または＋／−。倍率を押すと100%に戻ります。 |
 | 構図を戻す | 回転ボタンの隣の丸い矢印。向き・倍率を戻し、自動回転を止めます。 |
-| 画質を変える | 「C の種類」で高精細／軽量／しぐさを選びます。画面幅700px以下、高さ500px以下のタッチ端末、または通信量節約の指定がある場合は初回に軽量版を選択します。画面を回しても設定は変わりません。 |
+| 画質を変える | 「C の種類」で高精細／軽量／しぐさ／おみせを選びます。画面幅700px以下、高さ500px以下のタッチ端末、または通信量節約の指定がある場合は初回に軽量版を選択します。画面を回しても設定は変わりません。 |
 | 比べる | 「原画とくらべる」を押すと左が原画、右が3Dです。A/B/Cを切り替えても視点は保ちます。 |
 | しぐさを見る | 基本9動作のほか、Cのしぐさ版はプルダウンで16動作を追加選択できます。再生中は一時停止もできます。OSの動きを減らす設定では静止状態から始まります。 |
 | 形を確かめる | 5種類の背景、拡大表示、ワイヤーフレーム。網目は拡大すると見やすくなります。 |
@@ -80,15 +93,16 @@ npm start
 
 | 使い方 | 生成コマンド | 出力先 | 容量 |
 |---|---|---|---:|
-| ふれあいと数遊びを1画面で遊ぶ。ずかんへの移動なし | `npm run portable:life` | `.work/niwatchi-life.html` | 3.89 MB |
-| 3問をすぐに遊ぶ。C軽量版のみ、ずかんへの移動なし | `npm run portable:play` | `.work/niwatchi-play.html` | 3.66 MB |
-| 3Dずかんで原画と見比べ、5つのGLBを保存。3問の試遊付き。ふれあいは別のHTMLです | `npm run portable` | `.work/niwatchi-3d.html` | 34.77 MB |
+| りんごやさん4コース。日本語音声付き | `npm run portable:orchard` | `.work/niwatchi-orchard.html` | 5.55 MB |
+| ふれあいと数遊びを1画面で遊ぶ。ずかんへの移動なし | `npm run portable:life` | `.work/niwatchi-life.html` | 3.90 MB |
+| 3問をすぐに遊ぶ。C軽量版のみ、ずかんへの移動なし | `npm run portable:play` | `.work/niwatchi-play.html` | 3.67 MB |
+| 3Dずかんで原画と見比べ、6つのGLBを保存。3問の試遊付き。ふれあいとおみせは別のHTMLです | `npm run portable` | `.work/niwatchi-3d.html` | 38.35 MB |
 
 いずれもThree.js、表示用のフォント、静止画モードの画像を含みます。動画は別ファイルです。オフラインの空ページにHTML本文を読み込む方法で検証しました。端末の設定でローカルHTMLの実行が制限される場合は、上のHTTP版を使います。
 
 ## 再生成とテスト
 
-次のコマンドはすべて実験ディレクトリで実行します。再生成には `npm ci` とChromiumが必要です。`CHROMIUM` 環境変数、`/usr/bin/chromium`、`/usr/bin/google-chrome`、Playwright同梱版の順に選びます。ブラウザがなければ `npx playwright install chromium` を実行してください。比較図の見出しにはシステムの Noto Sans CJK JP を使います。
+次のコマンドはすべて実験ディレクトリで実行します。再生成には `npm ci` とChromiumが必要です。おみせ版のGLBと動画にはffmpegも使います。音声を含めた[第3回の再生成手順](ORCHARD.md#再生成)を参照してください。`CHROMIUM` 環境変数、`/usr/bin/chromium`、`/usr/bin/google-chrome`、Playwright同梱版の順に選びます。ブラウザがなければ `npx playwright install chromium` を実行してください。比較図の見出しにはシステムの Noto Sans CJK JP を使います。
 
 ```sh
 npm run build
@@ -97,6 +111,11 @@ npm run render
 npm run mobile
 npm run life:export
 npm run life:poses
+npm run orchard:export
+npm run orchard:model
+npm run orchard:render
+npm run orchard:gallery
+npm run test:orchard
 npm test
 npm run test:life
 npm run test:portable
@@ -104,6 +123,7 @@ npm run test:portable
 
 | コマンド | 内容と出力 |
 |---|---|
+| `npm run test:orchard` | おみせの出題と移動、GLBでの接触、単一HTML、音声、入力、配置を検査します。[第3回の検証記録](ORCHARD.md) |
 | `npm run build` | 原画照合、形状生成、陰影計算、キーフレーム作成、GLB書き出し、Khronos検査、別シーン再読込。`models/` と [qa/models.json](qa/models.json) を更新します。 |
 | `npm run build -- C-lite` | 軽量版だけを再生成します。モデル名を省略すると元の4ファイルを生成します。しぐさ版はその後に `npm run life:export` で作ります。 |
 | `npm run baseline` | Git履歴のある環境で、初回コミット `ee4a42c` のモジュールだけを `git show` で読み直し、初回の画像を `.work/baseline/` に再生成。作業ツリーの切り替えはありません。 |
@@ -153,10 +173,12 @@ func _ready():
 ## ファイルの見取り図
 
 - [モデルの設計値](src/model.js) を起点に、[曲面と断面](src/shape.js)、[頭と表情](src/face.js)、[胴・手足・尾](src/body.js)、[葉](src/foliage.js)、[鞄](src/satchel.js) を組み立てます。
-- [軽量化](src/mobile.js) と [GLBの格納処理](scripts/pack.mjs) はC軽量版と、それを元にしたCしぐさ版に適用されます。
+- [軽量化](src/mobile.js) と [GLBの格納処理](scripts/pack.mjs) はC軽量版と、それを元にしたCしぐさ版・おみせ版に適用されます。
 - [毛束](src/fleece.js)、[材質とテクスチャ](src/paint.js)、[近接する部位の陰影](src/occlusion.js) が表面を作ります。
 - [動作](src/motion.js)、[書き出し](src/prepare.js)、[再読込検査](qa/roundtrip.js)、[撮影](qa/capture.js) は独立しています。
 - [index.html](index.html)、[styles.css](styles.css)、[操作処理](src/viewer.js)、[3問の出題と反応](src/counting.js)、[照明とカメラ](src/studio.js) が確認画面です。
 - 制作中の確認には `node scripts/look.mjs C 12,45,90` で曲面を直接、`node scripts/poses.mjs C 12 glb` で書き出した動作を5時点ずつ撮影できます。正式な比較図は `npm run render` で作ります。
 
 にわっちの原画は本リポジトリの既存素材です。実験用に左上のセルだけを可逆形式で取り出しました。原画は比較に使い、GLBには含めていません。Three.js は [MIT](https://github.com/mrdoob/three.js/blob/r180/LICENSE)、Zen Maru Gothic は [SIL Open Font License 1.1](art/OFL.txt) です。単一HTMLには両方のライセンス文を含めています。
+
+おみせの合成音声には MMDAgent Project Team の HTS Voice “Mei” を使用しています。© 2009–2013 Nagoya Institute of Technology, Department of Computer Science. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)・[原文](art/voice-LICENSE.txt)。高さ、速さ、音量、前後の無音を調整しました。出典はおみせの「？」と音声付き単一HTMLにも収録しています。
