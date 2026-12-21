@@ -19,9 +19,34 @@ function shrink(map) {
   map.needsUpdate = true;
 }
 
+// Follow the same procedural flow and baked tint as the long locks. One
+// tapered triangle starts just inside the coat and reaches the original tip.
+// This allows more individual tufts along a silhouette at phone resolution.
+function trimTufts(g) {
+  const count = g.attributes.position.count / 5;
+  for (const [name, attr] of Object.entries(g.attributes)) {
+    const out = new T.BufferAttribute(new Float32Array(9 * count), 3);
+    const p = new T.Vector3(),
+      q = new T.Vector3();
+    for (let i = 0; i < count; i++) {
+      for (let j = 0; j < 2; j++) {
+        p.fromBufferAttribute(attr, i * 5 + j);
+        q.fromBufferAttribute(attr, i * 5 + j + 2);
+        p.lerp(q, 0.39);
+        if (name === 'normal') p.normalize();
+        out.setXYZ(i * 3 + j, p.x, p.y, p.z);
+      }
+      out.copyAt(i * 3 + 2, attr, i * 5 + 4);
+    }
+    g.setAttribute(name, out);
+  }
+  g.setIndex(Array.from({ length: count * 3 }, (_, i) => i));
+}
+
 export function compact(root) {
   const maps = new Set();
   root.traverse((obj) => {
+    if (obj.material?.name === 'Silk tips') trimTufts(obj.geometry);
     const map = obj.material?.map;
     if (map && !map.name.startsWith('Hazel') && map.name !== 'Peach') maps.add(map);
   });

@@ -94,7 +94,7 @@ export const designs = {
 
 export function sculpt(id) {
   // C remains the source of every proportion, expression and pivot.
-  const d = id === 'C-lite' ? { ...designs.C, lite: true, fuzz: 540 } : designs[id];
+  const d = id === 'C-lite' ? { ...designs.C, lite: true, fuzz: 1090 } : designs[id];
   const materials = paints();
   const root = group(null, 'Niwatchi_' + id);
   root.scale.setScalar(0.002);
