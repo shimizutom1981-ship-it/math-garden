@@ -52,9 +52,10 @@ export async function coach(canvas, options) {
     );
     renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
     model.compact(low);
+    trays.compact(low);
   }
   function dispose() {
-    const shared = new Set();
+    const shared = new Set(trays.geometries);
     for (const group of [scene, ...trays.types])
       group.traverse((node) => {
         if (node.isMesh) {

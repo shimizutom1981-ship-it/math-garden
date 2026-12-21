@@ -105,6 +105,8 @@ await session(async (_, url, browser) => {
     );
     report.renderer = result.gpu;
     assert(result.rows[1].size[0] < result.rows[0].size[0]);
+    assert(result.rows[1].triangles < result.rows[0].triangles);
+    assert.equal(result.rows[1].draws, result.rows[0].draws);
     report.samples.push({ width, height, scale, runs: result.rows });
     console.log(width, height, result.rows);
     await p.close();

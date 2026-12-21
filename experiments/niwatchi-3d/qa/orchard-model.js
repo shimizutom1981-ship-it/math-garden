@@ -36,6 +36,28 @@ export async function openStudio() {
     for (const n of hidden) n.visible = true;
     return canvas.toDataURL().split(',')[1];
   }
+  // Confirm that low-detail meshes can be swapped back without stale
+  // instance transforms, missing colour or changes to the original tray.
+  function detailCheck() {
+    const sceneImage = (low) => {
+      actor.resize(720, 720, low);
+      actor.draw(layout, [
+        { x: 205, y: 390, size: 258 },
+        { x: 515, y: 390, size: 258, gold: true },
+      ]);
+      const { calls, triangles } = actor.model.renderer.info.render;
+      return { calls, triangles, frame: canvas.toDataURL() };
+    };
+    const before = sceneImage(false),
+      low = sceneImage(true),
+      after = sceneImage(false);
+    return {
+      restored: before.frame === after.frame,
+      normal: before.triangles,
+      compact: low.triangles,
+      stableCalls: before.calls === low.calls && before.calls === after.calls,
+    };
+  }
   function quality() {
     const apple = actor.fruit,
       bvh = new MeshBVH(apple.geometry);
@@ -97,5 +119,5 @@ export async function openStudio() {
       appleTriangles: index.count / 3,
     };
   }
-  return { photo, item, quality };
+  return { photo, item, quality, detailCheck };
 }

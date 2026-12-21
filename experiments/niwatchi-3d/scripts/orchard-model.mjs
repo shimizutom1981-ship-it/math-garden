@@ -51,5 +51,8 @@ await session(async (page) => {
     .composite(gallery)
     .webp({ quality: 94, effort: 5 })
     .toFile('images/orchard-views.webp');
+  const detail = await page.evaluate(() => workbench.detailCheck());
+  console.log('Tray quality switch', detail);
+  assert(detail.restored && detail.stableCalls && detail.compact < detail.normal, 'quality switch');
   await writeFile('qa/orchard-model.json', JSON.stringify(proof, null, 2) + '\n');
 });

@@ -34,6 +34,7 @@
     "orchard:render": "node scripts/orchard-render.mjs",
     "orchard:gallery": "node scripts/orchard-gallery.mjs",
     "orchard:benchmark": "node scripts/orchard-benchmark.mjs",
+    "orchard:audio": "node qa/orchard-audio.mjs",
     "orchard:video": "node scripts/orchard-video.mjs",
     "orchard:model": "node scripts/orchard-model.mjs",
     "orchard:voice": "python3 scripts/orchard-voice.py",

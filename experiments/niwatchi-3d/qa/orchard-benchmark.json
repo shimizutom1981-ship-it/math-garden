@@ -1,0 +1,78 @@
+{
+  "frames": 36,
+  "warmup": 24,
+  "samples": [
+    {
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "runs": [
+        {
+          "quality": "normal",
+          "size": [
+            732,
+            1584
+          ],
+          "draws": 31,
+          "fruit": 15,
+          "triangles": 79963,
+          "meanMs": 106.16,
+          "medianMs": 106.8,
+          "p95Ms": 128.1,
+          "fps": 9.42
+        },
+        {
+          "quality": "compact",
+          "size": [
+            433,
+            936
+          ],
+          "draws": 31,
+          "fruit": 15,
+          "triangles": 61603,
+          "meanMs": 64.03,
+          "medianMs": 62.3,
+          "p95Ms": 75,
+          "fps": 15.62
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "runs": [
+        {
+          "quality": "normal",
+          "size": [
+            1280,
+            720
+          ],
+          "draws": 31,
+          "fruit": 15,
+          "triangles": 79963,
+          "meanMs": 97.04,
+          "medianMs": 96.9,
+          "p95Ms": 129.9,
+          "fps": 10.3
+        },
+        {
+          "quality": "compact",
+          "size": [
+            849,
+            477
+          ],
+          "draws": 31,
+          "fruit": 15,
+          "triangles": 61603,
+          "meanMs": 54.58,
+          "medianMs": 56.6,
+          "p95Ms": 68.5,
+          "fps": 18.32
+        }
+      ]
+    }
+  ],
+  "chromium": "156.0.8078.79",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

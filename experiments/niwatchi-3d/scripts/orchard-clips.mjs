@@ -46,6 +46,20 @@ function shopGeometry(doc, apple, buffer) {
     .addChild(node);
   return node;
 }
+export async function readVoice() {
+  const atlas = JSON.parse(await readFile('art/orchard-voice.json', 'utf8'));
+  const sampleRate = 24000;
+  const read = spawnSync(
+    'ffmpeg',
+    ['-v', 'error', '-i', 'art/orchard-voice.mp3', '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le', '-'],
+    { maxBuffer: 32 * 1024 * 1024 }
+  );
+  if (read.error || read.status !== 0) throw read.error ?? Error(read.stderr.toString());
+  const raw = read.stdout;
+  const samples = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+  return { atlas, samples, sampleRate };
+}
+
 export async function orchardPerformance(doc, actor, hz, lead) {
   const root = doc.getRoot(),
     buffer = root.listBuffers()[0];
@@ -66,16 +80,7 @@ export async function orchardPerformance(doc, actor, hz, lead) {
     if (/^Paw[RL](Fingers|Pads)$/.test(node.getName()))
       node.getMesh().setWeights([...part.morphTargetInfluences]);
   }
-  const atlas = JSON.parse(await readFile('art/orchard-voice.json', 'utf8'));
-  const sampleRate = 24000;
-  const read = spawnSync(
-    'ffmpeg',
-    ['-v', 'error', '-i', 'art/orchard-voice.mp3', '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le', '-'],
-    { maxBuffer: 32 * 1024 * 1024 }
-  );
-  if (read.error || read.status !== 0) throw read.error ?? Error(read.stderr.toString());
-  const raw = read.stdout;
-  const samples = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+  const { atlas, samples, sampleRate } = await readVoice();
   const speech = {};
   function line(name, text) {
     const [start, duration] = atlas[text];

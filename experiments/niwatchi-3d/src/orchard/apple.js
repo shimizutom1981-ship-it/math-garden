@@ -47,21 +47,23 @@ function surface(n, m, point, closed = false) {
   mesh.computeVertexNormals();
   return mesh;
 }
-function sprig(points, radius, color) {
-  const tube = new T.TubeGeometry(new T.CatmullRomCurve3(points), 10, radius, 7);
+function sprig(points, radius, color, small) {
+  const tube = new T.TubeGeometry(new T.CatmullRomCurve3(points), small ? 6 : 10, radius, small ? 5 : 7);
   tube.deleteAttribute('uv');
   return dye(tube, color);
 }
 // The radius flares above the equator. Five lobes fold down into a sunken
 // stem and a shallow calyx. Both the hand-held apple and the tray use this.
-export function appleGeometry(gold = false, hero = true) {
+export function appleGeometry(gold = false, detail = 'hand') {
+  const hero = detail === 'hand',
+    small = detail === 'compact';
   const blush = c(gold ? '#ffad14' : '#d81830'),
     light = c(gold ? '#ffda36' : '#ff3540');
   const base = c(gold ? '#bd5113' : '#900e2a'),
     pit = c(gold ? '#8c4c0d' : '#752024');
   const skin = surface(
-    hero ? 56 : 32,
-    hero ? 38 : 20,
+    hero ? 56 : small ? 20 : 32,
+    hero ? 38 : small ? 14 : 20,
     (u, w) => {
       const a = u * PI * 2,
         b = PI * (w - 0.5) * 0.999;
@@ -82,15 +84,16 @@ export function appleGeometry(gold = false, hero = true) {
   const stem = sprig(
     [v(0, 0.63, 0), v(0.01, 0.81, 0), v(0.06, 1, 0.01), v(0.13, 1.095, 0)],
     0.057,
-    c('#6f421d')
+    c('#6f421d'),
+    small
   );
-  const cut = new T.SphereGeometry(0.056, 8, 6);
+  const cut = new T.SphereGeometry(0.056, small ? 6 : 8, small ? 4 : 6);
   cut.deleteAttribute('uv');
   cut.translate(0.13, 1.095, 0);
   const leafBase = c('#24783c'),
     leafEnd = c('#b1ce34');
   const line = (t) => v(0.056 - 0.83 * t, 0.965 + 0.2 * t + 0.105 * sin(PI * t), 0.054 + 0.103 * t);
-  const leaf = surface(6, 14, (u, t) => {
+  const leaf = surface(small ? 4 : 6, small ? 9 : 14, (u, t) => {
     const outer = 2 * u - 1,
       p = line(t),
       fold = sin(t * PI) * (0.82 + 0.2 * t);
@@ -99,10 +102,10 @@ export function appleGeometry(gold = false, hero = true) {
     const green = leafBase.clone().lerp(leafEnd, clamp(0.18 + 0.38 * t + 0.5 * u));
     return [p, green];
   });
-  const vein = sprig([line(0), line(0.35), line(0.67), line(0.9)], 0.014, c('#c3dd51'));
+  const vein = sprig([line(0), line(0.35), line(0.67), line(0.9)], 0.014, c('#c3dd51'), small);
   // Elliptical glints follow the curvature rather than facing the camera.
   const gleam = (a, b, w, h, color) => {
-    const dot = new T.SphereGeometry(1, 12, 8);
+    const dot = new T.SphereGeometry(1, small ? 8 : 12, small ? 5 : 8);
     dot.deleteAttribute('uv');
     const l = cos(5 * a + 0.4),
       r = cos(b) * (0.947 + 0.112 * sin(b) + 0.104 * sin(b) ** 2) * (1 + 0.033 * l * (0.4 + sin(b) ** 2));
@@ -150,12 +153,22 @@ export function makeTrays() {
   light(0xfff0c8, 2.55, 4, 4, -4);
   const material = skin();
   const types = [false, true].map((gold) => {
-    const fruit = new T.InstancedMesh(appleGeometry(gold, false), material, 22);
+    const fruit = new T.InstancedMesh(appleGeometry(gold, 'tray'), material, 22);
     fruit.frustumCulled = false;
     fruit.instanceMatrix.setUsage(T.DynamicDrawUsage);
     scene.add(fruit);
     return fruit;
   });
+  // Only change the small fruit on the board. Share the existing instance
+  // transforms, generate the lower-detail meshes on demand and reuse them.
+  const normal = types.map((t) => t.geometry);
+  let simple;
+  function compact(low) {
+    if (low) simple ??= [false, true].map((gold) => appleGeometry(gold, 'compact'));
+    types.forEach((layer, i) => {
+      layer.geometry = (low ? simple : normal)[i];
+    });
+  }
   const node = new T.Object3D();
   function draw(renderer, w, h, fruit) {
     camera.right = w;
@@ -178,5 +191,12 @@ export function makeTrays() {
     }
     renderer.render(scene, camera);
   }
-  return { draw, types };
+  return {
+    draw,
+    types,
+    compact,
+    get geometries() {
+      return normal.concat(simple ?? []);
+    },
+  };
 }
