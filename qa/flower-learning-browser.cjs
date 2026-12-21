@@ -73,7 +73,15 @@ async function run(browser,width,height){
     await p.clock.install({time:new Date(first+'T23:45:00+09:00')});
     await p.goto('http://127.0.0.1:4173/',{timeout:20000});
     await p.evaluate(()=>setNoListening(true));await pick(0);
-    await shot('lesson-home');await action('start');
+    await shot('lesson-home');
+    // The profile and listening menu must fit even on portrait phones.
+    await tap('.mb-tools summary');
+    for(const sel of ['.mb-tools>div','#profile','#listeningMode']){
+      const pos=await p.locator(sel).boundingBox();
+      assert.ok(pos.x>=0&&pos.x+pos.width<=width&&pos.y+pos.height<=height,'menu: '+sel);
+    }
+    await tap('.mb-tools summary');
+    await action('start');
     await action('next');await action('next');
     const answer=()=>p.evaluate(()=>{const t=LearningPath.question(person().learningPath);return t.choices.indexOf(t.answer)});
     const correct=await answer();
