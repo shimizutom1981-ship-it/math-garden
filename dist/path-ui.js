@@ -598,7 +598,7 @@
       opt('auto','算数か国語が小3から自動で開始',b.mode)+opt('five','今から含める',b.mode)+opt('three','お休みする',b.mode)+'</select></label>'+
       button('settings','この設定を保存')+
       '<p>月20回ほどで約1か月分を想定しています。実際の進みは理解度で変わります。学年は収録教材の目安で、学校の全範囲や学力を認定するものではありません。従来の5問練習の設定とは別です。</p></details>'+
-      '<p id="mb-status" role="status"></p>'+GardenVoiceSettings.html()+D.parentsPanel(game())+GardenFilePanel.html()+growth.panel(b)+
+      '<p id="mb-status" role="status"></p>'+GardenVoiceSettings.html()+D.parentsPanel(game())+GardenFilePanel.html()+GardenOffline.html()+growth.panel(b)+
       '<details><summary>テーマごとの確認状況</summary>'+
       '<p>7日間のレポートは、各テーマで直近5問までの解き方を参考にします。解き直しが続いた場合や未解決の手がかりがあれば「要復習」。直近3問以上で自力正解が8割以上、または後日の復習に正解し、最後の問題も自力で解ければ「順調」。庭で花が咲き、後日の自力正解が3段階以上進んで、直近の問題がすべて自力正解なら「定着の兆し」です。それ以外は「練習中」とします。</p>'+
       '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて確認した学年に戻した場合も、別の日に復習してから次へ進みます。計算、かな・漢字の読み、英単語のつづりなどは、慣れると少しずつ自分で入力します。これらのテーマは別々の日に2回以上、自力で入力できてから確認済みにします。英語のお手本を写した解答は練習として記録します。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+
@@ -619,6 +619,7 @@
       if(back)report.prepend(back);
       GardenFilePanel.bind(report);
       GardenVoiceSettings.bind(report);
+      GardenOffline.bind(report);
       window.scrollTo?.(0,0);
     }
   };
