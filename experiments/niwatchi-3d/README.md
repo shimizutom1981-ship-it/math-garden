@@ -4,13 +4,14 @@
 
 ## 第3回　にわっちの りんごやさん
 
-[おみせを開く](http://127.0.0.1:3000/orchard.html) ・ [声付きの試遊動画（58秒）](images/orchard.mp4) ・ [おみせ版GLB](models/niwatchi-C-orchard.glb) ・ [制作・検証レポート](ORCHARD.md)
+[おみせを開く](http://127.0.0.1:3000/orchard.html) ・ [声の聞き比べ（22秒）](images/orchard-voices.mp4) ・ [声付きの試遊動画（58秒）](images/orchard.mp4) ・ [おみせ版GLB](models/niwatchi-C-orchard.glb) ・ [制作・検証レポート](ORCHARD.md)
 
 ![にわっちの注文、10のまとまり、正解したときの笑顔](images/orchard.webp)
 
 [起動手順](#画面を開く)に従い、にわっちが頼んだ数だけ木箱のりんごをかごへ入れます。りんごをタップするか、指で運んで「できた」を押してください。にわっちに触れると注文を声で聞けます。迷ったら「おてほん」で1個だけ一緒に動かしてみましょう。
 
 - [かぞえる](http://127.0.0.1:3000/orchard.html)・[たしざん](http://127.0.0.1:3000/orchard.html?course=add)・[ひきざん](http://127.0.0.1:3000/orchard.html?course=take)・[10をつくる](http://127.0.0.1:3000/orchard.html?course=ten)の4コース。1回3問で「もういちど」を押すと別の3問に替わります。[4画面で比較](images/orchard-courses.webp)できます。
+- 声はタップした端末で再生します。短い画面の言葉を「りんごを3個、かごに入れてね」などと話します。連続で動かすと、今の数を読み終えてから最新の数を伝えます。詳しくは[声と読み方の変更](ORCHARD.md#合成音声)を参照してください。
 - [おみせ版の図鑑](http://127.0.0.1:3000/index.html?orchard=1)で、両手とりんごの位置や9つのしぐさを360度確認できます。声を聞くには「おみせへ」を押します。
 - 回答やスタンプは開いているページ内だけで保持します。音は最初はオフです。利用者名、マイク、クラウド音声APIは使いません。
 
@@ -48,7 +49,7 @@
 | 大きく表示して鑑賞 | **C　立体感重視版・高精細**。葉の反り、胸と尾の厚み、毛先を強調 | [6.41 MB](models/niwatchi-C.glb) | [Cを見る](images/turntable-C.webp) |
 | スマートフォン・試遊 | **C　軽量版**。同じ形から毛束や葉脈を減らし、まぶたと横顔を調整 | [1.99 MB](models/niwatchi-C-lite.glb) | [軽量版を見る](images/turntable-C-lite.webp) |
 | 追加のしぐさを他のソフトで再生 | **C　しぐさ版・25動作**。軽量版に口元の変形と16動作を追加 | [2.45 MB](models/niwatchi-C-life.glb) | [同じ形の8方向](images/turntable-C-lite.webp) ・ [Godot比較](images/life-godot.webp) |
-| りんごを持つ店員役 | **C　おみせ版・9動作**。両手と実を一緒に動かし、3つのせりふに口の動きを合わせました | [2.21 MB](models/niwatchi-C-orchard.glb) | [おみせの8方向](images/orchard-views.webp) ・ [9動作](images/orchard-actions.webp) ・ [Godot比較](images/orchard-godot.webp) |
+| りんごを持つ店員役 | **C　おみせ版・9動作**。両手と実を一緒に動かし、3つのせりふに口の動きを合わせました | [2.22 MB](models/niwatchi-C-orchard.glb) | [おみせの8方向](images/orchard-views.webp) ・ [9動作](images/orchard-actions.webp) ・ [Godot比較](images/orchard-godot.webp) |
 
 すべてのGLBにテクスチャ6枚を内蔵しています。A・B・Cの高精細版とC軽量版は基本9動作、しぐさ版は基本9動作と追加16動作、おみせ版はりんごを持った9動作です。照明、床、背景、蝶、音、触れた部位に応じた反応はビューアー側にあります。
 
@@ -93,10 +94,10 @@ npm start
 
 | 使い方 | 生成コマンド | 出力先 | 容量 |
 |---|---|---|---:|
-| りんごやさん4コース。日本語音声付き | `npm run portable:orchard` | `.work/niwatchi-orchard.html` | 5.55 MB |
+| りんごやさん4コース。日本語音声付き | `npm run portable:orchard` | `.work/niwatchi-orchard.html` | 5.69 MB |
 | ふれあいと数遊びを1画面で遊ぶ。ずかんへの移動なし | `npm run portable:life` | `.work/niwatchi-life.html` | 3.90 MB |
 | 3問をすぐに遊ぶ。C軽量版のみ、ずかんへの移動なし | `npm run portable:play` | `.work/niwatchi-play.html` | 3.67 MB |
-| 3Dずかんで原画と見比べ、6つのGLBを保存。3問の試遊付き。ふれあいとおみせは別のHTMLです | `npm run portable` | `.work/niwatchi-3d.html` | 38.35 MB |
+| 3Dずかんで原画と見比べ、6つのGLBを保存。3問の試遊付き。ふれあいとおみせは別のHTMLです | `npm run portable` | `.work/niwatchi-3d.html` | 38.36 MB |
 
 いずれもThree.js、表示用のフォント、静止画モードの画像を含みます。動画は別ファイルです。オフラインの空ページにHTML本文を読み込む方法で検証しました。端末の設定でローカルHTMLの実行が制限される場合は、上のHTTP版を使います。
 
@@ -124,6 +125,7 @@ npm run test:portable
 | コマンド | 内容と出力 |
 |---|---|
 | `npm run test:orchard` | おみせの出題と移動、GLBでの接触、単一HTML、音声、入力、配置を検査します。[第3回の検証記録](ORCHARD.md) |
+| `npm run orchard:compare` | 4場面の声を聞き比べる約22秒の動画を作ります。[音声と動画の再生成](ORCHARD.md#再生成) |
 | `npm run build` | 原画照合、形状生成、陰影計算、キーフレーム作成、GLB書き出し、Khronos検査、別シーン再読込。`models/` と [qa/models.json](qa/models.json) を更新します。 |
 | `npm run build -- C-lite` | 軽量版だけを再生成します。モデル名を省略すると元の4ファイルを生成します。しぐさ版はその後に `npm run life:export` で作ります。 |
 | `npm run baseline` | Git履歴のある環境で、初回コミット `ee4a42c` のモジュールだけを `git show` で読み直し、初回の画像を `.work/baseline/` に再生成。作業ツリーの切り替えはありません。 |
@@ -145,7 +147,7 @@ npm run test:portable
 | `npm run render:godot` | 上記の検査と、Vulkan・OpenGLで軽量版を12場面ずつ撮影し、[比較図](images/godot.webp) と [結果](qa/godot-views.json) を更新します。描画できるディスプレイか仮想画面が必要です。 |
 | `npm run test:engine -- firefox` | Playwright版Firefoxで3Dか静止画かを識別して比較・保存を確認。`webkit` も指定できます。`npm run test:engine -- firefox .work/niwatchi-play.html` のように生成した試遊専用HTMLを渡すと、オフラインで3問遊ぶ確認も行います。対象エンジンとOSの依存ライブラリが必要です。画面ありの場合は `HEADED=1`、実行ファイルは `FIREFOX_EXECUTABLE` または `WEBKIT_EXECUTABLE` を指定できます。 |
 
-`npm run baseline` だけが初回のGit履歴を必要とします。履歴のないZIPではこの手順を省略できます。その場合は保存済みの改善前後図と輪郭図を維持し、最終版の輪郭測定を `.work/silhouettes.json` に書きます。原画の照合にはリポジトリ内の `dist/forest-art.js` と `dist/art/companions.webp` を読み取ります。元画像のハッシュが変わると自動処理を止めるため、セルと実画像を再確認してください。
+`npm run baseline` は初回のGit履歴、`npm run orchard:compare` は[旧音声の入った第3回の初版](ORCHARD.md#再生成)を使います。履歴のないZIPではこの手順を省略できます。その場合は保存済みの改善前後図と輪郭図を維持し、最終版の輪郭測定を `.work/silhouettes.json` に書きます。原画の照合にはリポジトリ内の `dist/forest-art.js` と `dist/art/companions.webp` を読み取ります。元画像のハッシュが変わると自動処理を止めるため、セルと実画像を再確認してください。
 
 ## Godot 4.7での読み込み
 
@@ -181,4 +183,4 @@ func _ready():
 
 にわっちの原画は本リポジトリの既存素材です。実験用に左上のセルだけを可逆形式で取り出しました。原画は比較に使い、GLBには含めていません。Three.js は [MIT](https://github.com/mrdoob/three.js/blob/r180/LICENSE)、Zen Maru Gothic は [SIL Open Font License 1.1](art/OFL.txt) です。単一HTMLには両方のライセンス文を含めています。
 
-おみせの合成音声には MMDAgent Project Team の HTS Voice “Mei” を使用しています。© 2009–2013 Nagoya Institute of Technology, Department of Computer Science. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)・[原文](art/voice-LICENSE.txt)。高さ、速さ、音量、前後の無音を調整しました。出典はおみせの「？」と音声付き単一HTMLにも収録しています。
+おみせの音声合成には **VOICEVOX Nemo**（女声6）を使っています。[利用規約](https://voicevox.hiroshiba.jp/nemo/term/)と[音声クレジット](art/voice-LICENSE.txt)を確認してください。音声を利用する場合はクレジットを表示します。比較動画の旧音声は MMDAgent Project Team の HTS Voice “Mei” です。© 2009–2013 Nagoya Institute of Technology, Department of Computer Science. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。抜粋し、音量を調整しました。

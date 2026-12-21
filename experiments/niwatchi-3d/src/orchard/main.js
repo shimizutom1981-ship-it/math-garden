@@ -1,5 +1,5 @@
 import { Order, courses, NAMES, task, spots } from './orders.js';
-import { say, numberVoice } from './phrases.js';
+import { say, numberVoice, voiceKey } from './phrases.js';
 import { decorate, icon } from './art.js';
 import { Player } from './player.js';
 import { voice } from './voice.js';
@@ -24,11 +24,13 @@ let current = 0,
 let countGuide = null,
   demoOver = null;
 decorate();
+const noAudio = 'いまは もじで あそぼう';
 const audio = voice(files, () => {
   $('#sound').setAttribute('aria-pressed', 'false');
   $('#sound i').innerHTML = icon('mute');
-  words('いまは もじで あそぼう');
-  player.wake();
+  words(noAudio);
+  // Retrying via the bubble must never request the error message as a cue.
+  focusText = readOrder();
 });
 const player = new Player(files, audio, () => ({ order, receipt, marks, finishDemo, preview }));
 const b = player.mind;
@@ -37,7 +39,7 @@ function words(text, read = null, delay = 0) {
   $('#words').textContent = text;
   focusText = read || text;
   $('#speech').setAttribute('aria-label', text + '。こえで きく');
-  if (read) audio.speak(read, delay);
+  if (read) audio.speak(voiceKey(read, run.round), delay);
   player.wake();
 }
 function readOrder() {
@@ -53,7 +55,10 @@ async function sound(repeat = false, line = readOrder()) {
   const on = (audio.enabled && repeat) || (await audio.toggle(!audio.enabled));
   $('#sound').setAttribute('aria-pressed', String(on));
   $('#sound i').innerHTML = icon(on ? 'sound' : 'mute');
-  if (on && !paused) audio.speak(line);
+  if (on && !paused) {
+    if ($('#words').textContent === noAudio) words(order.phase === 'move' ? order.rule.hint : line);
+    audio.speak(voiceKey(line, run.round));
+  }
   player.wake();
 }
 $('#sound').onclick = () => sound();
@@ -229,7 +234,7 @@ function finishCount() {
   words(order.rule.question, order.rule.question);
 }
 function advanceCount() {
-  if (!countGuide || player.clock < countGuide.next) return;
+  if (!countGuide || player.clock < countGuide.next || audio.busy) return;
   if (countGuide.index >= countGuide.list.length) {
     finishCount();
     return;
@@ -237,7 +242,7 @@ function advanceCount() {
   const id = countGuide.list[countGuide.index++];
   count(id, true);
   // Leave a breath between whole phrases, including longer counts like 13.
-  countGuide.next = player.clock + Math.max(0.88, audio.duration(numberVoice(marks.size)) + 0.09);
+  countGuide.next = player.clock + Math.max(0.88, audio.duration(numberVoice(marks.size)) + 0.16);
 }
 function guide() {
   if (pointer) return;

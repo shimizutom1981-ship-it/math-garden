@@ -89,7 +89,7 @@ export function task([kind, start, n]) {
         ? 'のこりは なんこ？'
         : fill
           ? 'なんこ いれた？'
-          : 'かごに なんこ？';
+          : 'あわせて なんこ？';
   const title = pack
     ? 'かごに ' + n + 'こ いれてね'
     : fill
@@ -270,7 +270,7 @@ export class Order {
   get result() {
     const { ten, n, change, pack, sum, fill, take } = this.rule;
     if (ten) return '10と ' + (n - change) + 'で ' + sum + 'こ！';
-    if (pack) return 'おねがい どおりだよ！';
+    if (pack) return 'ぴったり！ ありがとう！';
     if (fill) return change + 'こ いれたね！';
     if (take) return 'のこりは ' + sum + 'こだね！';
     return 'あわせて ' + sum + 'こだね！';

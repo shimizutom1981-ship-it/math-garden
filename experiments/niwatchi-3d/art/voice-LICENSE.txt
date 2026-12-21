@@ -1,41 +1,22 @@
-# ----------------------------------------------------------------- #
-#           HTS Voice "Mei"                                         #
-#           released by MMDAgent Project Team                       #
-#           http://www.mmdagent.jp/                                 #
-# ----------------------------------------------------------------- #
-#                                                                   #
-#  Copyright (c) 2009-2013  Nagoya Institute of Technology          #
-#                           Department of Computer Science          #
-#                                                                   #
-# Some rights reserved.                                             #
-#                                                                   #
-# This work is licensed under the Creative Commons Attribution 3.0  #
-# license.                                                          #
-#                                                                   #
-# You are free:                                                     #
-#  * to Share - to copy, distribute and transmit the work           #
-#  * to Remix - to adapt the work                                   #
-# Under the following conditions:                                   #
-#  * Attribution - You must attribute the work in the manner        #
-#    specified by the author or licensor (but not in any way that   #
-#    suggests that they endorse you or your use of the work).       #
-# With the understanding that:                                      #
-#  * Waiver - Any of the above conditions can be waived if you get  #
-#    permission from the copyright holder.                          #
-#  * Public Domain - Where the work or any of its elements is in    #
-#    the public domain under applicable law, that status is in no   #
-#    way affected by the license.                                   #
-#  * Other Rights - In no way are any of the following rights       #
-#    affected by the license:                                       #
-#     - Your fair dealing or fair use rights, or other applicable   #
-#       copyright exceptions and limitations;                       #
-#     - The author's moral rights;                                  #
-#     - Rights other persons may have either in the work itself or  #
-#       in how the work is used, such as publicity or privacy       #
-#       rights.                                                     #
-#  * Notice - For any reuse or distribution, you must make clear to #
-#    others the license terms of this work. The best way to do this #
-#    is with a link to this web page.                               #
-#                                                                   #
-# See http://creativecommons.org/ for details.                      #
-# ----------------------------------------------------------------- #
+にわっちの りんごやさん　音声クレジット
+
+音声合成　VOICEVOX Nemo（女声6、ノーマル）
+https://voicevox.hiroshiba.jp/nemo/
+音声ライブラリの利用規約
+https://voicevox.hiroshiba.jp/nemo/term/
+
+音声の利用には商用・非商用を問わず「VOICEVOX Nemo」のクレジット表記が必要です。
+音声の機械学習への利用は禁止されています。上記の規約に従ってください。
+この音声の利用を他者に許諾する場合は、音声ライブラリの規約を守ること、
+さらに他者へ許諾する際にも同じ条件を引き継ぐことを義務付けてください。
+
+本作では独自に書いた台詞の読み、抑揚、長さ、間、音量を調整しました。
+配布するのは生成・編集した音声です。音声合成エンジン、声のモデル、辞書は含みません。
+
+声の比較動画 images/orchard-voices.mp4 の旧音声部分
+HTS Voice “Mei” by MMDAgent Project Team, © 2009–2013 Nagoya Institute of
+Technology, Department of Computer Science. CC BY 3.0
+https://creativecommons.org/licenses/by/3.0/
+https://www.mmdagent.jp/
+旧版で高さ、速さ、音量、無音を調整した合成音声から4場面を抜粋し、音量をそろえました。
+このクレジットと CC BY 3.0 は旧音声に関するものです。

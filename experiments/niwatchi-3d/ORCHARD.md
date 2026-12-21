@@ -1,8 +1,8 @@
 # 第3回　にわっちの りんごやさん
 
-**8＋7の「7」から、いくつ移せば10になるかな。** 子どもが自分で2個を運ぶと、かごが10個でいっぱいになり、箱に5個が残ります。2つの数を見比べながら合計を選ぶと、にわっちが「10と 5で 15こ！」と話し、手に持っていたりんごをスタンプに変えてくれます。
+**8＋7の「7」から、いくつ移せば10になるかな。** 子どもが自分で2個を運ぶと、かごが10個でいっぱいになり、箱に5個が残ります。2つの数を見比べながら合計を選ぶと、にわっちが「10と5で、15個だね！」と話し、手に持っていたりんごをスタンプに変えてくれます。
 
-[起動方法](README.md#画面を開く) ・ [1問目から](http://127.0.0.1:3000/orchard.html) ・ [8＋7から](http://127.0.0.1:3000/orchard.html?course=ten) ・ [声付き動画](images/orchard.mp4) ・ [9動作のGLB](models/niwatchi-C-orchard.glb)
+[起動方法](README.md#画面を開く) ・ [1問目から](http://127.0.0.1:3000/orchard.html) ・ [8＋7から](http://127.0.0.1:3000/orchard.html?course=ten) ・ [声を聞き比べる](images/orchard-voices.mp4) ・ [声付き動画](images/orchard.mp4) ・ [9動作のGLB](models/niwatchi-C-orchard.glb)
 
 ![かぞえる、10をつくる、正解時のジャンプ](images/orchard.webp)
 
@@ -40,11 +40,11 @@
 
 ![試作時と修正後の同じ部分を比べた画像](images/orchard-changes.webp)
 
-[姿勢を変えた66条件](qa/orchard-model.json)で、指の頂点から実の表面までの符号付き最短距離は−1.034〜−0.598mmでした。柔らかな指先がわずかに実に触れる設定です。顔、口、ベルト、胴など計6部品の頂点と実の最短距離は3.167mm。胸の伸縮を取り除いた座標で評価しています。別途、[書き出したGLBの三角形を調べる検査](qa/orchard-contact.json)では850時点すべてで左右の指が接触し、ほかの部品と実の交差は0件でした。この検査が対象とするのは実と各部品の関係です。
+[姿勢を変えた66条件](qa/orchard-model.json)で、指の頂点から実の表面までの符号付き最短距離は−1.034〜−0.598mmでした。柔らかな指先がわずかに実に触れる設定です。顔、口、ベルト、胴など計6部品の頂点と実の最短距離は3.167mm。胸の伸縮を取り除いた座標で評価しています。別途、[書き出したGLBの三角形を調べる検査](qa/orchard-contact.json)では851時点すべてで左右の指が接触し、ほかの部品と実の交差は0件でした。この検査が対象とするのは実と各部品の関係です。
 
 ## 独立評価
 
-画像担当と技術担当の2つの独立評価を合算しました。画像側は[原画と3案](images/comparison.webp)、初稿、修正後、各方向、実際の操作場面、エンジン比較図を見て評価しました。自動検査の合格数から点数を計算していません。
+[第3回の初版](https://github.com/shimizutom1981-ship-it/math-garden/pull/26)で、画像担当と技術担当の2つの独立評価を合算しました。今回改めた音声の自然さはこの採点に含みません。画像側は[原画と3案](images/comparison.webp)、初稿、修正後、各方向、実際の操作場面、エンジン比較図を見て評価しました。自動検査の合格数から点数を計算していません。
 
 | 項目 | 点数 | 根拠 |
 |---|---:|---|
@@ -68,42 +68,55 @@
 
 | 指標 | [再読込の結果](qa/orchard-glb.json) |
 |---|---:|
-| ファイル容量 | 2,209,104 B |
+| ファイル容量 | 2,216,764 B |
 | 頂点・三角形 | 35,935・47,975 |
 | メッシュ・材質・テクスチャ | 25・10・6 |
 | モデル単体の描画単位 | 25 |
 | 変形ターゲット | 23 |
-| クリップ・30Hzでの検査時点 | 9・850 |
+| クリップ・30Hzでの検査時点 | 9・851 |
 | Khronos glTF Validator 2.0.0-dev.3.10 | エラー0・警告0・情報0・ヒント0 |
 
 - **Three.js r180**　[書き出し処理](scripts/life-export.mjs)は生成後にGLBを別のシーンへ読み込み、動作ごとに変換と口元の値を照合します。[9動作の撮影](scripts/orchard-render.mjs)にはブラウザの手続き的な姿勢制御を使わず、GLB内のデータだけを再生しました。
 - **Blender 4.3.2**　[空のシーンへの読み込み](qa/orchard-blender.json)でメッシュ、頂点、三角形、各動作の変形、足裏の高さを検査しました。9動作とも床下への突き抜けと始終点の差は記録精度で0mm。ジャンプは両足が離れた最高点で低い方の足が211.69mmです。
-- **Godot 4.7.2**　[付属の読込処理](godot/niwatchi.gd)で頂点色と、伸縮する胸・頭の回転軸を補正します。初回検証で指の開き量が0になったため、0.08の固定値もクリップに記録しました。38ノード・850時点を照合し、Three.jsとの差は位置で最大約0.00030mm。VulkanのMobileと互換OpenGLで各9カットを描き、[同条件の比較](qa/orchard-godot-views.json)で輪郭の重なり率は最低99.646％、RGBの平均絶対誤差の最大は255段階で5.034でした。Mobileは描画方式の名前です。クラウドのMesaソフトウェア描画で検査しました。
+- **Godot 4.7.2**　[付属の読込処理](godot/niwatchi.gd)で頂点色と、伸縮する胸・頭の回転軸を補正します。初回検証で指の開き量が0になったため、0.08の固定値もクリップに記録しました。38ノード・851時点を照合し、Three.jsとの差は位置で最大約0.00024mm。VulkanのMobileと互換OpenGLで各9カットを描き、[同条件の比較](qa/orchard-godot-views.json)で輪郭の重なり率は最低99.646％、RGBの平均絶対誤差の最大は255段階で5.034でした。Mobileは描画方式の名前です。クラウドのMesaソフトウェア描画で検査しました。
 
 ![上からThree.js、GodotのMobileと互換レンダラー](images/orchard-godot.webp)
 
 ### 合成音声
 
-[日本語の80発話](art/orchard-voice.json)を[1本のMP3](art/orchard-voice.mp3)にまとめました。24kHz・モノラル・約147.53秒、1,033,491バイトです。声を有効にしたときに読み込みます。チャイムはWeb Audioで生成します。ブラウザの[口の動き](src/orchard/voice.js)には声だけの45msの平均的な大きさを使います。数え上げでは、次の声で語尾を切らないよう発話時間を参照します。
+[22秒の聞き比べ動画](images/orchard-voices.mp4)には、注文、ヒント、問いかけ、正解の4場面を入れました。それぞれ茶色が旧版、緑色が新版です。同じ操作で収録した映像を切り出し、声の実効値をそろえて並べました。[試遊動画](images/orchard.mp4)では、効果音と声を合わせて確認できます。
 
-外部のプレイヤーでは、次の3動作の `animations[].extras.voice` から `delay` 秒後に、MP3の `start` 秒の位置から `duration` 秒を再生できます。MP3はGLBとは別に渡し、読込完了後に再生します。図鑑のGLB再生は無音です。音声付きの例は[試遊画面](orchard.html)と[試遊動画](images/orchard.mp4)で確認できます。
+| 場面 | 旧版 | 新版 |
+|---|---|---|
+| 注文 | かごに3個、入れてね | りんごを3個、かごに入れてね |
+| ヒント | あと、2個、入れよう | あと2個入れてみよう |
+| 問いかけ | かごと箱で、何個？ | かごと箱、合わせて何個かな？ |
+| 正解 | 10と5で15個！ | 10と5で、15個だね！ |
 
-| 動作 | せりふ | [口の開きと音の強さの相関](qa/orchard-audio.json) |
+**声と間の調整**　6種類の候補で同じ文章を合成し、明るく柔らかい印象の女声6を選びました。短い表示と[話し言葉の台本](scripts/orchard-lines.json)を分け、注文、ヒント、問いかけ、喜び、計算結果、個数の6通りで速さと抑揚を調整しました。質問では最後の母音をなめらかに上げ、結果では10と残りを言ってからひと呼吸置きます。「十と四で」が「じゅうとよつで」に変わる問題には読みを指定し、[生成時](scripts/orchard-voice.py)に0〜16個の助数詞と5種類の「10と○で」の読みを照合します。「かごにじゅっこ」は20個にも聞こえるため「まず、かごのりんごを10個にしよう」にしました。同じ問題を聞き直すと同じ声が流れ、次の問題では[言い回し](src/orchard/phrases.js)が変わります。
+
+**測ったこと**　「あと2個」の案内は2.33秒から1.44秒になり、途中の約430ミリ秒の間が2つともなくなりました。「かごと箱」の問いは2.13秒から2.35秒になり、最後の「かな？」に時間を使います。[比較スクリプト](scripts/orchard-compare.mjs)は24kHzの音声で前後の余白を除き、実効値が0.005未満の10ミリ秒枠が15枠以上続く箇所を間として測定します。口調については制作時の試聴判断です。聞き取りやすさの実験や、子どもによる評価はまだ行っていません。
+
+**遊びながらの発話**　[85本の発話](art/orchard-voice.json)を[1本のMP3](art/orchard-voice.mp3)にまとめました。24kHz、モノラル、約142.43秒、1,140,295バイトです。声を有効にしたときだけ読み込みます。連続タップ中も読み始めた数は言い終えてから、64ミリ秒以上空けて最新の個数を伝えます。1個ずつ数えるお手本は順番に全部読みます。答えや新しい問いに進んだ場合、長く残っている案内はフェードアウトします。音声取得に失敗しても文字で遊べて、再度吹き出しやにわっちを押すと再試行します。
+
+**口の動き**　[再生処理](src/orchard/voice.js)は声だけの45ミリ秒の実効値を使います。Firefoxで再生後に配列が空になる症状があり、必要な区間を `copyFromChannel` で読み直すよう修正しました。[ブラウザー試験](qa/orchard-speech.mjs)では連打を再現し、Chromium、Firefox、WebKitの3環境で、開始直後の連打、注文中の操作、消音を試しました。実際の出力波形と元の声の相関は0.997以上でした。声の間で口が休み、消音した後の予約分が無音になることも確認しました。
+
+| GLBの動作 | 読み上げる言葉 | [口の開きと音の強さの相関](qa/orchard-audio.json) |
 |---|---|---:|
-| Request | かごに 3こ いれてね | 0.936 |
-| GroupTen | まず かごを 10こに しよう | 0.946 |
-| Thanks | ありがとう！ ぜんぶ できたね！ | 0.910 |
+| Request | りんごを3個、かごに入れてね | 0.977 |
+| GroupTen | まず、かごのりんごを10個にしよう | 0.974 |
+| Thanks | みっつともできたね！ ありがとう！ | 0.958 |
 
-この値は30分の1秒ごとに、GLBから読んだ口の開き量と、デコードした音声の実効値を比べたものです。母音や子音の形は個別に作っていません。音声の自然さ、実機スピーカーの遅延や聞き取りやすさは別途確認が必要です。
+この表は30分の1秒ごとに、書き出したモデルから読んだ口の開き量とデコードした音声の実効値を比べたものです。母音や子音の口形は個別に作っていません。GLBの各アニメーションの `extras.voice` に、音声表のキー `text`、台本 `spoken`、クレジット `credit` と秒単位の `start`、`duration`、`delay` を格納しています。GLB単体では音は出ません。
 
-音声は pyopenjtalk-plus と HTS Voice “Mei” を使ってクラウド内で合成し、読み、高さ、速さ、音量、無音区間を調整しました。HTS Voice “Mei” by MMDAgent Project Team, © 2009–2013 Nagoya Institute of Technology, Department of Computer Science. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)・[原文](art/voice-LICENSE.txt)。本体の原画・モデル全体にこの音声ライセンスを適用したものではありません。
+**音声合成　VOICEVOX Nemo**（女声6）。[利用規約](https://voicevox.hiroshiba.jp/nemo/term/)と[配布時の表示](art/voice-LICENSE.txt)を参照してください。クレジット表示が必要です。比較動画の旧音声には HTS Voice “Mei” by MMDAgent Project Team, © 2009–2013 Nagoya Institute of Technology, Department of Computer Science, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) を使い、抜粋と音量調整をしています。
 
 ## 画面と学習動作の検証
 
 | 検査環境 | 確認できた範囲 |
 |---|---|
 | Node.js 24.22.3 | [24問の判定テスト](qa/orchard-lesson.mjs)で112通りの個数、移動と取り消し8,053組、誤った選択176回、音声表と問題文の対応を検査 |
-| Chromium 156 | HTTPの3D、オフラインの3Dと静止画の代表操作に成功。別途、GLBの取得が失敗する状態で全24問を完走。0個、誤答後の再試行、別セット、12スタンプを確認 |
+| Chromium 156 | HTTPの3D、オフラインの3Dと静止画の代表操作に成功。別途、GLBの取得が失敗する状態で音声を有効にして全24問を完走。0個、誤答後の再試行、別セット、12スタンプを確認 |
 | Firefox 153 | 同じ3つの表示方法で、移動、取り消し、訂正、8＋7、コース復帰、音声再生処理に成功。クラウドの仮想音声出力を使用 |
 | Playwright WebKit 26.5 | 同じ3つの表示方法で代表操作と音声再生処理を確認。iOS版Safariでの実機試験は未実施 |
 | Chromiumの画面検査 | [60サイズと4場面](qa/orchard-ui.mjs)で240画面。タップ領域の中央、重なり、文字や要素のはみ出しを検査して検出0件。レイアウト検査は静止画モードで実行 |
@@ -128,7 +141,7 @@
 
 軽量表示に入ると、解像度と一部の陰影を調整し、盤上の実1個あたりの三角形を2,132から908へ減らします。にわっちと手に持つ実の形状は保ちます。通常・軽量・通常と切り替えたときに最初と同じ画像に戻ることを検査しました。クラウドでの値はスマートフォン実機の速度を示すものではありません。
 
-[動画](images/orchard.mp4)は390×844の表示を2倍で録画した780×1,688、約58.33秒、1,400コマ、24fps、H.264とAACの10,754,465バイトです。実際のタッチイベントを送信して指先の位置に輪を描き、撮影用の固定時刻でWeb Audioと画面を進めました。完成したMP4から6場面を再度取り出し、注文、数の変化、正解とごほうびが読めることを確認しました。
+[動画](images/orchard.mp4)は390×844の表示を2倍で録画した780×1,688、約58.33秒、1,400コマ、24fps、H.264とAACの10,734,975バイトです。実際のタッチイベントを送信して指先の位置に輪を描き、撮影用の固定時刻でWeb Audioと画面を進めました。完成したMP4から6場面を再度取り出し、注文、数の変化、正解とごほうびが読めることを確認しました。試遊動画の音声を再度デコードし、Web Audioで録音した波形と比較した相関は0.99994です。聞き比べの動画は約22.17秒、532コマ、3,143,387バイトです。
 
 ## 再生成
 
@@ -143,12 +156,21 @@ npm run portable:orchard
 npm start
 ```
 
-単一HTMLは `.work/niwatchi-orchard.html` に生成します。今回の出力は5,551,845バイトです。単一HTML版では別のページへ移動するリンクを省きます。図鑑の単一HTMLには6種のGLBが入り、りんごやさんの学習画面は別ファイルです。
+単一HTMLは `.work/niwatchi-orchard.html` に生成します。今回の出力は5,694,464バイトです。単一HTML版では別のページへ移動するリンクを省きます。図鑑の単一HTMLには6種のGLBが入り、りんごやさんの学習画面は別ファイルです。
 
 ```sh
-# 必要なときだけ音声を作り直す。検証にはPython 3.12を使用
+# 台本を変えたときだけ行うLinux x64の例。VOICEVOX Nemo Engine 0.26.0を使用
+mkdir -p .work/nemo
+curl -fL https://github.com/VOICEVOX/voicevox_nemo_engine/releases/download/0.26.0/voicevox_engine-linux-cpu-x64-0.26.0.vvpp -o .work/nemo.vvpp
+echo 'c28722fe4af0f52907111317c8fc33471f3bf301209e365dc50ec417dd130d56  .work/nemo.vvpp' | sha256sum -c - && unzip -qo .work/nemo.vvpp -d .work/nemo
+(cd .work/nemo && ./run --host 127.0.0.1 --port 50121 --disable_mutable_api --cpu_num_threads 2)
+```
+
+上のコマンドでローカルエンジンが起動したら、別のターミナルで実験ディレクトリに移動して以下を実行します。Python 3.12で確認しました。合成後はエンジンをCtrl+Cで終了できます。エンジンは[公式配布](https://github.com/VOICEVOX/voicevox_nemo_engine/releases/tag/0.26.0)から取得し、Gitに含めません。
+
+```sh
 python3 -m venv .work/voice
-.work/voice/bin/python -m pip install pyopenjtalk-plus==0.4.1.post11 numpy==2.3.5
+.work/voice/bin/python -m pip install numpy==2.3.5
 .work/voice/bin/python scripts/orchard-voice.py
 
 # C軽量版と音声表から生成
@@ -159,6 +181,7 @@ npm run orchard:model
 npm run orchard:render
 npm run orchard:gallery
 npm run orchard:video
+npm run orchard:compare  # 旧版のGit履歴がある場合
 npm run orchard:benchmark
 npm run test:orchard
 
@@ -171,7 +194,9 @@ npm run test:life
 npm run test:portable
 ```
 
-- 音声は `art/orchard-voice.mp3` と `art/orchard-voice.json` を一組で扱います。[発話一覧](src/orchard/phrases.js)を編集した場合は合成後にGLBも書き出し直します。音声の読みは `.work/orchard/phonemes.txt` に記録します。画像のうち[修正前後の比較](images/orchard-changes.webp)は制作中のキャプチャを含む履歴資料です。
+- `npm run orchard:compare` は統合時のコミット `a0063738` のMP4、MP3と音声表を読み取ります。履歴がない場合は旧版の実験ディレクトリを `npm run orchard:compare -- /path/to/old/experiments/niwatchi-3d` として渡せます。完成した比較動画を見るだけなら再生成は不要です。
+- 音声だけを検査するには `ORCHARD_CASE=speech node scripts/orchard-test.mjs`。3Dやサウンド出力のない環境に備えて、出力波形の検査には `OfflineAudioContext` を使います。`ORCHARD_CASE=count node scripts/orchard-test.mjs` では単一HTMLをオフラインで開き、お手本が1個から15個まで順に、重複や重なりなしで数えてから問いに戻ることを確認します。音声ファイルと再生表、読みの記録は同じ環境で再合成してバイト単位の一致を確認しました。
+- 音声は `art/orchard-voice.mp3` と `art/orchard-voice.json` を一組で扱います。[発話一覧](src/orchard/phrases.js)または[台本](scripts/orchard-lines.json)を編集した場合は合成後にGLBも書き出し直します。音声の読みは `.work/orchard/phonemes.txt` に記録します。画像のうち[修正前後の比較](images/orchard-changes.webp)は制作中のキャプチャを含む履歴資料です。
 - `npm run orchard:video -- --proof` で静止画による撮影リハーサルができます。第2回とも共通の[収録処理](scripts/touch-movie.mjs)に、[タッチ位置と所要時間](scripts/orchard-video.mjs)を渡します。
 - `npm run test:orchard` でChromiumの試験を実行します。追加のエンジンは実行環境に応じて `node scripts/orchard-test.mjs firefox` または `node scripts/orchard-test.mjs webkit` を使います。`REQUIRE_GL=1 REQUIRE_AUDIO=1` で3Dと音声を必須にできます。端末ごとにWebGL、音声出力、OSライブラリの準備が必要です。
 - BlenderとGodotはそれぞれ外部検査にのみ必要です。Godotで使うときは[図鑑の読込例](README.md)のファイル名を `niwatchi-C-orchard.glb` に替え、[niwatchi.gd](godot/niwatchi.gd) を一緒に使います。数値照合はヘッドレスで実行できます。`--render` には画面または仮想ディスプレイとVulkan・OpenGLの両方が必要です。

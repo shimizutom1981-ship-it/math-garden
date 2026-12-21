@@ -1,22 +1,22 @@
 {
   "sampleRate": 24000,
-  "seconds": 147.52779,
-  "cues": 80,
-  "minRms": 0.09732,
-  "maxRms": 0.11116,
-  "peak": 0.86605,
+  "seconds": 142.43171,
+  "cues": 85,
+  "minRms": 0.10196,
+  "maxRms": 0.1029,
+  "peak": 0.75403,
   "clips": {
     "Request": {
-      "frames": 66,
-      "correlation": 0.93555
+      "frames": 68,
+      "correlation": 0.97675
     },
     "GroupTen": {
-      "frames": 71,
-      "correlation": 0.94552
+      "frames": 76,
+      "correlation": 0.974
     },
     "Thanks": {
-      "frames": 70,
-      "correlation": 0.9102
+      "frames": 64,
+      "correlation": 0.95783
     }
   }
 }

@@ -39,46 +39,52 @@
       },
       {
         "name": "Request",
-        "seconds": 2.967
+        "seconds": 3.033
       },
       {
         "name": "GroupTen",
-        "seconds": 3.133
+        "seconds": 3.3
       },
       {
         "name": "Thanks",
-        "seconds": 3.1
+        "seconds": 2.9
       }
     ],
     "speech": {
       "Request": {
         "text": "かごに 3こ いれてね",
+        "spoken": "りんごを三個、かごに入れてね。",
+        "credit": "VOICEVOX Nemo",
         "atlas": "orchard-voice.mp3",
-        "start": 44.33052,
-        "duration": 2.18477,
+        "start": 52.346034,
+        "duration": 2.253365,
         "delay": 0.23333333333333334
       },
       "GroupTen": {
         "text": "まず かごを 10こに しよう",
+        "spoken": "まず、かごのりんごを十個にしよう。",
+        "credit": "VOICEVOX Nemo",
         "atlas": "orchard-voice.mp3",
-        "start": 131.87963,
-        "duration": 2.33477,
+        "start": 124.291146,
+        "duration": 2.527965,
         "delay": 0.23333333333333334
       },
       "Thanks": {
         "text": "ありがとう！ ぜんぶ できたね！",
+        "spoken": "みっつともできたね！ありがとう！",
+        "credit": "VOICEVOX Nemo",
         "atlas": "orchard-voice.mp3",
-        "start": 13.77054,
-        "duration": 2.31977,
+        "start": 11.347196,
+        "duration": 2.107572,
         "delay": 0.23333333333333334
       }
     },
-    "bytes": 2209104,
-    "sha256": "db5759b1acbcbab74a0031489ccb898c24ce96e8ee2937bcd92d61fc65f781b9",
+    "bytes": 2216764,
+    "sha256": "54547e40b937b3d80898eeca6c1785139d8d20aa701e37b50960a113a92345ab",
     "sourceSha256": "f9d3a5515cccc4fb19670f67973b497de74dbabcb9173216e33b370ed1f6f9d0",
     "sampleHz": 30,
     "newClips": 9,
-    "frames": 850,
+    "frames": 851,
     "maxError": 0.000028392363795148867,
     "validation": {
       "version": "2.0.0-dev.3.10",
