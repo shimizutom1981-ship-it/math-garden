@@ -29,10 +29,12 @@ export async function coach(canvas, options) {
     // Constrain both forepaws in the chest's local frame. The apple travels
     // with the breathing chest, even as Niwatchi turns toward the learner.
     for (const { paw, s } of hands) {
-      angles.set(0.477 - 0.133 * lift, -s * (0.284 - 0.009 * lift), -s * 0.31, 'YXZ');
+      angles.set(0.62 - 0.132 * lift, -s * (0.386 - 0.036 * lift), -s * 0.36, 'YXZ');
+      paw.scale.z *= 1 + 0.09 * amount;
       paw.quaternion.slerp(temp.setFromEuler(angles), amount);
       for (const mesh of paw.children)
-        if (mesh.morphTargetInfluences) mesh.morphTargetInfluences[0] *= 1 - amount;
+        if (mesh.morphTargetInfluences)
+          mesh.morphTargetInfluences[0] = mesh.morphTargetInfluences[0] * (1 - amount) + 0.08 * amount;
     }
     fruit.visible = action.apple > 0;
     fruit.scale.setScalar(action.apple * 49);

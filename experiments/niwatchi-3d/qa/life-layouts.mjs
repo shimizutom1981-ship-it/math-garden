@@ -1,6 +1,6 @@
 // Layout stress case. Use five items and an extra-wide prompt, including an icon.
 import assert from 'node:assert/strict';
-const sizes = [
+export const sizes = [
   [320, 568],
   [360, 640],
   [375, 667],
