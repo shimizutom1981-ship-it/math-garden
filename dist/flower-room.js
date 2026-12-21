@@ -26,17 +26,18 @@
   function page(){
     return preview(null)+picker({slot:'furniture'},H.ui.place)+H.btn('pet','','おへやに いく')+H.shelf();
   }
-  function use(item){
-    H.write(g=>{
-      if(!item.room||!FlowerStore.owns(g,item))return false;
+  function install(g,item,place){
+      if(!item.room||!FlowerStore.owns(g,item)||!Number.isInteger(place)||place<0||place>=NiwatchiLife.capacity())return false;
       if(item.slot==='furniture'){
         const slots=NiwatchiLife.state().placements;
-        slots[H.ui.place]=item.id;
+        slots[place]=item.id;
         g.room.furniture=slots[0];
       }else g.room[item.slot]=item.id;
       NiwatchiLife.sync(false);
       return true;
-    },()=>H.show('おへやに かざったよ！'));
   }
-  root.FlowerRoom={page,preview,picker,use,scenery};
+  function use(item){
+    H.write(g=>install(g,item,H.ui.place),()=>H.show('おへやに かざったよ！'));
+  }
+  root.FlowerRoom={page,preview,picker,use,scenery,install};
 })(globalThis);

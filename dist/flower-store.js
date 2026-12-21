@@ -17,6 +17,7 @@
   function reason(g,item){
     if(!item||!owns(g,item))return 'もっていないよ';
     if(!item.rarity||g.bloom.protected.includes(item.id))return 'たいせつな ひきつぎ・おくりもの';
+    if(g.bloom.pending?.id===item.id)return 'おはなの けっかを みてね';
     if(g.bloom.favorites.includes(item.id))return 'おきにいりで まもっているよ';
     if(item.room?placed(g,item):equipped(g,item))return item.room?'おへやに かざっているよ':'おともだちか にわっちが つけているよ';
     return '';

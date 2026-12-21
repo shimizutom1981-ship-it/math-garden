@@ -5,7 +5,7 @@
     lesson:{coins:100,xp:200,tickets:1,questionPercent:70,subjectPercent:20,multipliers:[1,2,3]},
     practice:{first:10,repeat:3,exam:2},
     growth:{first:200,step:10,friendStep:1},
-    draw:{guaranteed:7},
+    draw:{guaranteed:7,unseenWeight:2},
     rarity:{
       N:  {min:100, max:200, odds:45,petals:1, coins:5, exchange:5},
       R:  {min:300, max:500, odds:30,petals:2, coins:10,exchange:10},

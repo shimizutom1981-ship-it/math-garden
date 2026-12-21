@@ -60,4 +60,5 @@
     return {behind,front,extra};
   }
   FlowerArt.layers=layers;
+  FlowerArt.paw=key=>paws[key];
 })();

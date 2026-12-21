@@ -54,6 +54,10 @@
     NiwatchiLife.state();
     reset(tab,Math.max(0,Math.min(place,NiwatchiLife.capacity()-1)));
     ui.detail=id;
+    if(tab==='draw'){
+      ui.friend='main';
+      ui.place=Math.max(0,NiwatchiLife.state().placements.slice(0,NiwatchiLife.capacity()).indexOf('none'));
+    }
     show();
   }
   const select=(key,list,value,label)=>'<select aria-label="'+label+'" data-fl-select="'+key+'">'+options(list,value)+'</select>';
@@ -274,7 +278,6 @@
     const {fl,id}=button.dataset;
     if(fl==='open')return open(id);
     if(fl==='target')return open('shop',0,id);
-    if(fl==='draw-start')return root.FlowerDraw?.start();
     act(fl,id);
   });
   app.addEventListener('change',event=>{
