@@ -11,7 +11,10 @@ await mkdir('.work/ui', { recursive: true });
 const server = await serve();
 let browser;
 try {
-  browser = await browserType.launch({ headless: true });
+  browser = await browserType.launch({
+    headless: true,
+    executablePath: process.env[family.toUpperCase() + '_EXECUTABLE'],
+  });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
