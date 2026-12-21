@@ -7,7 +7,10 @@ await writeFile(dir + '/project.godot', 'config_version=5\n[application]\nconfig
 const run = spawnSync(
   process.env.GODOT || 'godot',
   ['--headless', '--path', dir, '--script', resolve('qa/godot.gd'), '--', process.cwd()],
-  { timeout: 120000, stdio: 'inherit' }
+  { timeout: 120000, encoding: 'utf8' }
 );
 if (run.error) throw run.error;
-process.exitCode = run.status ?? 1;
+process.stdout.write(run.stdout);
+process.stderr.write(run.stderr);
+// Import errors can leave an AnimationPlayer and a zero exit code.
+process.exitCode = /(^|\n)\s*(SCRIPT )?ERROR:/m.test(run.stderr + run.stdout) ? 1 : (run.status ?? 1);

@@ -2,8 +2,40 @@
 // mirrored indices and repeated morph curves need only one accessor each.
 import { NodeIO, VertexLayout } from '@gltf-transform/core';
 
+// Godot 4.7 checks a sparse view's complete byteLength, even when the
+// accessor only refers to a subrange. Give each sparse array its own view
+// over the existing bytes and leave all padding outside that view.
+class GameIO extends NodeIO {
+  async writeJSON(doc, options) {
+    const data = await super.writeJSON(doc, options);
+    const { accessors, bufferViews } = data.json;
+    const views = [...bufferViews],
+      used = new Set();
+    for (const a of accessors) {
+      if (!a.sparse) continue;
+      const { indices, values, count } = a.sparse;
+      const split = (entry, bytes) => {
+        const i = entry.bufferView;
+        const view = views[i];
+        const next = used.has(i) ? bufferViews.length : i;
+        bufferViews[next] = {
+          ...view,
+          byteOffset: (view.byteOffset ?? 0) + (entry.byteOffset ?? 0),
+          byteLength: count * bytes,
+        };
+        entry.bufferView = next;
+        entry.byteOffset = 0;
+        used.add(i);
+      };
+      if (a.type !== 'VEC3' || a.componentType !== 5126) throw Error('Expected float32 morph deltas');
+      split(indices, { 5121: 1, 5123: 2, 5125: 4 }[indices.componentType]);
+      split(values, 12);
+    }
+    return data;
+  }
+}
 export async function pack(bytes) {
-  const io = new NodeIO().setVertexLayout(VertexLayout.SEPARATE);
+  const io = new GameIO().setVertexLayout(VertexLayout.SEPARATE);
   const doc = await io.readBinary(bytes);
   const root = doc.getRoot(),
     seen = new Map();
