@@ -6,10 +6,12 @@ export function newStage(canvas, capture=false) {
   renderer.setClearColor(0,0);
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1,1,1,-1,.05,30);
+  const rig=new T.Group();
+  scene.add(rig);
   const sun=(color,intensity,x,y,z)=>{
     const light=new T.DirectionalLight(color,intensity);
     light.position.set(x,y,z);
-    scene.add(light);
+    rig.add(light);
   };
   scene.add(new T.HemisphereLight(0xfffaff,0xffe3c6,1.72));
   sun(0xfff9f4,1.96,-2,5,5);
@@ -39,6 +41,7 @@ export function newStage(canvas, capture=false) {
   shade(.35,-.15,.51,.56,.16);
   function frame(yaw=12, pitch=4, span=700, cx=68, cy=296) {
     const a=yaw*Math.PI/180,b=pitch*Math.PI/180;
+    rig.rotation.y=a-12*Math.PI/180;
     const aspect=canvas.width/canvas.height;
     const h=span*.001;
     camera.left=-h*aspect;camera.right=h*aspect;

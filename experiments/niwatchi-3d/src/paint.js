@@ -12,7 +12,6 @@ function paint(name, size, draw, repeat = false) {
   map.flipY = false;
   map.colorSpace = T.SRGBColorSpace;
   if (repeat) map.wrapS = map.wrapT = T.RepeatWrapping;
-  map.anisotropy = 4;
   return map;
 }
 function gradient(g, stops) {
@@ -33,9 +32,9 @@ function fill(c, s, color) {
 function fiber(c, s, random) {
   fill(c, s, '#fff9f1');
   // Tapered locks in two scales, wrapped across tile borders.
-  for (let i=0; i<13500; i++) {
+  for (let i=0; i<21100; i++) {
     const x = random()*s, y = random()*s;
-    const w = i<1100 ? 1 + random()*7 : .25 + random()*1.5;
+    const w = i<1620 ? 1 + random()*7 : .25 + random()*1.5;
     const h = 12 + 65*random();
     const a = 8 * Math.sin(TAU * (x*2+y*.75)/s) + 8*(random()-.5);
     c.fillStyle = random() < .46 ? 'rgba(179,111,59,'+(.025+.15*random())+')' : 'rgba(255,255,255,.55)';
@@ -131,7 +130,7 @@ export function paints() {
     c.putImageData(data,0,0);
   });
   return {
-    fur: mat('Apricot down', { map:paint('Comb', 384, fiber, true), roughness: .97 }),
+    fur: mat('Apricot down', { map:paint('Comb', 512, fiber, true), roughness: .97 }),
     lock: mat('Silk tips', { roughness:1 }),
     matte: mat('Soft details'),
     lash: mat('Cocoa'),

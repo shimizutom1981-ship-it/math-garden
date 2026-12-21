@@ -31,6 +31,11 @@ function plume(body,m,d) {
   const profile=[[0,0,0,30],[43,0,-38,46],[112,-2,-69,59],
     [185,27,-84,67],[236,78,-80,77],[240,139,-66,77],[203,180,-54,68],
     [151,177,-48,61],[126,142,-49,46],[134,107,-57,33],[150,93,-70,18],[168,92,-77,1]];
+  // Guide the inside of the curl through the tight bend without folding
+  // one ring of the sweep over the previous one.
+  const inside=[[0,30,-10],[40,45,-60],[107,52,-82],[149,78,-86],[164,99,-81],
+    [173,119,-72],[171,128,-66],[164,133,-62],[156,128,-60],[153,111,-64],
+    [157,99,-70],[168,92,-77]];
   const sections=72;
   const path=frames(Array.from({length:sections+1},(_,i)=>{
     const [x,y,z]=contour(profile,i/sections);
@@ -46,6 +51,11 @@ function plume(body,m,d) {
     const ridges=1+.022*Math.cos(9*a+10*t)+.016*Math.sin(17*a-14*t);
     const r=radius*ridges*(1-.225*smooth(.44,.86,t)*Math.max(0,-q));
     p.addScaledVector(interp('front'), f*r*(.9+.21*Math.sin(t*3))).addScaledVector(interp('width'), q*r);
+    if(q<0) {
+      const [x,y,z]=contour(inside,t);
+      const weight=(-q)**4*smooth(.18,.38,t)*(1-smooth(.78,.99,t));
+      p.lerp(vec(x*d.tailSpan,y*d.tailHigh,z*d.tailDeep),weight);
+    }
     const band=.07*Math.sin(9*a+t*10)+.06*Math.sin(17*a-14*t);
     const c=rgb(d.shadow).lerp(rgb(d.coat), clamp(.08+t*.81+q*.19+band));
     c.lerp(rgb('#fff6dd'),.74*smooth(.38,.87,t));
@@ -96,16 +106,17 @@ function arm(body,sign,m,d) {
   const section = (u,v,spread=false) => {
     const [w,h,z,y,pitch]=contour(spread?open:curled,v);
     const a=angle(u), x=w*Math.sin(a);
-    const cleft=bell((Math.abs(x)-9.8)/3.1)*smooth(.58,.83,v);
-    const under=h*Math.cos(a)*(1-.13*cleft);
+    const cleft=bell((Math.abs(x)-9.2)/3.2)*smooth(.52,.78,v)*
+      (1-smooth(.91,.998,v))*smooth(-.61,.1,-Math.cos(a));
+    const under=h*Math.cos(a)*(1-.11*cleft);
     const knuckles=spread?0:bell((v-.76)/.18);
-    return vec(x,y-under*Math.cos(pitch)+cleft*2,
-      z+under*Math.sin(pitch)-5.6*cleft+knuckles*4.5);
+    return vec(x,y-under*Math.cos(pitch)-1.85*cleft,
+      z+under*Math.sin(pitch)-4.25*cleft+knuckles*2.25);
   };
   const armSurface=(u,v,spread)=>{
     const p=section(u,v,spread);
-    const cleft=bell((Math.abs(p.x)-9.8)/3.5)*smooth(.54,.86,v);
-    const tint=rgb(d.shadow).lerp(rgb(d.coat),.42+.58*v).multiplyScalar(1-.22*cleft);
+    const cleft=bell((Math.abs(p.x)-9.2)/3.1)*smooth(.56,.81,v)*(1-smooth(.9,.99,v));
+    const tint=rgb(d.shadow).lerp(rgb(d.coat),.42+.58*v).multiplyScalar(1-.30*cleft);
     return [p,tint,2*u,1-v];
   };
   function fingers(spread) {

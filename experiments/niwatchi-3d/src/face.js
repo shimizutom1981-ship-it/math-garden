@@ -16,20 +16,20 @@ export function face(head, m, d) {
     return bell(((a-10)/16)**2, (y+5)/11)*smooth(bottom-3,bottom+5,y)*(1-smooth(23,32,a));
   }
   const bottomLip=t=>-14-37*smile*Math.max(.0001,1-t*t)**.67;
-  function relief(x, y) {
+  function relief(x, y, rest=false) {
     const a=Math.abs(x),t=x/(22*smile);
     const inside=Math.min(topLip(t)-y,y-bottomLip(t),22*smile-a);
     const lip=4.2*bell(x/28,(y+48)/11)-3.1*smooth(-4,7,inside);
-    return lip+14*bell(x/48,(y+6)/30) + 7.5*muzzle(x,y) + 3.1*bell(x/13,(y-4)/10)
+    return (rest ? 0 : lip)+14*bell(x/48,(y+6)/30) + 7.5*muzzle(x,y) + 3.1*bell(x/13,(y-4)/10)
       + 10*bell((a-78)/41,(y+24)/28) - 8.7*bell((a-spacing)/30,(y-14)/24)
       + 3*bell(x/40,(y+38)/27);
   }
-  function skin(x,y) {
+  function skin(x,y,rest=false) {
     const [rx,rz]=axes(y);
     const f = Math.sqrt(Math.max(0,1-(x/rx)**2));
-    return f*rz + f*relief(x,y);
+    return f*rz + f*relief(x,y,rest);
   }
-  const skull=(u,v) => {
+  const skull=(u,v,rest=false) => {
     // Concentrate rings around the lips to keep the recessed border smooth.
     const s=angle(u), q=s-.48*Math.sin(s);
     const b=(v-.5)*(Math.PI-.002);
@@ -37,19 +37,20 @@ export function face(head, m, d) {
     const [rx,rz]=axes(y), x=rx*Math.sin(q);
     const a=Math.abs(x), f=Math.cos(q);
     const nape = .5-.5*Math.cos(q);
-    const z=rz*f + (f>0 ? relief(x,y)*f : 0);
+    const z=rz*f + (f>0 ? relief(x,y,rest)*f : 0);
     const tint=rgb(d.coat).lerp(rgb(d.shadow), .20*nape+.4*smooth(48,100,-y));
     tint.lerp(rgb('#fff7e7'),.65*bell(x/64,(y+10)/47)*Math.max(0,f));
     if (f>0) {
       tint.lerp(rgb('#c57645'), .54*bell((a-spacing)/35,(y-18)/25));
       tint.lerp(rgb('#fff6e6'),.96*muzzle(x,y));
       tint.lerp(rgb('#ff665c'), d.blush*bell((a-74)/31,(y+21)/17));
-      tint.lerp(rgb('#86442d'),.92*smooth(-1.15,1,Math.min(topLip(x/(22*smile))-y,y-bottomLip(x/(22*smile)),22*smile-a)));
       tint.lerp(rgb('#fa8f64'),.26*bell((a-17)/24,(y+30)/17));
     }
-    return [vec(x,y,z),tint, q*6/(Math.PI*2) + .14*Math.sin(q*2)*Math.sin(v*4.5), (1-v)*2.55+.21*Math.cos(q*2)*Math.cos(b)];
+    const fringe=bell((y+h*.82)/15)*(1.6*Math.sin(18*q)+1.3*Math.cos(13*q));
+    return [vec(x,y+fringe,z),tint, q*6/(Math.PI*2) + .14*Math.sin(q*2)*Math.sin(v*4.5), (1-v)*2.55+.21*Math.cos(q*2)*Math.cos(b)];
   };
-  mesh(head,'Cheeks',patch(166,94,skull,{wrap:true}),m.fur);
+  const cheeks = rest=>patch(166,94,(u,v)=>skull(u,v,rest),{wrap:true});
+  const jaw=mesh(head,'Cheeks',morph(cheeks(false),cheeks(true),'Close'),m.fur);
   fleece(head,'Whiskers',m.lock,skull,(p,u,v)=>{
     if (v<.14 || (p.z>0 && Math.abs(p.x)<96 && p.y<53 && p.y>-65)) return;
     const k = bell((p.y+18)/44);
@@ -83,14 +84,13 @@ export function face(head, m, d) {
   }
   for(const side of [-1,1]){
     const x=side*w;
-    lock([[.7*x,25,26],[.89*x,30,19],[.95*x,30,11],[1.02*x,36,5]],10,11);
-    lock([[.76*x,18,43],[.88*x,16,41],[.97*x,13,24],[1.076*x,18,12]],13,13);
-    lock([[.79*x,12,43],[.95*x,4,34],[1.036*x,0,22],[1.097*x,3,14]],10,10);
-    lock([[.72*x,-12,42],[.98*x,-20,35],[1.04*x,-32,28],[1.093*x,-54,19]],15,14);
-    lock([[.56*x,-31,42],[.78*x,-51,33],[.88*x,-65,28],[.91*x,-76,19]],15,14);
+    lock([[.7*x,25,26],[.89*x,30,19],[.95*x,30,11],[1.006*x,32,5]],7,9);
+    lock([[.76*x,18,43],[.88*x,16,41],[.97*x,13,24],[1.04*x,15,10]],9,8);
+    lock([[.79*x,12,43],[.95*x,4,34],[1.036*x,0,22],[1.055*x,-1,12]],9,8);
+    lock([[.72*x,-12,42],[.98*x,-20,35],[1.04*x,-32,28],[1.052*x,-45,17]],11,11);
+    lock([[.56*x,-31,42],[.78*x,-51,33],[.88*x,-65,28],[.88*x,-69,19]],9,11);
   }
-  lock([[-17,h-19,18],[-4,h-8,14],[9,h+7,14],[3,h+19,13]],10,8);
-  lock([[0,h-12,22],[12,h-1,19],[24,h+8,16],[27,h+15,18]],9,8);
+  lock([[13,h-15,16],[23,h-5,19],[33,h+1,16],[38,h+6,18]],7,7);
   mesh(head,'Cowlick',locks,m.fur);
   const eyes=[], lines=[];
   for (const sign of [-1,1]) {
@@ -101,13 +101,13 @@ export function face(head, m, d) {
       const x=sign*(spacing + 27.6*eye*t);
       const line = 5+d.eyeY-3.37*t, top=line+36.9*eye*arch**.92;
       const bot=line-10.1*eye*arch**.94;
-      const shut=line-6*arch**1.7+(v-.5)*.24;
+      const shut=line+(closed===2 ? 4+12*arch**1.45 : -6*arch**1.7)+(v-.5)*.21;
       const y=closed ? shut : mix(bot,top,v);
       const z=skin(x,y)+.28+(closed?.03:5.7)*arch*Math.sin(v*Math.PI);
       return [vec(x,y,z),'#fffdfa',r,1-clamp((y-line+10.1*eye)/(47*eye))];
     };
     const shape = closed => patch(38,18,(u,v)=>point(u,v,closed));
-    const eyeMesh=mesh(head,'Iris'+side,morph(shape(false),shape(true),'Blink'),m.eye[sign===1?1:0]);
+    const eyeMesh=mesh(head,'Iris'+side,morph(morph(shape(false),shape(true),'Blink'),shape(2),'Joy'),m.eye[sign===1?1:0]);
     eyes.push(eyeMesh);
     const lid = closed => {
       // Form an inset band normal to the curve, with both edges sunk into the
@@ -128,22 +128,24 @@ export function face(head, m, d) {
       });
       return mergeGeometries([band(true),band(false)]);
     };
-    lines.push(mesh(head,'Lid'+side,morph(lid(false),lid(true),'Blink'),m.lash));
+    lines.push(mesh(head,'Lid'+side,morph(morph(lid(false),lid(true),'Blink'),lid(2),'Joy'),m.lash));
   }
-  const smilePt=(u,v) => {
+  const smilePt=(u,v,rest=false) => {
     const t=2*u-1, x=22*smile*t;
     const top=topLip(t);
     const bottom=bottomLip(t);
-    const y=mix(bottom,top,v);
-    return [vec(x,y,skin(x,y)+1.02),'#ffffff',u,(-y-10)/(42*smile)];
+    const y=rest?-13.6-5*t*t+.2*v:mix(bottom,top,v);
+    return [vec(x,y,skin(x,y,rest)+(rest?.35:1.18)),'#ffffff',u,(-y-10)/(42*smile)];
   };
-  mesh(head,'Tongue',patch(46,26,smilePt),m.lip);
+  const smileSurface=rest=>patch(46,26,(u,v)=>smilePt(u,v,rest));
+  const mouth=mesh(head,'Tongue',morph(smileSurface(false),smileSurface(true),'Close'),m.lip);
+  const trim = rest=>{
   const features=[];
-  for (const upper of [0,1]) features.push(filament(t=>smilePt(t,upper)[0],
+  for (const upper of [0,1]) features.push(filament(t=>smilePt(t,upper,rest)[0],
     t=>(upper?.99:.57)*(.42+Math.sin(Math.PI*t)**.48),upper?'#6f281c':'#8e4026',36,7));
   features.push(patch(4,20,(u,v)=>{
-    const x=(u-.5)*1.26,y=-9.9+15*v;
-    return [vec(x,y,skin(x,y)+.39),'#93543b'];
+    const x=(u-.5)*1.12,y=rest?-13.5+18.6*v:-9.9+15*v;
+    return [vec(x,y,skin(x,y,rest)+.29),'#93543b'];
   }));
   // The soft triangular nose is built directly onto the curved bridge.
   features.push(patch(28,16,(u,v)=>{
@@ -154,6 +156,8 @@ export function face(head, m, d) {
     tint.lerp(rgb('#ffc28e'),.72*bell((x+1.7)/2.9,(y-8)/.77));
     return [vec(x,y,skin(x,y)+3.44*k-.12),tint];
   }));
-  mesh(head,'Cinnamon',features,m.matte);
-  return {eyes,lines};
+  return mergeGeometries(features);
+  };
+  const lips=mesh(head,'Cinnamon',morph(trim(false),trim(true),'Close'),m.matte);
+  return {eyes,lines,smileParts:[jaw,mouth,lips]};
 }

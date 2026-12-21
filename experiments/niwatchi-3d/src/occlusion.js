@@ -37,7 +37,7 @@ export function bake(root, samples=30) {
   root.updateMatrixWorld(true);
   root.traverse(o=>{
     if(!o.isMesh) return;
-    if (o.name!=='Cowlick' && !o.name.endsWith('Pads') && !['Silk tips','Cocoa','Leaf piping'].includes(o.material.name)
+    if (!o.name.startsWith('Paw') && !['Cowlick','Tongue','Cinnamon'].includes(o.name) && !['Silk tips','Cocoa','Leaf piping'].includes(o.material.name)
         && !o.name.startsWith('Iris') && !o.name.endsWith('Seams')) solid.push(o);
     if (o.name!=='Cowlick' && !o.name.endsWith('Pads') && !o.name.startsWith('Iris') && !o.name.startsWith('Lid') &&
       !o.name.endsWith('Ribs') && !o.name.endsWith('Seams') && !o.name.endsWith('Stitch')) recipients.push(o);
@@ -72,7 +72,8 @@ export function bake(root, samples=30) {
     }
     if(!tuft) {blur(g,occlusion);blur(g,occlusion);}
     for(let i=0;i<color.count;i++){
-      const ao=clamp(1.22*occlusion[i],0,.69);
+      const strength=obj.name.startsWith('Paw')?.37:1.22;
+      const ao=clamp(strength*occlusion[i],0,.69);
       color.setXYZ(i,color.getX(i)*(1-ao*.84),color.getY(i)*(1-ao),color.getZ(i)*(1-ao*1.06));
     }
   }

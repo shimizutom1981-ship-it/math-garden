@@ -1,14 +1,12 @@
 import {session} from './browser.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {reference} from './ref.mjs';
-import {readFile} from 'node:fs/promises';
 import sharp from 'sharp';
 
 const tests={
   Idle:[0,.75,1.66,2.2,3.4], Blink:[.39,.42,.48,.56,.62],
   Wave:[.31,.42,.61,.75,.96], Jump:[.19,.33,.6,.84,.98],
   Tilt:[.02,.49,.87,1.65,2.02], Think:[.24,.66,1.12,1.75,3.08],
-  Walk:[.01,.15,.3,.75,.9], Look:[.31,.54,.9,1.82,2.46]
+  Walk:[.01,.15,.3,.75,.9], Look:[.31,.54,.9,1.82,2.46], Sad:[.08,.49,1.13,1.66,2.71]
 };
 const id=process.argv[2]||'C';
 const yaw=Number(process.argv[3]||12);

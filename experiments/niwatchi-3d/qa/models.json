@@ -1,0 +1,197 @@
+{
+  "A": {
+    "meshes": 35,
+    "vertices": 103382,
+    "triangles": 145792,
+    "materials": 11,
+    "textures": 6,
+    "targets": 15,
+    "sizeMetres": [
+      0.95924,
+      1.17715,
+      0.79967
+    ],
+    "minY": 0,
+    "clips": [
+      {
+        "name": "Idle",
+        "seconds": 6
+      },
+      {
+        "name": "Blink",
+        "seconds": 1.1
+      },
+      {
+        "name": "Wave",
+        "seconds": 2.6
+      },
+      {
+        "name": "Jump",
+        "seconds": 1.6
+      },
+      {
+        "name": "Tilt",
+        "seconds": 2.6
+      },
+      {
+        "name": "Think",
+        "seconds": 3.6
+      },
+      {
+        "name": "Walk",
+        "seconds": 1.2
+      },
+      {
+        "name": "Look",
+        "seconds": 2.9
+      },
+      {
+        "name": "Sad",
+        "seconds": 3.2
+      }
+    ],
+    "bytes": 6001888,
+    "validation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0
+    },
+    "reload": {
+      "texturesCompared": 6,
+      "tracksCompared": 140,
+      "framesCompared": 10,
+      "maxChannelError": 25,
+      "meanChannelError": 0.000036
+    }
+  },
+  "B": {
+    "meshes": 35,
+    "vertices": 103877,
+    "triangles": 146089,
+    "materials": 11,
+    "textures": 6,
+    "targets": 15,
+    "sizeMetres": [
+      0.97651,
+      1.15343,
+      0.81972
+    ],
+    "minY": 0,
+    "clips": [
+      {
+        "name": "Idle",
+        "seconds": 6
+      },
+      {
+        "name": "Blink",
+        "seconds": 1.1
+      },
+      {
+        "name": "Wave",
+        "seconds": 2.6
+      },
+      {
+        "name": "Jump",
+        "seconds": 1.6
+      },
+      {
+        "name": "Tilt",
+        "seconds": 2.6
+      },
+      {
+        "name": "Think",
+        "seconds": 3.6
+      },
+      {
+        "name": "Walk",
+        "seconds": 1.2
+      },
+      {
+        "name": "Look",
+        "seconds": 2.9
+      },
+      {
+        "name": "Sad",
+        "seconds": 3.2
+      }
+    ],
+    "bytes": 6017812,
+    "validation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0
+    },
+    "reload": {
+      "texturesCompared": 6,
+      "tracksCompared": 140,
+      "framesCompared": 10,
+      "maxChannelError": 22,
+      "meanChannelError": 0.000014
+    }
+  },
+  "C": {
+    "meshes": 35,
+    "vertices": 116442,
+    "triangles": 153628,
+    "materials": 11,
+    "textures": 6,
+    "targets": 15,
+    "sizeMetres": [
+      0.972,
+      1.17712,
+      0.85496
+    ],
+    "minY": 0,
+    "clips": [
+      {
+        "name": "Idle",
+        "seconds": 6
+      },
+      {
+        "name": "Blink",
+        "seconds": 1.1
+      },
+      {
+        "name": "Wave",
+        "seconds": 2.6
+      },
+      {
+        "name": "Jump",
+        "seconds": 1.6
+      },
+      {
+        "name": "Tilt",
+        "seconds": 2.6
+      },
+      {
+        "name": "Think",
+        "seconds": 3.6
+      },
+      {
+        "name": "Walk",
+        "seconds": 1.2
+      },
+      {
+        "name": "Look",
+        "seconds": 2.9
+      },
+      {
+        "name": "Sad",
+        "seconds": 3.2
+      }
+    ],
+    "bytes": 6414788,
+    "validation": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0
+    },
+    "reload": {
+      "texturesCompared": 6,
+      "tracksCompared": 140,
+      "framesCompared": 10,
+      "maxChannelError": 8,
+      "meanChannelError": 0.000015
+    }
+  }
+}

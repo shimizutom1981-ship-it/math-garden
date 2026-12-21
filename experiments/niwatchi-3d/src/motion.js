@@ -1,11 +1,11 @@
 // Animation curves are authored in seconds, sampled into ordinary glTF TRS
 // and morph tracks. Playback never requires a callback or a custom shader.
 import * as T from 'three';
-import { TAU, clamp, mix, rad, smooth } from './shape.js';
+import { TAU, clamp, rad, smooth } from './shape.js';
 
 export const motions = {
   Idle:6, Blink:1.1, Wave:2.6, Jump:1.6, Tilt:2.6,
-  Think:3.6, Walk:1.2, Look:2.9
+  Think:3.6, Walk:1.2, Look:2.9, Sad:3.2
 };
 const pulse=(t,a,b,c,d)=>smooth(a,b,t)*(1-smooth(c,d,t));
 const rotation=(x,y,z,order='ZYX')=>new T.Quaternion().setFromEuler(new T.Euler(rad(x),rad(y),rad(z),order));
@@ -16,7 +16,7 @@ const closeAt=(t,c)=>pulse(t,c-.087,c,c+.056,c+.168);
 // the underside of the paw facing the observer at the top of the greeting.
 function reach(hand,sign,k,wag,wide) {
   const out=rotation(-12,sign*61,-sign*18,'YXZ');
-  const raised=rotation(-66+wide*16,7,-sign*(51+wag+wide*22));
+  const raised=rotation(-66+wide*5,7,-sign*(51+wag+wide*2));
   return hand.quaternion.clone().slerp(out,smooth(0,.49,k)).slerp(raised,smooth(.37,1,k));
 }
 
@@ -27,6 +27,8 @@ function pose(rig,clip,t,duration) {
   const idle=clip==='Idle', blink=clip==='Blink', jump=clip==='Jump';
   const walk=clip==='Walk', wave=clip==='Wave', tilt=clip==='Tilt';
   const think=clip==='Think', look=clip==='Look';
+  const sad=clip==='Sad'?pulse(t,.12,.9,2.12,3.11):0;
+  const quiet=clip==='Sad'?pulse(t,.13,.65,2.49,3.04):0;
   const step=walk?Math.sin(phase):0;
   const shift=walk?Math.cos(phase):0;
   const gesture=wave?pulse(t,.15,.61,1.9,2.44):0;
@@ -36,11 +38,12 @@ function pose(rig,clip,t,duration) {
   const inspect=look?pulse(t,.19,.84,2.18,2.74):0;
   const breathe=idle?Math.sin(phase*2):.35*bow(cycle);
   const sway=idle?Math.sin(phase):0;
+  const joy=jump?pulse(t,.39,.50,.728,.88):0;
   const blinkAmount=
     (idle?closeAt(t,1.66)+closeAt(t,4.94)+closeAt(t,5.26):0)+
     (blink?closeAt(t,.45):0)+(wave?closeAt(t,.37):0)+
     (tilt?closeAt(t,1.63):0)+(think?closeAt(t,1.12):0)+(look?closeAt(t,.33):0)+
-    (jump?pulse(t,.39,.50,.729,.88):0);
+    (clip==='Sad'?pulse(t,.69,1,2.18,2.48):0);
 
   // Anticipation, ballistic flight, compression, then a short damped settle.
   const air=jump?clamp((t-.3)/.6):0;
@@ -49,7 +52,7 @@ function pose(rig,clip,t,duration) {
   const landing=jump?pulse(t,.88,.98,.98,1.15):0;
   const rebound=jump?pulse(t,1.01,1.145,1.15,1.36):0;
   const stretch=jump?pulse(t,.19,.32,.32,.52):0;
-  const squash=.118*prep+.147*landing-.038*rebound-.055*stretch;
+  const squash=.051*sad+.118*prep+.147*landing-.038*rebound-.055*stretch;
   const celebrate=jump?pulse(t,.14,.437,.787,1.15):0;
   const inertia=jump?pulse(t,.23,.36,.4,.64)-pulse(t,.74,.975,1.02,1.25):0;
   const hop=arc*106;
@@ -65,16 +68,17 @@ function pose(rig,clip,t,duration) {
     quaternion:rotation(1.3*ponder-2*celebrate,2*sway+4*step+3*gesture,1.3*shift-.64*sway-2.4*gesture+1.8*curiosity),
     position:position(body,walk?-9*shift:0,walk?5*step**2:0,0)
   });
-  const headX=nod+2.6*blinkAmount+7*prep-3*arc+7*landing+6*gesture-6*ponder+18*inspect+1.5*step;
+  const headX=27*sad+nod+2.6*blinkAmount+7*prep-3*arc+7*landing+6*gesture-6*ponder+18*inspect+1.5*step;
   const headY=2.2*sway+13*gesture+15*inspect-9*ponder+4*curiosity;
-  const headZ=sideTilt+22*curiosity+4*gesture+2*wag-6*ponder+7*inspect-2*step;
+  const headZ=8*sad+sideTilt+22*curiosity+4*gesture+2*wag-6*ponder+7*inspect-2*step;
   set(head,{
     quaternion:rotation(headBase.x*180/Math.PI+headX,headBase.y*180/Math.PI+headY,headBase.z*180/Math.PI+headZ),
     position:position(head,0,3*inspect+3*curiosity-2*blinkAmount,4*inspect)
   });
-  for (const node of [...eyes,...lines]) set(node,{morphTargetInfluences:[blinkAmount]});
+  for (const node of [...eyes,...lines]) set(node,{morphTargetInfluences:[blinkAmount,joy]});
+  for (const node of rig.smileParts) set(node,{morphTargetInfluences:[quiet]});
   const swish=idle?Math.sin(phase-.43):0;
-  set(tail,{quaternion:rotation(2*swish+3*step,3.3*swish+3*wag,2.4*breathe+5*gesture-3*inertia+3*arc+1.9*shift)});
+  set(tail,{quaternion:rotation(2*swish+3*step,3.3*swish+3*wag,-3*sad+2.4*breathe+5*gesture-3*inertia+3*arc+1.9*shift)});
   set(stem,{quaternion:rotation(-1.5*breathe+9*inertia-4*step,4*sway,-5.16+3*swish-4*wag+step*5-12*inertia)});
   set(bag,{quaternion:bag.quaternion.clone().multiply(rotation(-2*step-3*inertia,0,-2*step-2.8*inertia)),
     position:position(bag,0,-1.2*step-2.5*inertia,Math.abs(step)*1.5+arc*3)});
@@ -84,17 +88,17 @@ function pose(rig,clip,t,duration) {
     const opening=smooth(.21,.8,lift);
     const earPitch=idle?2*Math.sin(2*phase+.55*sign):0;
     set(ears[i],{quaternion:rotation(earPitch+2.4*step-7*inertia,2*swish+2*wag,
-      sign*(-2*breathe-6*gesture-9*inertia-7*ponder+2*blinkAmount)+2*step+4*wag)});
+      sign*(-17*sad-2*breathe-6*gesture-9*inertia-7*ponder+2*blinkAmount)+2*step+4*wag)});
     const handPose=reach(hand,sign,lift,(i===0?wag*12:0),celebrate);
     if (think && i===0) handPose.slerp(rotation(-14,40,26,'YXZ'),ponder);
-    handPose.multiply(rotation(1.8*breathe+10*step*sign+3*prep,1.6*sway,2.5*gesture*(i===1?1:0)));
+    handPose.multiply(rotation(12*sad+1.8*breathe+10*step*sign+3*prep,1.6*sway,2.5*gesture*(i===1?1:0)));
     set(hand,{quaternion:handPose});
     for(const part of hand.children) {
       if(part.morphTargetInfluences) set(part,{morphTargetInfluences:[opening]});
     }
     const swing=Math.max(0,sign*step);
     set(foot,{
-      position:position(foot,sign*4*arc,16*swing+3.6*arc,walk?-sign*shift*23:arc*sign*9),
+      position:position(foot,sign*4*arc,16*swing+8.1*arc,walk?-sign*shift*23:arc*sign*9),
       quaternion:foot.quaternion.clone().multiply(rotation(6*swing*shift+arc*(sign*8+3),0,0))
     });
   }

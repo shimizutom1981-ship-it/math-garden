@@ -127,7 +127,7 @@ export function morph(g, target, name) {
     delta.name = name;
     const src = g.attributes[attr].array;
     for (let i = 0; i < src.length; i++) delta.array[i] -= src[i];
-    g.morphAttributes[attr] = [delta];
+    (g.morphAttributes[attr] ??= []).push(delta);
   }
   g.morphTargetsRelative = true;
   return g;
