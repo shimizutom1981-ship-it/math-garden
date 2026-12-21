@@ -384,9 +384,90 @@ async function tabs(browser){
     console.log('PASS simultaneous sale / buyback / draw under Web Locks, sold duplicate, stale receipt, lesson and fallback tab');
   }finally{await ctx.close()}
 }
+async function practice(browser){
+  const ctx=await context(browser),p=await open(ctx);
+  try{
+    await p.evaluate(()=>{
+      setNoListening(true);Practice.configure(person(),null,true);
+      // Reject just the payout, after the adaptive answers have been saved.
+      window.denyCredit=false;
+      const write=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(k,v){
+        if(k==='kazunoniwa-v1'&&window.denyCredit&&
+          JSON.parse(v).profiles[0].game.coins>JSON.parse(localStorage.getItem(k)).profiles[0].game.coins)
+          throw new DOMException('Test full storage','QuotaExceededError');
+        return write.call(this,k,v);
+      };
+    });
+    for(const [kind,pay] of [['math',10],['math',3],['jp',10],['en',10]]){
+      const before=await state(p);
+      await p.evaluate(kind=>{
+        home();
+        if(kind==='en')startEnglish();else start(recommendationFor(kind),true);
+        window.denyCredit=true;
+        for(let n=0;n<5;n++){
+          const button=document.createElement('button');
+          practiceClock.start-=2000;
+          if(kind==='en'){
+            const e=englishSession;
+            englishAnswer(e.choices.findIndex(x=>x[0]===e.word[0]),button);englishAdvance();
+          }else{
+            answer(q.choices.indexOf(q.answer),button);advance();
+          }
+        }
+      },kind);
+      await p.getByRole('alert').filter({hasText:'ほぞん'}).waitFor();
+      const failed=await state(p);
+      assert.equal(failed.flowers,before.flowers);
+      assert.equal(failed.game.coins,before.game.coins);
+      assert.deepEqual(failed.game.days,before.game.days);
+      assert.equal((await stored(p)).profiles[0].game.coins,before.game.coins);
+      await p.evaluate(()=>{window.denyCredit=false});
+      await p.getByText('もういちど ほぞん',{exact:true}).click();
+      await p.evaluate(()=>{finish();englishFinish()});
+      const after=await state(p);
+      assert.equal(after.game.coins,before.game.coins+pay);
+      assert.equal(after.flowers,before.flowers+1);
+      assert.deepEqual(after.game.bloom,before.game.bloom);
+      assert.equal(after.game.coins,(await stored(p)).profiles[0].game.coins);
+    }
+    await p.evaluate(()=>{
+      const b=person().learningPath=LearningPath.create({m:3,j:3,e:3});
+      const M=LearningPath;
+      while(b.visits<5){
+        M.start(b,todayKey());
+        const c=b.current;
+        if(c.phase!=='ask'){M.next(b);continue}
+        const t=M.question(b);
+        M.answer(b,c.q.input?t.answer:t.choices.indexOf(t.answer),todayKey());
+        M.conclude(b,todayKey());
+      }
+      save();home();
+    });
+    await m(p,'gro-exam');
+    for(let i=0;i<5;i++){
+      await m(p,'gro-skip');
+      if(i<4)await m(p,'gro-next');
+    }
+    const old=await state(p);
+    await p.evaluate(()=>{window.denyCredit=true});
+    await m(p,'gro-next');
+    await p.locator('.gro-trip [role=alert]').waitFor();
+    assert.deepEqual(await state(p),old);
+    assert.deepEqual((await stored(p)).profiles[0],old);
+    await p.evaluate(()=>{window.denyCredit=false});
+    await m(p,'gro-next');
+    assert.equal((await state(p)).game.coins,old.game.coins+2);
+    assert.deepEqual((await state(p)).game.bloom,old.game.bloom);
+    await p.reload();await pick(p);await m(p,'gro-exam');await m(p,'gro-discard');
+    assert.equal((await state(p)).game.coins,old.game.coins+2);
+    assert.deepEqual(errors,[]);
+    console.log('PASS rejected deposits and retry in all five-question sets and the adventure exam');
+  }finally{await ctx.close()}
+}
 // RUN ALL
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
-  try{await upgrade(browser);await failure(browser);await tabs(browser)}
+  try{await upgrade(browser);await failure(browser);await practice(browser);await tabs(browser)}
   finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

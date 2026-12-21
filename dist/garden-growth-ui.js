@@ -215,8 +215,20 @@
         save();home();return;
       }
       if(a==='next'){
+        const snapshot=x.type==='exam'?JSON.stringify(b):null;
         if(!H.next(b,todayKey()))return;
-        if(x.type==='exam'&&x.phase==='result')game().coins+=FlowerSettings.practice.exam;
+        if(x.type==='exam'&&x.phase==='result'){
+          const g=game(),before=g.coins;
+          g.coins+=FlowerSettings.practice.exam;
+          if(!Number.isSafeInteger(g.coins)||!save()){
+            g.coins=before;
+            trip(person().learningPath=JSON.parse(snapshot));
+            app.querySelector('.gro-trip').insertAdjacentHTML('afterbegin',
+              '<p role="alert">ほぞん できなかったよ。おうちの ひとと たしかめてね。</p>');
+            return;
+          }
+          trip(b);GardenSpeech.reaction('adventure');return;
+        }
       }else if(a==='answer'||a==='skip'||a==='check'){
         const value=a==='check'?el.closest('.gro-trip').querySelector('#path-answer').value:a==='skip'?null:Number(el.dataset.i);
         if(!H.answer(b,value,clock()-shown>=450))return;

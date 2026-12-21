@@ -106,9 +106,40 @@ home=function(){
 };
 const originalStart=start;
 start=function(i,auto){subject=subjectForCourse(i);let level=auto?adaptiveState().level:i;enterQuizScreen();originalStart(level,auto);session.stageStart=auto?'auto-'+subject:i;session.rewarded=false};
+// The old five-question sets keep their smaller, fixed rewards. They never
+// touch the normal visit cursor, multiplier, XP or tickets. Stage, flower and
+// coins are written together. A rejected write can be retried once per set.
+function creditPractice(active,id,english=false){
+ if(!active||active.rewarded||active.n!==5||!['quiz','practice-retry'].includes(view))return;
+ const g=game(),p=person(),before=JSON.stringify(g.days),d=dailyRecord();
+ const amount=d[id]?FlowerSettings.practice.repeat:FlowerSettings.practice.first;
+ const coins=g.coins,flowers=p.flowers;
+ d[id]=(Number.isSafeInteger(d[id])?d[id]:0)+1;
+ for(const k of Object.keys(g.days).sort().slice(0,-90))delete g.days[k];
+ g.coins+=amount;p.flowers++;
+ leaveQuizScreen();
+ if(!Number.isSafeInteger(g.coins)||!save()){
+  g.days=JSON.parse(before);g.coins=coins;p.flowers=flowers;
+  active.done=false;view='practice-retry';
+  app.innerHTML='<section class="panel center"><p role="alert">ほぞん できなかったよ。おうちの ひとと たしかめてね。</p>'+
+   '<button class="primary" onclick="'+(english?'englishFinish':'finish')+'()">もういちど ほぞん</button>'+
+   '<button class="sub" onclick="home()">にわへ</button></section>';
+  return;
+ }
+ active.rewarded=true;
+ return amount;
+}
 const originalFinish=finish;
-finish=function(){if(!session||session.rewarded)return;session.rewarded=true;leaveQuizScreen();let g=game(),d=dailyRecord(),id=String(session.stageStart??session.i),reward=d[id]?FlowerSettings.practice.repeat:FlowerSettings.practice.first;d[id]=(Number.isSafeInteger(d[id])?d[id]:0)+1;g.coins+=reward;let keys=Object.keys(g.days).sort();for(let k of keys.slice(0,-90))delete g.days[k];save();originalFinish();let box=document.createElement('div');box.className='reward';box.innerHTML=`<strong>🪙 ${reward} コイン もらった！</strong><p>いま ${g.coins} コイン。にわっちに あいに いこう。</p><button class="sub result-secondary" onclick="petRoom()">🌱 にわっちに あう</button>`;app.querySelector('.panel').appendChild(box)};
-
+finish=function(){
+ if(!session)return;
+ const reward=creditPractice(session,String(session.stageStart??session.i));
+ if(reward===undefined)return;
+ originalFinish(true);
+ const box=document.createElement('div');
+ box.className='reward';
+ box.innerHTML=`<strong>🪙 ${reward} コイン もらった！</strong><p>いま ${game().coins} コイン。にわっちに あいに いこう。</p><button class="sub result-secondary" onclick="petRoom()">🌱 にわっちに あう</button>`;
+ app.querySelector('.panel').appendChild(box);
+};
 
 function petCompany(){
  const active=selectedFriend().id,level=mainPetLevel();
@@ -378,11 +409,9 @@ function englishAnswer(i,button){
 }
 function englishAdvance(){if(!englishSession?.done)return;englishSession.n++;englishNext()}
 function englishFinish(){
- const e=englishSession;if(!e||e.rewarded)return;e.rewarded=true;
- // Hidden per-skill practice state is updated on first attempts.
- const g=game(),d=dailyRecord(),reward=d['auto-en']?FlowerSettings.practice.repeat:FlowerSettings.practice.first;
- d['auto-en']=(Number.isSafeInteger(d['auto-en'])?d['auto-en']:0)+1;g.coins+=reward;person().flowers++;save();
- leaveQuizScreen();view='result';
+ const e=englishSession,reward=creditPractice(e,'auto-en',true);
+ if(reward===undefined)return;
+ view='result';
  app.innerHTML=`<section class="panel center result-panel"><div class="big">🌷</div><h1>えいごで あそべたね！</h1><p>おはなが ひとつ さいたよ。</p><div class="reward"><strong>🪙 ${reward} コイン もらった！</strong></div><div class="actions"><button class="sub result-secondary" onclick="petRoom()">🌱 にわっちに あう</button><button class="sub result-secondary" onclick="home()">にわに もどる</button></div></section>`;
  GardenSpeech.reaction('finish',Niwatchi.courseGrade(e));
 }
@@ -762,9 +791,9 @@ answer=function(i,el){const was=session?.done;duoAnswer(i,el);if(!was&&session?.
 const duoEnglishAnswer=englishAnswer;
 englishAnswer=function(i,el){const was=englishSession?.done;duoEnglishAnswer(i,el);if(!was&&englishSession?.done){celebrateAnswer('#englishFeedback');scheduleAutoNext(true)}};
 const storyFinish=finish;
-finish=function(){if(!session||session.n<5)return;const eligible=!session.rewarded;storyFinish();if(eligible)storyReward()};
+finish=function(){if(!session||session.n<5)return;const eligible=!session.rewarded;storyFinish();if(eligible&&session.rewarded)storyReward()};
 const storyEnglishFinish=englishFinish;
-englishFinish=function(){if(!englishSession||englishSession.n<5)return;const eligible=!englishSession.rewarded;storyEnglishFinish();if(eligible)storyReward()};
+englishFinish=function(){if(!englishSession||englishSession.n<5)return;const eligible=!englishSession.rewarded;storyEnglishFinish();if(eligible&&englishSession.rewarded)storyReward()};
 const storyStyle=document.createElement('style');
 storyStyle.textContent='.garden-duo{display:flex;align-items:center;justify-content:center;gap:14px;pointer-events:none}.garden-duo>.avatar-art{width:100px;margin:0}.garden-duo>.pet-scene{width:160px;min-height:180px;height:180px;margin:0;background:transparent;overflow:visible}.garden-duo .pet-body{scale:.7}.garden-duo .pet-badge{font-size:22px}.duo-heart{font-size:30px}.garden-story{background:#fff5df;border:2px solid #eddbb0;border-radius:20px;padding:18px;margin:16px 0}.garden-story p{font-size:19px;line-height:1.9}.garden-story h2{font-size:22px}.story-reward details{margin:18px 0}.story-reward summary{cursor:pointer;padding:14px;min-height:48px}.answer-duo{position:fixed;left:50%;top:45%;translate:-50% -50%;width:max-content;max-width:90vw;z-index:60;pointer-events:none;background:#fffaf0ee;border-radius:18px;animation:duo-cheer .7s ease-in-out 2}.answer-duo .garden-duo{gap:0;height:74px;padding:5px}.answer-duo .avatar-art{width:42px}.answer-duo .pet-scene{width:66px;min-height:65px;height:65px;overflow:hidden}.answer-duo .pet-body{scale:.3}.answer-duo .duo-heart{font-size:18px}.answer-duo .pet-badge{display:none}@keyframes duo-cheer{50%{transform:translateY(6px) rotate(3deg)}}@media(prefers-reduced-motion:reduce){.answer-duo{animation:none}}';
 document.head.appendChild(storyStyle);
