@@ -1,8 +1,22 @@
 import assert from 'node:assert/strict';
 import { Behavior, cues } from '../src/life/behavior.js';
 import { gait } from '../src/life/puppet.js';
+import { Detail } from '../src/life/detail.js';
 
 export function checkBehavior() {
+  const detail = new Detail();
+  const pace = (hz, n) => {
+    for (let i = 0; i < n; i++) detail.sample(1 / hz);
+  };
+  pace(6, 1);
+  pace(24, 17);
+  assert(!detail.compact);
+  pace(15, 18);
+  assert(detail.compact);
+  pace(30, 180);
+  assert(detail.compact);
+  pace(55, 108);
+  assert(!detail.compact);
   const events = [];
   const b = new Behavior({
     notify: (name) => {

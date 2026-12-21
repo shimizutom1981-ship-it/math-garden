@@ -117,6 +117,7 @@ async function game(p, mistake) {
     await choices.nth(right).tap();
     await checkCue(p, i === 2 ? 'bravo' : 'jump');
     assert.equal(await p.locator('#steps .earned').count(), i + 1);
+    if (right === 1) await p.waitForTimeout(380);
     await p.tap('#next');
   }
   await checkCue(p, 'hello');
@@ -136,6 +137,9 @@ async function interactions(p) {
   await p.tap('[data-act=chase]');
   await p.locator('#fly').tap();
   await checkCue(p, 'catch');
+  await settle(p);
+  assert((await p.innerText('#words')).includes('つかまえた'));
+  assert(await p.isVisible('#fly'));
   await p.tap('[data-act=chase]');
   assert(await p.isHidden('#fly'));
   await p.tap('[data-act=sleep]');
@@ -152,6 +156,25 @@ async function interactions(p) {
   await p.tap('#motion');
   await p.tap('dialog .ok');
   await checkCue(p, 'ear');
+}
+async function rapidTaps(p) {
+  await p.tap('[data-act=lesson]');
+  const n = await p.locator('#tray button').count();
+  await p.getByRole('button', { name: String(n), exact: true }).tap();
+  const next = await p.locator('#next').boundingBox();
+  const x = next.x + next.width / 2,
+    y = next.y + next.height / 2;
+  await p.waitForTimeout(380);
+  await p.touchscreen.tap(x, y);
+  assert(await p.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#numbers button'), [x, y]));
+  await p.touchscreen.tap(x, y);
+  assert.equal(await p.getAttribute('.puzzle', 'data-result'), 'ready');
+  assert.equal(await p.locator('#steps .earned').count(), 1);
+  await p.waitForTimeout(380);
+  await p.touchscreen.tap(x, y);
+  assert.notEqual(await p.getAttribute('.puzzle', 'data-result'), 'ready');
+  await p.tap('#exit');
+  console.log('Rapid second tap across the next/answer transition suppressed. Later tap accepted.');
 }
 async function smoke(options) {
   const p = await open(options);
@@ -189,6 +212,7 @@ try {
   await smoke({ local: true, disable: true });
   if (family === 'chromium') {
     const bare = await open({ disable: true });
+    await rapidTaps(bare);
     await layouts(bare);
     await bare.close();
     const failed = await open({ fail: true });

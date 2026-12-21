@@ -16,7 +16,7 @@ const lines = {
   wake: ['おはよう！', 'sun'],
   come: ['はーい！', 'note'],
   back: ['ここで まってるね'],
-  chase: ['ちょうちょを うごかそう'],
+  chase: ['ちょうちょに タッチ！'],
   catch: ['つかまえた！', 'star'],
   count: ['いっしょに かぞえよう'],
   try: ['ゆっくりで いいよ'],
@@ -32,6 +32,7 @@ const hints = [
   ['ふたばに さわってみて'],
 ];
 export function words(b, serial) {
+  if (b.name === 'catch' && !b.caught) return ['おててに とまって！'];
   if (b.quiz) {
     if (b.name === 'hello') return ['いっしょに かぞえよう'];
     if (b.name === 'idle') return b.attempts ? ['ひとつずつ やってみよう'] : ['いくつ あるかな？'];

@@ -6,7 +6,30 @@
       "width": 390,
       "height": 844,
       "dpr": 2,
+      "adaptive": true,
       "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "detail": "compact",
+      "canvas": [
+        448,
+        448
+      ],
+      "draws": [
+        28
+      ],
+      "warmup": 20,
+      "frames": 100,
+      "meanMs": 63.04,
+      "p50Ms": 66,
+      "p95Ms": 76.9,
+      "fps": 15.86
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "adaptive": false,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "detail": "full",
       "canvas": [
         657,
         657
@@ -16,16 +39,18 @@
       ],
       "warmup": 20,
       "frames": 100,
-      "meanMs": 102.16,
-      "p50Ms": 99.8,
-      "p95Ms": 129.7,
-      "fps": 9.79
+      "meanMs": 98.77,
+      "p50Ms": 95.8,
+      "p95Ms": 115.1,
+      "fps": 10.12
     },
     {
       "width": 1366,
       "height": 804,
       "dpr": 1,
+      "adaptive": false,
       "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "detail": "full",
       "canvas": [
         547,
         547
@@ -35,10 +60,31 @@
       ],
       "warmup": 20,
       "frames": 100,
-      "meanMs": 93.45,
-      "p50Ms": 92.9,
-      "p95Ms": 108.7,
-      "fps": 10.7
+      "meanMs": 89.98,
+      "p50Ms": 90.8,
+      "p95Ms": 106.4,
+      "fps": 11.11
+    },
+    {
+      "width": 1366,
+      "height": 804,
+      "dpr": 1,
+      "adaptive": true,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "detail": "compact",
+      "canvas": [
+        448,
+        448
+      ],
+      "draws": [
+        28
+      ],
+      "warmup": 20,
+      "frames": 100,
+      "meanMs": 72.32,
+      "p50Ms": 73.7,
+      "p95Ms": 86.8,
+      "fps": 13.83
     }
   ],
   "autonomous": [
@@ -48,31 +94,31 @@
     },
     {
       "name": "look",
-      "s": 9.73
+      "s": 7.37
     },
     {
       "name": "wash",
-      "s": 18.79
+      "s": 15.42
     },
     {
       "name": "come",
-      "s": 29.18
+      "s": 25.37
     },
     {
       "name": "back",
-      "s": 37.5
+      "s": 33.38
     },
     {
       "name": "sit",
-      "s": 44.7
+      "s": 40.41
     },
     {
       "name": "yawn",
-      "s": 50.79
+      "s": 46.38
     },
     {
       "name": "sleep",
-      "s": 55.93
+      "s": 51.37
     }
   ]
 }

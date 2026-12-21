@@ -71,6 +71,9 @@ export class Behavior {
   get sleeping() {
     return this.name === 'sleep';
   }
+  get caught() {
+    return this.name === 'catch' && this.poseTime >= 0.45;
+  }
   get poseTime() {
     return this.still ? cues[this.name][1] : this.t;
   }

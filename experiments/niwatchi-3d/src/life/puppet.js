@@ -91,7 +91,7 @@ export function gait(distance, sign) {
   const first = cycle - (sign === -1 ? 0 : 1);
   const at = sign === -1 ? 1.5 : 2.5;
   const z = at * smooth(first) + (4 - at) * smooth(first - 2);
-  return { z: 32 * (z - cycle), lift: 16 * (arc(first) + arc(first - 2)) };
+  return { z: 32 * (z - cycle), lift: 21 * (arc(first) + arc(first - 2)) };
 }
 
 export function puppet(gltf) {
@@ -170,7 +170,7 @@ export function puppet(gltf) {
     const wave = act('hello', 0.48, 1.87, 2.4);
     const paw = act('paw', 0.44, 1.25, 1.81);
     const cheer = act('bravo', 0.35, 2.26, 2.82, 0);
-    const happy = act('catch', 0.3, 1.47, 2.17);
+    const happy = act('catch', 0.31, 1.75, 2.23);
     const curious = act('try', 0.37, 1.62, 2.34);
     const groom = act('wash', 0.85, 2.71, 3.46);
     const wink = act('paw', 0.12, 0.61, 1.02, 0.26);
@@ -217,7 +217,7 @@ export function puppet(gltf) {
       Math.max(
         pet,
         tickle,
-        happy,
+        act('catch', 0.18, 1.16, 1.65, 0.41),
         act('bravo', 0.18, 1, 1.45, 1.24),
         0.95 * stretch,
         0.97 * act('come', 0.22, 0.61, 1.01, 1.55)
@@ -239,7 +239,7 @@ export function puppet(gltf) {
     // the chest without scaling the eyes or shortening the leaf ears.
     const round = fade(
       'round',
-      0.048 * pet + 0.038 * swish + 0.025 * laugh + 0.097 * sit + 0.034 * sprout - 0.038 * stretch,
+      0.048 * pet + 0.038 * swish + 0.025 * laugh + 0.167 * sit + 0.034 * sprout - 0.038 * stretch,
       12
     );
     body.position.y += -20 * sit + 5 * step + 4 * laugh;
@@ -260,7 +260,7 @@ export function puppet(gltf) {
     const bow = fade(
       'bow',
       -5 +
-        15 * y +
+        (b.quiz ? 23 : 15) * y +
         9 * nap +
         7 * yawn * -1 +
         4 * pet +
@@ -281,8 +281,8 @@ export function puppet(gltf) {
         6 * wave +
         7 * paw * -b.side +
         6 * swish +
-        3 * ear * b.side +
-        18 * nap -
+        3 * ear * b.side -
+        16 * nap -
         groom * b.side * (7 + 4 * cos(9 * t)) +
         11 * come +
         tickle * 4 * sin(10 * t) +
@@ -296,7 +296,8 @@ export function puppet(gltf) {
       rad * (tilt + 1.29 * drift - 3.3 * x - 1.8 * walking),
       'ZYX'
     );
-    head.position.y += -4 * hold - 4 * sleepy - 2 * b.blink + 3 * stretch;
+    head.position.x += 24 * sleepy;
+    head.position.y += -4 * hold - 9 * sleepy - 2 * b.blink + 3 * stretch;
     head.position.z += 4 * sleepy + 4 * hold + 5 * attention;
     const flick = fade(
       'wag',
@@ -336,7 +337,7 @@ export function puppet(gltf) {
       const sx = 1 + 0.085 * Math.abs(ix) + 0.035 * attention;
       const sy = 1 + 0.095 * Math.abs(iy) + 0.042 * attention;
       map.repeat.set(sx, sy);
-      map.offset.set((1 - sx) * 0.406 - s * 0.101 * ix, (1 - sy) * 0.528 - 0.086 * iy);
+      map.offset.set((1 - sx) * 0.406 - s * 0.101 * ix, (1 - sy) * 0.528 - (b.quiz ? 0.17 : 0.09) * iy);
       const twitch = fade(
         'ear' + s,
         ear * (touched ? 1 : 0.1) + act('ear', 0.08, 0.11, 0.28, 0.46) * (touched ? -0.56 : 0.38),
@@ -376,6 +377,7 @@ export function puppet(gltf) {
         .slerp(turn(-9, s * 61, -s * 18, 'YXZ'), smooth(reach / 0.49))
         .slerp(turn(-66 + 6 * cheer, 7, -s * (49 + wag * 13 + 9 * paw)), smooth((reach - 0.37) / 0.63));
       hand.quaternion.slerp(turn(-39 - 9 * toward, -s * 15, -s * 16, 'YXZ'), rub);
+      if (s === 1) hand.quaternion.slerp(turn(-14, -9, 4, 'YXZ'), sleepy);
       hand.quaternion.multiply(
         turn(
           8.2 * walking * s + 1.45 * pulse + 3 * sleepy + 3.5 * laugh + 7 * hold,

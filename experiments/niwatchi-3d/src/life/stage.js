@@ -4,6 +4,25 @@ import { newStage } from '../studio.js';
 import { puppet } from './puppet.js';
 import { clamp } from './behavior.js';
 
+// The very matte fur and facial details have little specular response.
+// Preserve the two animated iris maps, leaf highlights, leather and clasp.
+function shading(root) {
+  const diffuse = new Map(),
+    meshes = new Map();
+  root.traverse((node) => {
+    if (node.isMesh && node.material.roughness >= 0.85) meshes.set(node, node.material);
+  });
+  return function compact(on) {
+    for (const [mesh, mat] of meshes) {
+      if (on && !diffuse.has(mat)) {
+        const { color, map, vertexColors, side, alphaTest } = mat;
+        diffuse.set(mat, new T.MeshLambertMaterial({ color, map, vertexColors, side, alphaTest }));
+      }
+      mesh.material = on ? diffuse.get(mat) : mat;
+    }
+  };
+}
+
 export async function stage(canvas, { capture = false, model = 'models/niwatchi-C-lite.glb' } = {}) {
   const gl = canvas.getContext('webgl2', {
     alpha: true,
@@ -21,15 +40,28 @@ export async function stage(canvas, { capture = false, model = 'models/niwatchi-
   const camera = new T.PerspectiveCamera(28, 1, 0.05, 12);
   const foot = ['FootR', 'FootL'].map((n) => actor.root.getObjectByName(n));
   const shadows = ground.children;
+  const pads = ['PawRPads', 'PawLPads'].map((n) => actor.root.getObjectByName(n));
+  const center = new T.Vector3(),
+    vertex = new T.Vector3();
+  // Project the moving, morphing pink paw pads, so the butterfly can
+  // land on the hand even after walking towards the camera.
+  function palm(side) {
+    const mesh = pads[side < 0 ? 0 : 1];
+    const n = mesh.geometry.attributes.position.count;
+    center.set(0, 0, 0);
+    for (let i = 0; i < n; i++) center.add(mesh.getVertexPosition(i, vertex));
+    center.divideScalar(n).applyMatrix4(mesh.matrixWorld).project(camera);
+    return [(1 + center.x) / 2, (1 - center.y) / 2];
+  }
   let last;
   function pose(mind, dt, snap = false) {
     last = actor.pose(mind, dt, snap);
     const { hop, lift, sit } = last;
     camera.aspect = canvas.width / canvas.height;
     const z = 3.45;
-    const span = Math.max(1.476 + 0.161 * hop + 0.048 * mind.travel, 1.16 / camera.aspect);
-    const cy = 0.606 + 0.094 * hop - 0.018 * sit;
-    const cx = 0.126 - 0.066 * last.nap;
+    const span = Math.max(1.476 + 0.161 * hop - 0.012 * mind.travel, 1.16 / camera.aspect);
+    const cy = 0.606 + 0.094 * hop - 0.05 * sit + (mind.quiz ? 0.012 : 0);
+    const cx = 0.126;
     camera.fov = (360 / Math.PI) * Math.atan(span / (2 * z));
     camera.position.set(cx, cy + 0.369, z);
     camera.lookAt(cx, cy, 0);
@@ -52,6 +84,8 @@ export async function stage(canvas, { capture = false, model = 'models/niwatchi-
     renderer.render(scene, camera);
   }
   return {
+    palm,
+    compact: shading(actor.root),
     render,
     pose,
     pick: (u, v) => actor.pick(u * 2 - 1, 1 - v * 2, camera),

@@ -10,9 +10,11 @@ await session(async (_, url, browser) => {
   stats.chromium = browser.version();
   stats.clock = 'foreground requestAnimationFrame, one gl.readPixels per drawn frame in chase';
   stats.cases = [];
-  for (const [width, height, dpr] of [
-    [390, 844, 2],
-    [1366, 804, 1],
+  for (const [width, height, dpr, adaptive] of [
+    [390, 844, 2, true],
+    [390, 844, 2, false],
+    [1366, 804, 1, false],
+    [1366, 804, 1, true],
   ]) {
     const p = await browser.newPage({
       viewport: { width, height },
@@ -25,7 +27,13 @@ await session(async (_, url, browser) => {
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(url + '/life.html');
     await p.waitForSelector("body[data-view='3d'][data-ready=yes]");
-    if (dpr === 2) {
+    // The control run suppresses only the decision to reduce detail.
+    if (!adaptive)
+      await p.evaluate(async () => {
+        const { Detail } = await import('/src/life/detail.js');
+        Detail.prototype.sample = () => false;
+      });
+    if (dpr === 2 && adaptive) {
       const timeline = await p.evaluate(async () => {
         const start = performance.now(),
           log = [{ name: document.body.dataset.cue, s: 0 }];
@@ -96,6 +104,7 @@ await session(async (_, url, browser) => {
       const mean = times.reduce((a, b) => a + b, 0) / times.length;
       return {
         gpu,
+        detail: canvas.dataset.detail,
         canvas: [canvas.width, canvas.height],
         draws: [...new Set(calls)],
         warmup: 20,
@@ -107,9 +116,10 @@ await session(async (_, url, browser) => {
       };
     });
     assert.deepEqual(result.draws, [28]);
+    if (!adaptive) assert.equal(result.detail, 'full');
     assert.deepEqual(errors, []);
     console.log(width, height, result);
-    stats.cases.push({ width, height, dpr, ...result });
+    stats.cases.push({ width, height, dpr, adaptive, ...result });
     await p.close();
   }
 });

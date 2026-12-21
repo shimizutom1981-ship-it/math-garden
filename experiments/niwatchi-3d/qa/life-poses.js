@@ -9,6 +9,7 @@ export async function studio() {
   const make = () => new Behavior({ random: () => 0.64 });
   function shot([name, side = 1, x, y, t = cues[name][1]]) {
     const b = make();
+    if (['count', 'try', 'jump', 'bravo'].includes(name)) b.quiz = true;
     b.enter(name, side);
     b.t = b.now = t;
     b.travel = Number(b.near);
@@ -82,6 +83,7 @@ export async function studio() {
       getUp: ['sleep', 6],
       turnBack: ['come', 2],
       nearTouch: ['come', 6],
+      quizGaze: ['count', 5],
     };
     for (const name of [...Object.keys(cues), ...Object.keys(transitions)]) {
       const stats = [1, 1, 1, 1, Infinity, 0];
@@ -105,6 +107,7 @@ export async function studio() {
         : [false]) {
         for (const side of both ? [-1, 1] : [1]) {
           const b = make();
+          if (['count', 'try', 'jump', 'bravo', 'earlyNext', 'quizGaze'].includes(name)) b.quiz = true;
           if (near || name.startsWith('near') || name === 'back') {
             b.near = true;
             b.travel = 1;
@@ -113,6 +116,11 @@ export async function studio() {
           scene.pose(b, 0, true);
           for (let i = 0; i <= Math.floor(rate * duration); i++) {
             const t = i / rate;
+            if (name === 'quizGaze') {
+              b.watch(Math.sin(t * 4), 1);
+              if (i === 23) b.enter('try', -1);
+              if (i === 51) b.enter('try', 1);
+            }
             if (name === 'greetPet' && i === 24) b.touch('pet', -1);
             if (name === 'earlyNext' && i === 11) b.enter('count');
             if (name === 'getUp' && i === 62) b.touch('wake');

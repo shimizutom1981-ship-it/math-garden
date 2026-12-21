@@ -1,6 +1,7 @@
 import { counting } from '../counting.js';
 import { stage } from './stage.js';
-import { Behavior, clamp, follow, photos } from './behavior.js';
+import { Detail } from './detail.js';
+import { Behavior, clamp, follow, photos, smooth } from './behavior.js';
 import { art, decorate } from './art.js';
 import { landscape } from './glade.js';
 import { chimes, effects, words } from './reactions.js';
@@ -33,6 +34,7 @@ let model,
   previousId,
   manualMotion = false;
 let box, meadow;
+let detail = new Detail();
 decorate();
 
 for (let i = 0; i < 19; i++) {
@@ -41,14 +43,24 @@ for (let i = 0; i < 19; i++) {
   $('#dust').append(mote);
 }
 
+function resolution() {
+  const compact = detail.compact && !mind.still;
+  const size = Math.max(
+    1,
+    Math.round(Math.min(compact ? 448 : 1024, box.width * Math.min(devicePixelRatio, 1.6)))
+  );
+  if (cv.width !== size) {
+    if (model) model.renderer.setSize(size, size, false);
+    else cv.width = cv.height = size;
+  }
+  model?.compact(compact);
+  cv.dataset.detail = compact ? 'compact' : 'full';
+  dirty = true;
+}
 function resize() {
   box = screen.getBoundingClientRect();
   meadow = room.getBoundingClientRect();
-  const size = Math.max(1, Math.round(Math.min(1024, box.width * Math.min(devicePixelRatio, 1.6))));
-  if (cv.width !== size) {
-    cv.width = cv.height = size;
-    model?.renderer.setSize(size, size, false);
-  }
+  resolution();
   const bounds = garden.getBoundingClientRect();
   landscape(
     $('#valley'),
@@ -86,11 +98,26 @@ function notify(name, auto) {
   checked(bell, mind.near);
   label(bell, mind.near ? 'もどる' : 'おいで');
   checked(chase, mind.butterfly);
-  fly.hidden = !mind.butterfly || name === 'catch';
+  fly.hidden = !mind.butterfly;
+  fly.disabled = name === 'catch';
+  fly.style.removeProperty('transform');
+  if (name === 'chase') {
+    butterfly.rawY = butterfly.v;
+    butterfly.hold = 0;
+  }
+  if (name === 'catch') {
+    butterfly.startX = butterfly.u;
+    butterfly.startY = butterfly.v;
+    butterfly.landed = false;
+  }
   label(chase, mind.butterfly ? 'おしまい' : 'ちょうちょ');
   if (name === 'idle' && previousId && previousId !== 'hello') serial++;
   previousId = name;
   talk();
+  if (name === 'catch') {
+    fx.clear();
+    return;
+  }
   if (!mind.still) fx.burst(name, mind.side);
   else fx.clear();
   if (sound && !auto) chime.play(name);
@@ -118,6 +145,7 @@ function motion(reduced) {
   $('#motion').setAttribute('aria-checked', String(reduced));
   doc.classList.toggle('reduced', reduced);
   if (reduced) fx.clear();
+  if (box) resolution();
   dirty = true;
 }
 media.addEventListener('change', () => {
@@ -205,6 +233,7 @@ cv.addEventListener('webglcontextlost', (e) => {
 });
 cv.addEventListener('webglcontextrestored', () => {
   if (model) {
+    detail = new Detail();
     live();
     resize();
   }
@@ -256,14 +285,45 @@ function flight(dt) {
     f.goalX = 0.5 + 0.33 * Math.sin(1.12 * t + 0.59);
     f.goalY = 0.38 + 0.19 * Math.sin(t * 2.25) + 0.04 * Math.sin(4.8 * t);
   }
-  f.u = mind.still ? f.goalX : follow(f.u, f.goalX, 11, dt);
-  f.v = mind.still ? f.goalY : follow(f.v, f.goalY, 11, dt);
+  const nextX = mind.still ? f.goalX : follow(f.u, f.goalX, 11, dt);
+  const nextY = mind.still ? f.goalY : follow(f.rawY, f.goalY, 11, dt);
+  f.u = nextX;
+  f.rawY = nextY;
+  // Rise above the eyes while crossing the face. Release the offset
+  // below the hands so that dragging down is still possible.
+  const x = (meadow.x + nextX * meadow.width - box.x) / box.width;
+  const y = (meadow.y + nextY * meadow.height - box.y) / box.height;
+  const avoid = 1 - smooth((Math.abs(x - 0.41) - 0.12) / 0.19);
+  const lift = Math.min(0.26, Math.max(0, y - 0.205)) * (1 - smooth((y - 0.54) / 0.21));
+  f.v = nextY - (avoid * lift * box.height) / meadow.height;
   fly.style.left = 100 * f.u + '%';
   fly.style.top = 100 * f.v + '%';
   gaze(meadow.left + meadow.width * f.u, meadow.top + meadow.height * f.v, 0.18);
 }
+function catchFly() {
+  const center = box.left + box.width * 0.41;
+  mind.touch('catch', meadow.left + butterfly.u * meadow.width < center ? -1 : 1);
+}
+function perch() {
+  const f = butterfly;
+  const [x, y] = cv.hidden ? [mind.side < 0 ? 0.216 : 0.61, 0.55] : model.palm(mind.side);
+  const k = smooth(mind.poseTime / 0.45);
+  const u = (box.x + x * box.width - meadow.x) / meadow.width;
+  const v = (box.y + y * box.height - meadow.y - fly.offsetHeight * 0.23) / meadow.height;
+  f.u = f.startX * (1 - k) + u * k;
+  f.v = f.startY * (1 - k) + v * k - 0.12 * Math.sin(Math.PI * k);
+  fly.style.left = 100 * f.u + '%';
+  fly.style.top = 100 * f.v + '%';
+  fly.style.transform = 'translate(-50%,-50%) scale(' + (1 - 0.36 * k) + ')';
+  if (mind.caught && !f.landed) {
+    f.landed = true;
+    talk();
+    if (!mind.still) fx.burst('catch', mind.side);
+    if (sound) chime.play('catch');
+  }
+}
 room.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0 || drag || !ready || mind.quiz) return;
+  if (e.button !== 0 || drag || !ready || mind.quiz || mind.name === 'catch') return;
   const { clientX: x, clientY: y } = e;
   const target = hit(x, y);
   const onFly = fly.contains(e.target);
@@ -312,13 +372,42 @@ garden.addEventListener('pointermove', (e) => {
 for (const name of ['lostpointercapture', 'pointercancel', 'pointerup']) {
   room.addEventListener(name, (e) => {
     if (!drag || drag.id !== e.pointerId) return;
-    if (drag.onFly && name === 'pointerup' && !drag.moved) mind.touch('catch');
+    if (drag.onFly && name === 'pointerup' && !drag.moved) catchFly();
     drag = null;
   });
 }
 fly.onclick = (e) => {
-  if (e.detail === 0) mind.touch('catch');
+  if (e.detail === 0) catchFly();
 };
+// The next button and the central answer share the same physical space.
+// Ignore only the second tap of a double-tap across this change of role.
+// Keyboard activation, counting fruit, and attempts on the same question
+// are independent.
+let priorTap;
+quiz.addEventListener(
+  'click',
+  (e) => {
+    const target = e.target.closest('#numbers button,#next');
+    if (!target || e.detail === 0) {
+      priorTap = undefined;
+      return;
+    }
+    const now = performance.now();
+    const next = target.id === 'next';
+    if (
+      priorTap &&
+      priorTap.next !== next &&
+      now - priorTap.time < 360 &&
+      Math.hypot(e.clientX - priorTap.x, e.clientY - priorTap.y) < 42
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    priorTap = { x: e.clientX, y: e.clientY, time: now, next };
+  },
+  true
+);
 quiz.addEventListener('pointerdown', (e) => {
   if (e.target.closest('#numbers,#tray')) gaze(e.clientX, e.clientY, 1.22);
 });
@@ -354,11 +443,13 @@ function frame(ms) {
   if (!dirty && last !== undefined && ms - last < 1000 / rate - 1) return;
   const dt = last === undefined ? 0 : clamp((ms - last) / 1000, 0, 0.15);
   last = ms;
+  if (!cv.hidden && !mind.still && !mind.sleeping && detail.sample(dt)) resolution();
   mind.update(dt);
   if (!dirty && mind.still) return;
-  if (!fly.hidden) flight(dt);
+  if (mind.name === 'chase') flight(dt);
   if (cv.hidden) showPhoto();
   else model.render(mind, dt);
+  if (mind.name === 'catch') perch();
   if (!mind.still) fx.update(mind, dt);
   dirty = false;
 }
