@@ -10,7 +10,10 @@ checkQuestions();
 
 const evidence = '.work/ui';
 await mkdir(evidence, { recursive: true });
-const info = JSON.parse(await readFile('qa/models.json'));
+const info = {
+  ...JSON.parse(await readFile('qa/models.json')),
+  ...JSON.parse(await readFile('qa/life-model.json')),
+};
 const models = {};
 for (const id of Object.keys(info)) {
   const file = 'models/niwatchi-' + id + '.glb';
@@ -19,12 +22,12 @@ for (const id of Object.keys(info)) {
   const { issues } = await validator.validateBytes(new Uint8Array(bytes), { uri: file });
   assert.equal(issues.numErrors + issues.numWarnings, 0, JSON.stringify(issues.messages.slice(0, 3)));
   const meta = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)));
-  assert.equal(meta.animations.length, 9);
+  assert.equal(meta.animations.length, id === 'C-life' ? 25 : 9);
   assert.equal(meta.meshes.length, info[id].meshes);
   assert.deepEqual(meta.extensionsRequired ?? [], []);
   assert.deepEqual(
     meta.animations.map((a) => a.name),
-    info.C.clips.map((c) => c.name)
+    info[id].clips.map((c) => c.name)
   );
   assert.equal(meta.buffers.length, 1);
   assert(
@@ -37,7 +40,7 @@ for (const id of Object.keys(info)) {
 assert(info['C-lite'].bytes < 2e6);
 assert(info['C-lite'].triangles < info.C.triangles * 0.3);
 assert(info['C-lite'].meshes < info.C.meshes);
-console.log('The four self-contained GLBs passed validation');
+console.log('All five self-contained GLBs passed validation');
 
 const settle = (page) =>
   page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))));
@@ -62,6 +65,44 @@ async function save(page, id) {
   const file = await pending;
   assert.equal(file.suggestedFilename(), 'niwatchi-' + id + '.glb');
   assert(models[id].equals(await readFile(await file.path())), 'Downloaded bytes differ for ' + id);
+}
+async function extraClips(page, all = false) {
+  await page.click('[data-quality=life]');
+  await page.waitForSelector('[data-variant=C-life]');
+  await save(page, 'C-life');
+  const extra = info['C-life'].clips.slice(9).map((c) => c.name);
+  const options = await page.locator('#extras optgroup option').evaluateAll((els) => els.map((e) => e.value));
+  assert.deepEqual(options, extra);
+  if (all) {
+    for (const [w, h] of [
+      [320, 568],
+      [390, 844],
+      [701, 866],
+      [1024, 768],
+      [1440, 900],
+    ]) {
+      await size(page, w, h);
+      if ([320, 1440].includes(w)) await shot(page, 'life-viewer-' + w);
+    }
+  }
+  for (const name of all ? extra : ['Pet', 'Nap']) {
+    await page.selectOption('#extras', name);
+    await settle(page);
+    assert.equal(await page.getAttribute('.stage', 'data-motion'), name);
+  }
+  await page.click('#pause');
+  if (all) {
+    await page.click('#try');
+    await page.waitForSelector('[data-variant=C-lite]');
+    await page.click('#back');
+    await page.waitForSelector('[data-variant=C-life]');
+    assert.equal(await page.inputValue('#extras'), 'Bravo');
+  }
+  await page.click('[data-quality=lite]');
+  await page.waitForSelector('[data-variant=C-lite]');
+  assert(await page.isHidden('#extras'));
+  assert.equal(await page.getAttribute('[data-clip=Idle]', 'aria-pressed'), 'true');
+  console.log('C-life choices, GLB download and return to C-lite passed');
 }
 const errors = [];
 function watch(page) {
@@ -150,6 +191,7 @@ await session(async (page, url, browser) => {
     await local.click('[data-quality=lite]');
     await local.waitForSelector('[data-variant=C-lite]');
     await save(local, 'C-lite');
+    await extraClips(local);
     await local.click('#compare');
     await shot(local, 'offline');
     await testPlay(local);
@@ -274,6 +316,7 @@ await session(async (page, url, browser) => {
     assert(panel.includes(info['C-lite'][key].toLocaleString('ja-JP')));
   await page.keyboard.press('Escape');
   await save(page, 'C-lite');
+  await extraClips(page, true);
   await page.evaluate(() => {
     for (const q of ['full', 'lite', 'full']) document.querySelector('[data-quality=' + q + ']').click();
   });

@@ -5,8 +5,8 @@ import { AnimationMixer, LoopOnce } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import assert from 'node:assert/strict';
 
-export async function referencePoses(dir) {
-  const ids = Object.keys(JSON.parse(await readFile('qa/models.json')));
+export async function referencePoses(dir, metrics = 'qa/models.json') {
+  const ids = Object.keys(JSON.parse(await readFile(metrics)));
   const loader = new GLTFLoader().register(() => ({
     name: 'pose_check_without_images',
     loadTexture: () => Promise.resolve(null),
@@ -25,7 +25,11 @@ export async function referencePoses(dir) {
     assert(new Set(names).size === names.length && !names.includes(''));
     const poses = {
       nodes: names,
-      shapes: nodes.map((n) => Object.keys(n.morphTargetDictionary ?? {})),
+      shapes: nodes.map((n) =>
+        Object.entries(n.morphTargetDictionary ?? {})
+          .sort((a, b) => a[1] - b[1])
+          .map(([key]) => key)
+      ),
       samples: {},
     };
     manifest[id] = poses;

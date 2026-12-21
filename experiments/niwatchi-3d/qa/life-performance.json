@@ -1,0 +1,124 @@
+{
+  "chromium": "156.0.8078.79",
+  "clock": "foreground requestAnimationFrame, one gl.readPixels per drawn frame in chase",
+  "cases": [
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "adaptive": true,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "detail": "compact",
+      "canvas": [
+        448,
+        448
+      ],
+      "draws": [
+        28
+      ],
+      "warmup": 20,
+      "frames": 100,
+      "meanMs": 64.64,
+      "p50Ms": 67,
+      "p95Ms": 78.4,
+      "fps": 15.47
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "adaptive": false,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "detail": "full",
+      "canvas": [
+        657,
+        657
+      ],
+      "draws": [
+        28
+      ],
+      "warmup": 20,
+      "frames": 100,
+      "meanMs": 105.96,
+      "p50Ms": 101.9,
+      "p95Ms": 139.3,
+      "fps": 9.44
+    },
+    {
+      "width": 1366,
+      "height": 804,
+      "dpr": 1,
+      "adaptive": false,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "detail": "full",
+      "canvas": [
+        547,
+        547
+      ],
+      "draws": [
+        28
+      ],
+      "warmup": 20,
+      "frames": 100,
+      "meanMs": 94.93,
+      "p50Ms": 92.6,
+      "p95Ms": 120.8,
+      "fps": 10.53
+    },
+    {
+      "width": 1366,
+      "height": 804,
+      "dpr": 1,
+      "adaptive": true,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "detail": "compact",
+      "canvas": [
+        448,
+        448
+      ],
+      "draws": [
+        28
+      ],
+      "warmup": 20,
+      "frames": 100,
+      "meanMs": 78.91,
+      "p50Ms": 80,
+      "p95Ms": 99.4,
+      "fps": 12.67
+    }
+  ],
+  "autonomous": [
+    {
+      "name": "hello",
+      "s": 0
+    },
+    {
+      "name": "look",
+      "s": 7.33
+    },
+    {
+      "name": "wash",
+      "s": 15.38
+    },
+    {
+      "name": "come",
+      "s": 25.4
+    },
+    {
+      "name": "back",
+      "s": 33.35
+    },
+    {
+      "name": "sit",
+      "s": 40.4
+    },
+    {
+      "name": "yawn",
+      "s": 46.48
+    },
+    {
+      "name": "sleep",
+      "s": 51.51
+    }
+  ]
+}

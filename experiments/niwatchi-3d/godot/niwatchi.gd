@@ -17,6 +17,9 @@ static func configure(model: Node) -> AnimationPlayer:
     if not player.has_animation("RESET"):
         _complete_channels(player)
     _separate_scale(player, model.find_child("Chest", true, false))
+    # The life clips counter-scale the head when the chest compresses.
+    if player.has_animation("Nap"):
+        _separate_scale(player, model.find_child("Head", true, false))
     model.set_meta("_niwatchi_configured", true)
     return player
 

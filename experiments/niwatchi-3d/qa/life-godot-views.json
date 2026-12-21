@@ -1,0 +1,242 @@
+{
+  "poses": {
+    "C-life": {
+      "clips": {
+        "Approach": 6,
+        "Blink": 1.1,
+        "Bravo": 3.433,
+        "Butterfly": 5.633,
+        "FlickL": 2.1,
+        "FlickR": 2.1,
+        "HighFiveL": 2.433,
+        "HighFiveR": 2.433,
+        "Idle": 6,
+        "Jump": 1.6,
+        "Look": 2.9,
+        "Nap": 8.433,
+        "Pet": 2.933,
+        "Retry": 3.033,
+        "Sad": 3.2,
+        "Sit": 3.833,
+        "Sprout": 2.433,
+        "Think": 3.6,
+        "Tickle": 2.733,
+        "Tilt": 2.6,
+        "WagTail": 2.8,
+        "Walk": 1.2,
+        "WashFace": 4.133,
+        "Wave": 2.6,
+        "Yawn": 5.033
+      },
+      "eye_closed": 1,
+      "jump_m": 0.212,
+      "max_error": {
+        "basis": 3.463233477774e-9,
+        "frames": 2554,
+        "morph": 0.00000488758087158203,
+        "nodes": 37,
+        "position_m": 2.40274005136598e-7
+      },
+      "meshes": 24,
+      "paw_open": 1
+    }
+  },
+  "views": {
+    "mobile": [
+      {
+        "name": "Pet",
+        "size": 760,
+        "iou": 0.99703,
+        "mae": 4.858
+      },
+      {
+        "name": "FlickR",
+        "size": 760,
+        "iou": 0.99655,
+        "mae": 5.024
+      },
+      {
+        "name": "FlickL",
+        "size": 760,
+        "iou": 0.99687,
+        "mae": 4.961
+      },
+      {
+        "name": "WagTail",
+        "size": 760,
+        "iou": 0.99727,
+        "mae": 5.028
+      },
+      {
+        "name": "HighFiveR",
+        "size": 760,
+        "iou": 0.99708,
+        "mae": 4.782
+      },
+      {
+        "name": "HighFiveL",
+        "size": 760,
+        "iou": 0.99707,
+        "mae": 4.758
+      },
+      {
+        "name": "Tickle",
+        "size": 760,
+        "iou": 0.99705,
+        "mae": 4.814
+      },
+      {
+        "name": "Sprout",
+        "size": 760,
+        "iou": 0.99745,
+        "mae": 4.985
+      },
+      {
+        "name": "WashFace",
+        "size": 760,
+        "iou": 0.99711,
+        "mae": 4.714
+      },
+      {
+        "name": "Sit",
+        "size": 760,
+        "iou": 0.99692,
+        "mae": 4.932
+      },
+      {
+        "name": "Yawn",
+        "size": 760,
+        "iou": 0.99676,
+        "mae": 4.779
+      },
+      {
+        "name": "Nap",
+        "size": 760,
+        "iou": 0.99698,
+        "mae": 5.211
+      },
+      {
+        "name": "Approach",
+        "size": 760,
+        "iou": 0.997,
+        "mae": 4.72
+      },
+      {
+        "name": "Butterfly",
+        "size": 760,
+        "iou": 0.99713,
+        "mae": 4.666
+      },
+      {
+        "name": "Retry",
+        "size": 760,
+        "iou": 0.99697,
+        "mae": 4.962
+      },
+      {
+        "name": "Bravo",
+        "size": 760,
+        "iou": 0.99691,
+        "mae": 4.759
+      }
+    ],
+    "gl_compatibility": [
+      {
+        "name": "Pet",
+        "size": 760,
+        "iou": 0.99703,
+        "mae": 4.551
+      },
+      {
+        "name": "FlickR",
+        "size": 760,
+        "iou": 0.99655,
+        "mae": 4.723
+      },
+      {
+        "name": "FlickL",
+        "size": 760,
+        "iou": 0.99687,
+        "mae": 4.653
+      },
+      {
+        "name": "WagTail",
+        "size": 760,
+        "iou": 0.99727,
+        "mae": 4.716
+      },
+      {
+        "name": "HighFiveR",
+        "size": 760,
+        "iou": 0.99708,
+        "mae": 4.492
+      },
+      {
+        "name": "HighFiveL",
+        "size": 760,
+        "iou": 0.99707,
+        "mae": 4.449
+      },
+      {
+        "name": "Tickle",
+        "size": 760,
+        "iou": 0.99705,
+        "mae": 4.52
+      },
+      {
+        "name": "Sprout",
+        "size": 760,
+        "iou": 0.99745,
+        "mae": 4.675
+      },
+      {
+        "name": "WashFace",
+        "size": 760,
+        "iou": 0.99711,
+        "mae": 4.421
+      },
+      {
+        "name": "Sit",
+        "size": 760,
+        "iou": 0.99692,
+        "mae": 4.629
+      },
+      {
+        "name": "Yawn",
+        "size": 760,
+        "iou": 0.99676,
+        "mae": 4.468
+      },
+      {
+        "name": "Nap",
+        "size": 760,
+        "iou": 0.99698,
+        "mae": 4.824
+      },
+      {
+        "name": "Approach",
+        "size": 760,
+        "iou": 0.997,
+        "mae": 4.43
+      },
+      {
+        "name": "Butterfly",
+        "size": 760,
+        "iou": 0.99713,
+        "mae": 4.374
+      },
+      {
+        "name": "Retry",
+        "size": 760,
+        "iou": 0.99697,
+        "mae": 4.638
+      },
+      {
+        "name": "Bravo",
+        "size": 760,
+        "iou": 0.99691,
+        "mae": 4.464
+      }
+    ]
+  }
+}

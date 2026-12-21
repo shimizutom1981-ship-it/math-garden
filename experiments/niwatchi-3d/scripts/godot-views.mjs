@@ -5,7 +5,7 @@ import { Board, ink, sub } from './board.mjs';
 import { session } from './browser.mjs';
 import { compareMasks } from './masks.mjs';
 
-const shots = [
+const studio = [
   ['Idle', 0.78],
   ['Blink', 0.4],
   ['Wave', 0.84, { cx: 30 }],
@@ -18,33 +18,55 @@ const shots = [
   ['Jump', 29 / 30, { name: 'Land' }],
   ['Idle', 0.78, { name: 'Rear', yaw: 205, cx: -60 }],
   ['Blink', 0.47, { name: 'Closed' }],
-].map(([clip, time, options]) => ({
-  name: clip,
-  clip,
-  time,
-  cx: 60,
-  cy: 296,
-  yaw: 12,
-  pitch: 5,
-  span: 740,
-  ...options,
-}));
-const dir = '.work/godot-views';
-const path = (engine, name) => dir + '/' + engine + '-' + name + '.png';
-export async function renderViews(run) {
+];
+// Each baked reaction has seven frames of easing before the live action.
+const reactions = [
+  ['Pet', 1.18],
+  ['FlickR', 0.43],
+  ['FlickL', 0.43],
+  ['WagTail', 0.93],
+  ['HighFiveR', 0.98],
+  ['HighFiveL', 0.98],
+  ['Tickle', 1.05],
+  ['Sprout', 0.92],
+  ['WashFace', 1.57],
+  ['Sit', 2.4],
+  ['Yawn', 1.97],
+  ['Nap', 4.05],
+  ['Approach', 2.23, { cx: 30 }],
+  ['Butterfly', 3.95],
+  ['Retry', 1.37],
+  ['Bravo', 25 / 30, { cx: 30, cy: 350, span: 798 }],
+];
+export async function renderViews(run, life = false) {
+  const shots = (life ? reactions : studio).map(([clip, time, options]) => ({
+    name: clip,
+    clip,
+    time,
+    cx: 60,
+    cy: 296,
+    yaw: 12,
+    pitch: 5,
+    span: 740,
+    ...options,
+  }));
+  const id = life ? 'C-life' : 'C-lite',
+    prefix = life ? 'life-godot' : 'godot';
+  const dir = '.work/' + prefix + '-views';
+  const path = (engine, name) => dir + '/' + engine + '-' + name + '.png';
   await mkdir(dir, { recursive: true });
   await writeFile(dir + '/shots.json', JSON.stringify(shots));
   await session(async (page) => {
-    await page.evaluate(async () => {
-      window.shot = await (await import('/qa/capture.js')).capture('C-lite');
-    });
+    await page.evaluate(async (id) => {
+      window.shot = await (await import('/qa/capture.js')).capture(id);
+    }, id);
     for (const params of shots) {
       const image = await page.evaluate((p) => shot.draw({ ...p, shadow: false, size: 760 }), params);
       await writeFile(path('three', params.name), Buffer.from(image, 'base64'));
     }
     await page.evaluate(() => shot.dispose());
   });
-  const report = { poses: JSON.parse(await readFile('.work/godot.json')), views: {} };
+  const report = { poses: JSON.parse(await readFile('.work/' + prefix + '.json')), views: {} };
   for (const method of ['mobile', 'gl_compatibility']) {
     for (const { name } of shots) await rm(path(method, name), { force: true });
     run(
@@ -58,7 +80,7 @@ export async function renderViews(run) {
         '320x320',
         ...(method === 'mobile' ? ['--rendering-driver', 'vulkan'] : []),
       ],
-      [method]
+      [method, id, dir]
     );
     const results = [];
     for (const { name } of shots)
@@ -69,10 +91,12 @@ export async function renderViews(run) {
   const board = new Board(
     1640,
     1260,
-    'C 軽量版　エンジン別の見え方',
+    life ? 'C しぐさ版　エンジン別の見え方' : 'C 軽量版　エンジン別の見え方',
     '同じGLB・同じ姿勢とカメラ　｜　影を除いて比較'
   );
-  const columns = { Wave: '手をふる', Jump: 'やったね！', Land: '着地', Rear: '背面から' };
+  const columns = life
+    ? { Pet: 'なでなで', HighFiveL: 'ハイタッチ', Nap: 'おひるね', Bravo: '３もん れんぞく' }
+    : { Wave: '手をふる', Jump: 'やったね！', Land: '着地', Rear: '背面から' };
   const rows = [
     ['three', 'Three.js', 'WebGL 2'],
     ['mobile', 'Godot', 'Mobile / Vulkan'],
@@ -89,6 +113,6 @@ export async function renderViews(run) {
       await board.stamp(path(engine, name), x, y, 332);
     }
   }
-  await board.save('godot');
-  await writeFile('qa/godot-views.json', JSON.stringify(report, null, 2) + '\n');
+  await board.save(prefix);
+  await writeFile('qa/' + prefix + '-views.json', JSON.stringify(report, null, 2) + '\n');
 }

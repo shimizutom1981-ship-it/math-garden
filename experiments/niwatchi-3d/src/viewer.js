@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { readCharacter } from './loader.js';
 import { newStage } from './studio.js';
 import { inspect } from './metrics.js';
 import { renderIcons, symbol } from './icons.js';
@@ -34,9 +34,12 @@ let quality =
   navigator.connection?.saveData
     ? 'lite'
     : 'full';
-const variantFor = (id) => (id === 'C' && quality === 'lite' ? 'C-lite' : id);
-const labelFor = (id) => (id === 'C' ? (quality === 'lite' ? 'C 軽量版' : 'C 高精細版') : id);
-const loader = new GLTFLoader();
+const extras = $('#extras');
+if (!playOnly && new URLSearchParams(location.search).get('life') === '1') quality = 'life';
+const variantFor = (id) => (id === 'C' && quality !== 'full' ? 'C-' + quality : id);
+const labelFor = (id) =>
+  id === 'C' ? { full: 'C 高精細版', lite: 'C 軽量版', life: 'C しぐさ版' }[quality] : id;
+const stillVariant = (id) => (variantFor(id) === 'C-life' ? 'C-lite' : variantFor(id));
 const topology = new T.MeshBasicMaterial({
   color: 0x104c59,
   wireframe: true,
@@ -75,7 +78,16 @@ function play(name, at = 0) {
   stage.dataset.motion = name;
   if (!model) return;
   const { mixer, clips } = model;
-  const next = mixer.clipAction(clips.find((c) => c.name === name));
+  const animation = clips.find((c) => c.name === name);
+  // Returning from #play can request the previous pose while C-lite
+  // is still being replaced by the 25-clip model.
+  if (!animation) return;
+  if (!savedView) {
+    const button = $('[data-clip="' + name + '"]');
+    choose('[data-clip]', button);
+    extras.value = button ? '' : name;
+  }
+  const next = mixer.clipAction(animation);
   const old = model.action;
   // No more than two simultaneous actions, even when tapping quickly.
   if (model.fading) model.fading.stop();
@@ -163,11 +175,20 @@ function enable3D(value) {
 }
 function stills(id) {
   if (isGame()) return;
-  $('#still-turn').src = asset('images/turntable-' + variantFor(id) + '.webp');
+  $('#still-turn').src = asset('images/turntable-' + stillVariant(id) + '.webp');
+  const life = variantFor(id) === 'C-life';
   $('#still-poses').src = asset(
-    variantFor(id) === 'C-lite' ? 'images/actions-C-lite.webp' : 'images/actions.webp'
+    life
+      ? 'images/life-poses.webp'
+      : variantFor(id) === 'C-lite'
+        ? 'images/actions-C-lite.webp'
+        : 'images/actions.webp'
   );
-  $('.archive summary').textContent = (id === 'C' ? labelFor(id) : 'C 高精細版') + 'のしぐさを9種類見る';
+  const label = life
+    ? 'C しぐさ版の代表的な12場面'
+    : (id === 'C' ? labelFor(id) : 'C 高精細版') + 'のしぐさを9種類';
+  $('#still-poses').alt = label;
+  $('.archive summary').textContent = label + '見る';
 }
 
 function fallback(message) {
@@ -204,7 +225,8 @@ async function load(id, restoredTime) {
   stage.dataset.variant = '';
   choose('[data-quality]', id === 'C' ? $('[data-quality=' + quality + ']') : null);
   choose('.choice', $('[data-design="' + id + '"]'));
-  poster.src = asset('images/' + variant + '.webp');
+  extras.disabled = true;
+  poster.src = asset('images/' + stillVariant(id) + '.webp');
   const save = $('#save');
   save.setAttribute('aria-label', labelFor(id) + ' のGLBを保存');
   save.download = file.split('/').at(-1);
@@ -226,13 +248,21 @@ async function load(id, restoredTime) {
     if (signal.aborted) return;
     download = URL.createObjectURL(new Blob([data], { type: 'model/gltf-binary' }));
     save.href = download;
-    const { scene: root, animations: clips } = await loader.parseAsync(data, '');
+    const { scene: root, animations: clips } = await readCharacter(data, Boolean(globalThis.niwatchiFiles));
     if (signal.aborted) {
       dispose(root);
       return;
     }
     const stats = inspect(root, clips);
     modelInfo(id, stats, data.byteLength);
+    const life = variant === 'C-life';
+    extras.hidden = !life;
+    extras.disabled = !life;
+    $('.action-head h2').hidden = life;
+    if (!clips.some((c) => c.name === clip)) {
+      clip = 'Idle';
+      restoredTime = 0;
+    }
     const resume = savedView
       ? paused
         ? (poses[clip] ?? 0)
@@ -246,6 +276,7 @@ async function load(id, restoredTime) {
       clips,
       mixer: new T.AnimationMixer(root),
       bounce: root.getObjectByName('Bounce'),
+      feet: ['FootR', 'FootL'].map((name) => root.getObjectByName(name)),
     };
     studio.scene.add(root);
     setWire(wire);
@@ -277,7 +308,7 @@ function resize() {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
   if (!w || !h) return;
-  const lite = model?.variant === 'C-lite';
+  const lite = ['C-lite', 'C-life'].includes(model?.variant);
   const ratio = Math.min(devicePixelRatio, lite ? 1.5 : 2, (lite ? 960 : 1600) / Math.max(w, h));
   studio.renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
   dirty = true;
@@ -296,11 +327,20 @@ function draw(dt) {
     model.fading = null;
   }
   const phase = Math.sin((Math.PI * model.action.time) / model.action.getClip().duration) ** 2;
-  const flying = clip === 'Jump' ? phase : 0;
-  const wave = clip === 'Wave' ? Math.min(1, phase * 2.2) : 0;
   const lift = clamp(model.bounce.position.y / 106, 0, 1);
+  const life = model.variant === 'C-life';
+  const flying = clip === 'Jump' ? phase : life ? lift : 0;
+  const wave = clip === 'Wave' ? Math.min(1, phase * 2.2) : 0;
+  const travel = life ? model.root.children[0].position.z : 0;
+  studio.ground.position.z = travel;
   studio.ground.children.forEach((p, i) => {
     p.material.opacity = [0.38, 0.48, 0.48, 0.16][i] * (1 - 0.68 * lift);
+    if (i === 1 || i === 2) {
+      const foot = model.feet[i - 1];
+      p.position.z = life ? foot.position.z * 0.002 + 0.017 : 0.057;
+      p.position.x = life ? foot.position.x * 0.002 : i === 1 ? -0.13 : 0.13;
+      if (life) p.material.opacity *= 1 - 0.75 * clamp(foot.position.y / 21, 0, 1);
+    }
   });
   const { yaw, pitch, zoom } = view;
   const aspect = canvas.width / canvas.height;
@@ -313,7 +353,9 @@ function draw(dt) {
   );
   // Centre on the face as the user zooms in. At high elevations the model
   // projects lower, so keep the leaf tips and feet inside the turntable.
-  const cx = (64 - 37 * wave - 26 * flying - 70 * focus) * Math.cos((yaw * Math.PI) / 180);
+  const cx =
+    (64 - 37 * wave - 26 * flying - 70 * focus) * Math.cos((yaw * Math.PI) / 180) -
+    500 * travel * Math.sin((yaw * Math.PI) / 180);
   const cy =
     (savedView ? 298 : comparing ? 300 : narrow ? clamp(canvas.clientHeight * 0.75 + 5, 258, 283) : 267) +
     60 * flying +
@@ -446,6 +488,11 @@ for (const el of all('[data-quality]'))
     quality = el.dataset.quality;
     chooseModel('C');
   };
+extras.onchange = () => {
+  if (!extras.value || model?.variant !== 'C-life') return;
+  setPause(false);
+  play(extras.value);
+};
 for (const el of all('[data-clip]'))
   el.onclick = () => {
     choose('[data-clip]', el);

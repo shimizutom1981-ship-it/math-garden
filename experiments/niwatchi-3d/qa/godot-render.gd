@@ -1,4 +1,4 @@
-# Render actual imported C-lite poses to a transparent RGBA Viewport.
+# Render actual imported poses to a transparent RGBA Viewport.
 # No editor import cache, baked pictures, replacement materials or shaders.
 extends SceneTree
 
@@ -14,7 +14,7 @@ func sun(rig, position, energy, tint):
 
 func capture():
     var base = OS.get_cmdline_user_args()[0]
-    var output = base.path_join(".work/godot-views")
+    var output = base.path_join(OS.get_cmdline_user_args()[3])
     var shots = JSON.parse_string(FileAccess.get_file_as_string(output.path_join("shots.json")))
     var method = RenderingServer.get_current_rendering_method()
     if method != OS.get_cmdline_user_args()[1]:
@@ -47,7 +47,7 @@ func capture():
     sun(rig, Vector3(3.7,2.8,-5.5), 1.28, "ffeabf")
     var doc = GLTFDocument.new()
     var state = GLTFState.new()
-    if doc.append_from_file(base.path_join("models/niwatchi-C-lite.glb"),state) != OK:
+    if doc.append_from_file(base.path_join("models/niwatchi-"+OS.get_cmdline_user_args()[2]+".glb"),state) != OK:
         push_error("GLB import failed")
         quit(1)
         return
