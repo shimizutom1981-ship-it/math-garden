@@ -16,7 +16,7 @@
 .fl-entry{margin:9px 0 10px}
 .fl-entry>div,.fl-shop nav,.fl-actions,.fl-shop header,.fl-funds,.fl-quick,.fl-pager,.fl-label,.fl-dresser,.fl-chooser{display:flex;align-items:center;justify-content:space-between;gap:7px}
 .fl-entry>div button,.fl-shop nav button,.fl-quick button,.fl-actions button{flex:1}
-.fl-entry>div .fl-btn{padding:6px;gap:4px;font-size:14px;white-space:nowrap;min-height:46px;background:#fffaf0;border-color:#ead8b3}
+.fl-entry>div .fl-btn{flex-wrap:wrap;padding:6px;gap:4px;font-size:14px;white-space:nowrap;min-height:46px;background:#fffaf0;border-color:#ead8b3}
 .fl-entry>div .fl-btn:first-child{flex:1.28}
 .fl-entry>div .fl-btn:last-child{background:#fef0ea;border-color:#eecfc2}
 .fl-entry>div .fl-btn .fl-art{width:32px;height:30px}
@@ -27,7 +27,7 @@
 .fl-goal>span{flex:1;min-width:0}
 .fl-goal b{color:#95480b}
 .fl-goal progress{display:block;margin:3px 0;width:100%;height:10px;accent-color:#288557}
-.fl-shop header{margin:0 0 10px;gap:4px;padding:0;border:none}
+.fl-shop header{flex-wrap:wrap;margin:0 0 10px;gap:4px;padding:0;border:none}
 .fl-shop nav{padding:5px;border-radius:18px;background:var(--light);gap:4px}
 .fl-shop nav .fl-btn{white-space:nowrap;background:transparent;border:0;padding:7px 5px}
 .fl-coins,.fl-label>span,.fl-mark,.fl-rank{display:inline-flex;align-items:center;justify-content:center;gap:3px}

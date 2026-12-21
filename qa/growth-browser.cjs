@@ -98,6 +98,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     // Exercise a representative long answer on every keyboard at 320 x 568.
     const layout=await p.evaluate(()=>{
       window.prepareEntry=id=>{
+        // Each keyboard gets a fresh book with the same synthetic visit number.
+        // Drop just the previous example's per-question payment cursor.
+        delete game().bloom.run;
         const M=LearningPath,{k,g}=M.byId[id];
         const b=person().learningPath=M.create({[k]:g,mode:'five'});
         b.visits=k==='j'?0:1;b.session=M.schedule(b.visits,true);b.slot=b.session.indexOf(k);

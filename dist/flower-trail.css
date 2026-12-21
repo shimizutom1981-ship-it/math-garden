@@ -123,3 +123,14 @@
  .mb-end .mb-bouquet{padding:4px 6px;max-width:310px}
  .mb-end .path-bunch{margin-block:4px}
 }
+
+/* Room for an illustrated two-line question and the numeric keyboard on a
+   short phone, keeping the drawing and the 44px targets at full size. */
+@media(max-height:620px) and (orientation:portrait){
+ .wrap:has(.ft-quiz){padding-top:0}
+ .wrap:has(.ft-quiz)>header{padding-bottom:0}
+ .mb-page:has(>.ft-quiz){margin-top:2px}
+ .ft-quiz+.mb-lesson:has(.path-pad){padding-top:4px;margin-top:3px}
+ .ft-quiz+.mb-lesson:has(.path-pad) .mb-visual{padding-block:2px;margin-bottom:5px}
+ .ft-quiz+.mb-lesson .path-pad{margin-top:5px}
+}
