@@ -10,7 +10,3 @@ const juniorEnglishBuild=buildAdvancedEnglish;
 buildAdvancedEnglish=function(e,item,meta){const result=juniorEnglishBuild(e,item,meta);if(meta.skill.id.startsWith('junior_')){e.answerAudio=e.extensionQuestion.answerAudio;document.querySelector('.board')?.classList.add('language-depth-board')}return result};
 const juniorEnglishRender=renderCurriculumEnglish;
 renderCurriculumEnglish=function(e,title,context,mode,audioText){if(e.extensionQuestion?.id?.startsWith('junior-')&&['grammar','reading'].includes(e.extensionQuestion.mode)){e.readingAlternative=true;mode='読んで考えてえらぼう'}return juniorEnglishRender(e,title,context,mode,audioText)};
-const juniorEnglishNext=englishNext;
-englishNext=function(){if(englishSession?.extensionQuestion?.id?.startsWith('junior-')&&'speechSynthesis'in window)speechSynthesis.cancel();return juniorEnglishNext()};
-const juniorLeaveQuiz=leaveQuizScreen;
-leaveQuizScreen=function(){if(englishSession?.extensionQuestion?.id?.startsWith('junior-')&&'speechSynthesis'in window)speechSynthesis.cancel();return juniorLeaveQuiz()};

@@ -241,7 +241,7 @@
     data=next;
     try{
       if(typeof stopMusic==='function')stopMusic();
-      if('speechSynthesis'in root)speechSynthesis.cancel();
+      root.GardenSpeech?.stop();
       refresh();parents();
     }catch(error){
       // A malformed optional legacy field may only be noticed while rendering.

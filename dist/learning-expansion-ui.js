@@ -20,13 +20,13 @@
   if(view==='quiz'&&q?.learningExpansion&&session&&!session.done){
    // Read source text, not the answer. Keep audio-free practice fully usable.
    const text=(q.passage?q.passage+'。':'')+q.text;
-   speak(text.replace(/mL/g,'ミリリットル').replace(/dL/g,'デシリットル').replace(/L/g,'リットル').replace(/kg/g,'キログラム').replace(/g/g,'グラム'));return;
+   speak(text,{role:'question'});return;
   }
   previousSpeech();
  };
  const previousHint=showHint;
- showHint=function(){
-  previousHint();
+ showHint=function(event){
+  previousHint(event);
   if(view!=='quiz'||!q?.learningExpansion||!session||session.done)return;
   for(const key of q.evidenceKeys||[])document.querySelectorAll('[data-evidence="'+key+'"]').forEach(el=>el.classList.add('lesson-evidence'));
  };

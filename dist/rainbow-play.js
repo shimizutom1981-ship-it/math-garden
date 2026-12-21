@@ -47,12 +47,12 @@ const RainbowPlay = (() => {
     const answer=item.answers[0];
     const guess=item.answers[[1,4,5].includes(n%7)?0:rand(1,2)];
     const choices=ThinkingContent.shuffle(item.answers);
-    return {...item,answer,guess,choices,fix:false};
+    return {...item,level,answer,guess,choices,fix:false};
   }
   function teacher(kind) {
     return {
       id:'teacher',title:'きみが せんせい',create:(level,n)=>newLesson(kind,level,n),
-      tell:s=>s.label+'。'+s.clue+' にわっちは、'+s.guess+' だと おもうよ。'+(s.fix?'こたえを おしえて！':'あってるかな？'),
+      tell:s=>(kind===1&&!s.level?'絵を見てね。':s.label+'。')+s.clue+(s.fix?'どれかな？':'にわっちの答えは、合っているかな？'),
       render(s){
         const btn=(a,v)=>'<button data-play="'+a+'">'+v+'</button>';
         const content=s.fix?s.choices.map((v,i)=>btn('fix'+i,v)).join(''):btn('yes','○ あってる')+btn('no','ちがうよ');
@@ -64,7 +64,7 @@ const RainbowPlay = (() => {
           <div class="rw-options">${s.solved?'':content}</div>
         </div>`;
       },
-      hint:s=>s.help,
+      hint:s=>kind===1&&!s.level?'絵の名前を、ゆっくり言ってみよう。':s.help,
       act(s,a){
         const right=s.answer===s.guess;
         if(s.solved)return;
@@ -112,14 +112,34 @@ const RainbowPlay = (() => {
       <div class="rw-message ${won?'rw-won':''}" role="status">${won?'★ ':''}${esc(message)}</div>
       <div class="rw-bar">${data.sound&&!data.noListening&&'speechSynthesis'in window?'<button data-rw="hear">きく</button>':''}${actions}</div>`;
   }
+  // A visual worked example may include the solution. Offer the strategy first.
+  const tips={
+    cake:'一人分を、人数分並べてみよう。',shop:'大きいお金から、一枚ずつ考えよう。',
+    pizza:'ピザをいくつに分けたかな？ そのうちの何切れかな？',
+    cooking:'レシピの順番と、今のパフェを見比べよう。',
+    potion:'一回でどれだけ増えるかな？ 目盛りを見てみよう。',
+    train:'短い針と長い針を、順に見てみよう。',fishing:'魚の色と模様を、よく見てね。',
+    house:['角の数に注目してみよう。','同じ数ずつ、まっすぐ並べてみよう。'],
+    detective:'手がかりを一つずつ、確かめよう。',
+    vet:['体のどこを診てほしいのかな？','先に聞こえたところから、順に診てあげよう。']
+  };
+  function playTip(game,s,kind){
+    if(kind===2)return '絵の名前を、英語で言うとどうなるかな？';
+    const tip=tips[game.id];
+    return (Array.isArray(tip)?tip[s.level]:tip)||game.hint(s);
+  }
   function act(key,value,w){
     const {s,index,kind,level,slot,game,won}=current;
+    if(['retry','again','level'].includes(key))globalThis.GardenSpeech?.stop();
+    const result=()=>kind>=0?'教えてくれて、ありがとう！':game.id==='vet'?'診てくれて、ありがとう！':current.message;
     switch(key){
       case 'retry': current.s=JSON.parse(current.initial);current.message='';break;
       case 'again': if(won)start(index,kind,w,level);break;
       case 'level': if(level!==value)start(index,kind,w,value);break;
-      case 'help': current.message=game.hint(s);speak(current.message);break;
-      case 'hear': speak(won?current.message:game.tell(s));return;
+      case 'help':
+        current.message=game.hint(s);
+        speak(playTip(game,s,kind),{role:'hint'});break;
+      case 'hear': speak(won?result():game.tell(s),{role:won?'right':'question'});return;
       case 'play': {
         if(won)return;
         const outcome=game.act(s,value);
@@ -129,7 +149,7 @@ const RainbowPlay = (() => {
           w.rounds[slot][level]++;
           if(kind>=0)w.lessons++;
           else w.badges|=1<<index;
-          speak(current.message);
+          speak(result(),{role:'right'});
         }
         break;
       }

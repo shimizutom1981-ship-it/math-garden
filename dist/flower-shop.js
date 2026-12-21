@@ -49,7 +49,6 @@
   function open(tab='shop',place=0,id=''){
     if(!['home','pet','flower','month'].includes(view))return;
     owner=person();
-    root.speechSynthesis?.cancel();
     leaveQuizScreen();session=null;view='flower';
     NiwatchiLife.state();
     reset(tab,Math.max(0,Math.min(place,NiwatchiLife.capacity()-1)));

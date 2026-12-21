@@ -7,12 +7,12 @@
   const D=FlowerTrail,L=FlowerRewards;
   const names={m:'算数',j:'国語',e:'英語',s:'理科',g:'社会'};
   const bands=['入門（就学前）','小1','小2','小3','小4','小5','小6'];
-  const voiceOn=()=>data.sound&&!data.noListening&&'speechSynthesis' in window;
-  const quiet=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
+  const N=Niwatchi,S=GardenSpeech,quiet=S.stop;
+  const voiceOn=()=>data.sound&&!data.noListening&&S.available();
   const button=(action,label,cls='mb-main',attrs='')=>'<button type="button" data-month="'+action+'" class="'+cls+'" '+attrs+'>'+label+'</button>';
   const clock=()=>Date.now();
   const P=GardenPace,timer=P.timer(clock),studioArt=GardenStudioArt;
-  let owner,say='',voice='',currentRoot,renderNumber=0;
+  let owner,spoken,reviewPart,currentRoot,renderNumber=0;
   const book=()=>person().learningPath;
   const validBook=()=>{const b=M.migrate(person());return M.valid(b)?b:null};
   const blossom=(visit)=>RainbowWorld.flowers[visit%4];
@@ -101,7 +101,7 @@
   function openPage(html){
     timer.stop();
     owner=person();view='month';session=null;englishSession=null;practiceContinuation=null;
-    cancelAutoNext();timingStop();leaveQuizScreen();quiet();
+    cancelAutoNext();timingStop();leaveQuizScreen();
     app.innerHTML='<section class="mb-page">'+html+'</section>';
     currentRoot=app.querySelector('.mb-page');renderNumber++;
     window.scrollTo?.(0,0);
@@ -118,9 +118,8 @@
       app.replaceChildren(root);currentRoot=root;renderNumber++;gardenPage=null;
       window.scrollTo?.(0,top);opener.focus({preventScroll:true});
     }});
-  function speakStep(){
-    if(!voiceOn())return;
-    if(voice)englishSay(voice);else if(say)speak(say);
+  function speakStep(intro){
+    if(voiceOn())N.read(spoken,intro);
   }
   function counting(task,state,showAll=false,help=false,action='count'){
     return '<div class="mb-counts">'+task.touch.map(([icon,n],row)=>{
@@ -145,7 +144,7 @@
     el.classList.add('marked');el.classList.remove('point');el.disabled=true;
     el.querySelector('b').textContent=n;
     el.setAttribute('aria-label',el.querySelector('span').textContent+'、'+n+'ばんめ');
-    if(voiceOn())speak(japaneseNumber(n));
+    if(voiceOn())speak(japaneseNumber(n),{role:'count'});
     if(b.current.q?.help)el.parentElement.querySelector('.mb-object:not(:disabled)')?.classList.add('point');
     if(b.current.phase==='guide'&&!currentRoot.querySelector('.mb-object:not(:disabled)')){
       currentRoot.querySelector('[data-month="next"]').textContent='たしかめる ▶';
@@ -200,14 +199,14 @@
           'data-i="'+i+'" '+(right||miss||ruledOut?'disabled':''));
       }).join('')+'</div>';
   }
-  function showLesson(receipt){
+  function showLesson(intro,receipt){
     const b=book(),c=b.current,p=M.progress(b),id=c.q?.id||c.id;
     const lesson=T[id],preview=c.phase==='guide'||c.phase==='reveal';
     const section=c.support&&(preview||id===c.bridge)?'にわっちと いっしょに':preview?'にわっちの おてほん':c.q.review?'おもいだそう':G.isNew(id,c.q.index)?'べつの もんだいに ちょうせん':c.mixed?'おさらい':'やってみよう';
     let html='<div class="mb-top">'+back()+'<span>'+(p.visit+1)+'かいめ<span class="ft-session"> ・ '+(p.slot+1)+' / '+p.subjects.length+' レッスン</span></span></div>'+D.bar(b,'quiz',receipt)+
       '<article class="mb-lesson"><div class="mb-meta"><i>'+ico[c.kind]+'</i><span>'+M.labels[c.kind]+'　'+lesson.title+'</span></div>';
     let actions='',feedback='';
-    say='';voice='';
+    spoken=null;
     const audio=voiceOn()?button('listen','🔊 きく','mb-soft'):'';
     html+=receipt?D.gain(receipt):'<div class="mb-section">'+(preview?'<div class="mb-teacher">'+petArt(FRIENDS[0],false)+'</div>':'')+section+'</div>';
     if(preview){
@@ -224,10 +223,10 @@
         const ch=(G.plain(guide.art).match(/「([^」]+)」/)?.[1]||G.plain(guide.art)).match(/\p{Script=Han}/u)?.[0];
         if(ch&&GardenInk.letter(ch))actions+=studioArt.launch('write','✎ 「'+ch+'」を かく',ch);
       }
-      say=reveal?(guide.answer?'「'+guide.answer+'」。':'')+guide.why:guide.spoken||guide.lead;
+      spoken=N.model(id,guide,reveal,c.tutor);
       if(c.kind==='e'){
         const example=guide.voice||(!c.tutor?lesson.make(0).voice:'');
-        if(!reveal)voice=example;
+        if(!reveal&&example)spoken=N.english(example);
         else if(example&&voiceOn())actions+=button('model','英語をきく','mb-soft');
       }
     }else{
@@ -248,7 +247,7 @@
         (q.help&&!right?'<div class="tutor-hint" role="status">'+help.art+esc(GardenAnswers.label(help.hint))+'</div>':'')+'</div>';
       if(mini)html+=miniLesson(q,t);
       if(mini&&q.probe.open){
-        say=mini.text;
+        spoken=N.phrase(id,q.probe.results.length>q.probe.at?mini.why:mini.text);
       }else if(q.input&&!right&&!q.help){
         html+=entryPad(q,t);
       }else if(soundChoices){
@@ -272,14 +271,10 @@
         actions=button('hint',['ヒント','もうすこし','こたえを みる'][help.level],'mb-soft');
       }
       feedback=GardenAnswers.label(feedback);
-      say=right?feedback:q.help?GardenAnswers.label(help.hint):
-        (t.art.includes('mb-text')&&!G.kanji(id)?G.plain(t.art)+'。':'')+t.text;
-      if(mini&&q.probe.open)say=q.probe.results.length>q.probe.at?mini.why:mini.text;
-      if(!right&&!q.help){
-        voice=t.voice;
-        if(t.jpSound)say=t.jpSound+'。'+t.text;
-        if(t.touch)say+=' えを さわって かぞえてみよう。';
-      }
+      if(!spoken)spoken=right?N.explanation(id,t,t.why||help.explain):
+        q.help?N.clue(id,t,help,q):N.question(id,t);
+      if(q.review&&!q.help)intro='review';
+      if(t.touch&&intro==='hint')intro=null;
       if(t.voice&&voiceOn()&&(q.help||right))actions+=button('model','英語をきく','mb-soft');
     }
     html+=(feedback?'<div class="mb-feedback" role="status">'+esc(feedback)+'</div>':'')+'<div class="mb-actions">'+audio+actions+'</div></article>';
@@ -291,7 +286,7 @@
       if(input)input.value=c.q.draft||'';
       guardRetry(c.q);
     }
-    if(!c.q||c.phase!=='right')speakStep();
+    if(c.phase!=='right')speakStep(intro);
   }
   function begin(){
     const b=validBook();
@@ -313,7 +308,7 @@
     const activity=UnitCatalog.suggestion(b,completed(),person().activityGrade);
     if(!activity)return '';
     return '<aside class="unit-nudge"><b>🌱 おうちの人と やってみる？</b><div>'+esc(activity.prompt)+
-      '</div><small>やっても おやすみでも いいよ。</small>'+(voiceOn()?button('family-voice','🔊 きく','mb-soft'):'')+'</aside>';
+      '</div><small>やっても おやすみでも いいよ。</small>'+(voiceOn()?button('family-voice','🔊 きく','mb-soft','data-activity="'+esc(activity.id)+'"'):'')+'</aside>';
   }
   function completed(){
     const flags=person().unitActivities;
@@ -388,6 +383,7 @@
   });
   function finishStep(result,task,q){
     const b=book(),v=result.visit,receipt=result.receipt;
+    reviewPart=N.explanation(q.id,task,G.reason(q.id,task,q.index));
     const review=task.applied||q.help||task.solution?
       '<details class="tutor-review"'+(q.help||task.applied||task.solution?' open':'')+'><summary>さいごの もんだい　✓ '+esc(GardenAnswers.label(task.answer))+'</summary>'+
       '<p>'+esc(task.text)+'</p><div class="mb-visual">'+task.art+'</div><p>'+esc(G.reason(q.id,task,q.index))+'</p>'+
@@ -398,7 +394,8 @@
         title(p.slot===1?'おみずを あげたよ！':'おひさまが でたよ！')+
         '<p>あと '+(p.subjects.length-p.slot)+'つで '+blossom(v-1)+'が さくよ</p>'+
         D.bar(b,'between',receipt)+D.gain(receipt)+review+button('start','つぎは '+M.labels[l.kind]+' →')+pace.after(b,result)+growth.gained(b,result.grown)+'</article>'+back());
-      if(voiceOn())speak('あと '+(p.subjects.length-p.slot)+'つ。つぎは '+M.labels[l.kind]+'！');
+      if(result.advanced)S.reaction('advance');
+      else if(voiceOn())speak('あと'+(p.subjects.length-p.slot)+'つだね。次は'+names[l.kind]+'だよ。');
       return;
     }
     const name=blossom(v-1),line=name+'が さいたよ！';
@@ -412,9 +409,9 @@
       '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋'+receipt.coins+'</span><span>＋'+receipt.xp+' XP</span></p>'+
       (receipt.level?'<b>にわっちが Lv.'+receipt.level+' に なったよ！</b>':'')+
       D.endButtons(button)+review+next+FlowerShop.goal()+growth.examInvite(b)+growth.gained(b,result.grown)+pace.after(b,result)+familyCard(b)+'</article>');
-    const family=currentRoot?.querySelector('.unit-nudge div')?.textContent;
-    if(voiceOn())speak((result.milestone?v+'かい できたよ！ ':'')+line+' にわで みてみよう！'+
-      (family?' おうちのひとと やってみる？ '+family+' おやすみでも いいよ。':''));
+    if(result.advanced)S.reaction('advance');
+    else if(result.milestone)S.reaction('bouquet');
+    else S.reaction(v%3===0?'bloom':'finish',N.grade(q.id));
   }
   app.addEventListener('keydown',e=>{
     if(e.target.id==='path-answer'&&e.key==='Enter'&&!e.isComposing){
@@ -472,8 +469,12 @@
     if(a==='home')return home();
     if(a==='start')return begin();
     const b=validBook();if(!b)return;
-    if(a==='review-voice'&&voiceOn())return speak(currentRoot.querySelector('.tutor-review p:last-of-type').textContent);
-    if(a==='family-voice'&&voiceOn())return speak(currentRoot.querySelector('.unit-nudge div').textContent);
+    if(a==='review-voice'&&voiceOn())return N.read(reviewPart);
+    if(a==='family-voice'&&voiceOn()){
+      const activity=UnitCatalog.activities.find(item=>item.id===el.dataset.activity);
+      if(activity)N.read(NiwatchiScenes.family(activity));
+      return;
+    }
     const c=b.current;if(!c)return;
     if(a==='script'){
       currentRoot.querySelector('.mb-lesson').classList.add('unit-transcript');
@@ -483,6 +484,8 @@
       const choice=M.question(b).choices[Number(el.dataset.option)];
       return c.kind==='e'?englishSay(choice):speak(choice.split(' ').at(-1));
     }
+    // Explicitly asking for the explanation keeps it on screen until Next.
+    if(c.phase==='right'&&(a==='listen'||a==='model'))renderNumber++;
     if(a==='listen')return speakStep();
     if(a==='model'&&voiceOn()){
       const sample=c.q?M.question(b).voice:c.tutor?G.guide(c.id).voice:T[c.id].make(0).voice;
@@ -507,7 +510,7 @@
     }
     if(a==='hint'&&c.phase==='ask'){
       const q=c.q;q.hintLevel=q.help?Math.min(3,(q.hintLevel||1)+1):1;
-      q.help=true;save();return showLesson();
+      q.help=true;save();return showLesson(q.hintLevel<3?'hint':null);
     }
     if(a==='next'&&c.phase!=='ask'){M.next(b);save();return showLesson()}
     if(!['answer','check'].includes(a)||c.phase!=='ask')return;
@@ -522,7 +525,8 @@
       c.q.hintLevel=c.q.wrong.length>1?3:Math.max(1,c.q.hintLevel||0);
     }
     const q=c.q;
-    const result=success&&M.conclude(b,date);
+    const level=b.levels[c.kind],result=success&&M.conclude(b,date);
+    if(result)result.advanced=b.levels[c.kind]>level;
     if(result?.end)result.extra=P.finishVisit(b,date);
     let receipt;
     if(success){
@@ -539,20 +543,23 @@
       return;
     }
     if(result)return finishStep(result,task,q);
-    showLesson(receipt);
+    showLesson(success?null:'retry',receipt);
+    const fast=success&&!task.applied&&(!q.help||task.touch);
+    if(success)S.reaction(N.right(q,fast),N.grade(q.id));
     // The same button remains available to proceed manually. Ignore stale callbacks.
-    if(success&&!task.applied&&(!q.help||task.touch)){
+    if(fast){
       const token=renderNumber;
       setTimeout(()=>{
         if(!document.hidden&&view==='month'&&b===book()&&token===renderNumber&&c.phase==='right'){
           M.next(b);save();showLesson();
         }
-      },task.solution?3300:1100);
+      },task.solution?3300:q.wrong.length?1600:1100);
     }
   });
   const priorRefresh=refresh;
   refresh=function(){
     priorRefresh();
+    if(view==='parent')GardenVoiceSettings.refresh();
     if(studio.live())return studio.refresh();
     if(classroom.live())return classroom.refresh();
     if(view==='month'&&person()===owner&&currentRoot?.querySelector('.pace-quiz')&&validBook()?.pace?.run)return pace.play(book(),false);
@@ -591,7 +598,7 @@
       opt('auto','算数か国語が小3から自動で開始',b.mode)+opt('five','今から含める',b.mode)+opt('three','お休みする',b.mode)+'</select></label>'+
       button('settings','この設定を保存')+
       '<p>月20回ほどで約1か月分を想定しています。実際の進みは理解度で変わります。学年は収録教材の目安で、学校の全範囲や学力を認定するものではありません。従来の5問練習の設定とは別です。</p></details>'+
-      '<p id="mb-status" role="status"></p>'+D.parentsPanel(game())+GardenFilePanel.html()+growth.panel(b)+
+      '<p id="mb-status" role="status"></p>'+GardenVoiceSettings.html()+D.parentsPanel(game())+GardenFilePanel.html()+growth.panel(b)+
       '<details><summary>テーマごとの確認状況</summary>'+
       '<p>7日間のレポートは、各テーマで直近5問までの解き方を参考にします。解き直しが続いた場合や未解決の手がかりがあれば「要復習」。直近3問以上で自力正解が8割以上、または後日の復習に正解し、最後の問題も自力で解ければ「順調」。庭で花が咲き、後日の自力正解が3段階以上進んで、直近の問題がすべて自力正解なら「定着の兆し」です。それ以外は「練習中」とします。</p>'+
       '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて確認した学年に戻した場合も、別の日に復習してから次へ進みます。計算、かな・漢字の読み、英単語のつづりなどは、慣れると少しずつ自分で入力します。これらのテーマは別々の日に2回以上、自力で入力できてから確認済みにします。英語のお手本を写した解答は練習として記録します。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+
@@ -611,6 +618,7 @@
       const back=app.querySelector('[onclick="home()"]');
       if(back)report.prepend(back);
       GardenFilePanel.bind(report);
+      GardenVoiceSettings.bind(report);
       window.scrollTo?.(0,0);
     }
   };

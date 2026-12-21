@@ -79,7 +79,7 @@
   home=function(){
     baseHome();
     owner=person();screen='home';patCount=0;
-    if('speechSynthesis' in window)speechSynthesis.cancel();
+    GardenSpeech.stop();
     const w=owner.rainbow=W.read(owner.rainbow), c=learningCycle(),d=new Date();
     W.hatch(w,c);
     wasAway=!!w.visit && Date.parse(todayKey())-Date.parse(w.visit)>=2*86400000;
@@ -219,8 +219,9 @@
     }
   }
   function pat(){
-    const lines=['なでなで、だいすき！','えへへ、おはなを あたまに のせちゃった。','つぎは きみが せんせいに なってね。','くすぐったいよー！'];
-    const line=person().name+'、'+lines[patCount++%lines.length];
+    const words=NiwatchiLines.pick(person(),'pet');
+    const line=person().name+'、'+words;
+    patCount++;
     app.querySelector('.rw-bubble').textContent=line;
     const el=app.querySelector('.rw-hero');
     el.classList.remove('sleepy','returning');
@@ -233,7 +234,7 @@
         {transform:'rotateY(360deg)'}
       ],{duration:790,easing:'ease-in-out'});
     }
-    speak(line);
+    speak(words,{role:'pet',clip:true});
   }
   function startSet(c){
     if(c.pending){openTileReward();return;}
@@ -260,7 +261,6 @@
     }
     if(['map','plot','book','friend','event','town','teacher','game'].includes(key)){
       if(key==='friend'&&!w.book[i])return;
-      if('speechSynthesis' in window)speechSynthesis.cancel();
       leaveQuizScreen();session=null;englishSession=null;practiceContinuation=null;
       fresh=screen!==key;
       screen=key;view='rainbow';selection=null;

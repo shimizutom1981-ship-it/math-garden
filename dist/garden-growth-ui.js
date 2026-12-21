@@ -161,11 +161,12 @@
       shown=clock();
       if(!right&&!q.help)listen(x);
     }
-    function listen(x){
+    function listen(x,intro){
       if(!voiceOn())return;
-      const t=H.question(x);
-      if(t.voice)return englishSay(t.voice);
-      speak((t.jpSound?t.jpSound+'。':t.art.includes('mb-text')&&!G.kanji(x.q.id)?G.plain(t.art)+'。':'')+t.text);
+      const t=H.question(x),q=x.q,id=q.id;
+      const part=x.phase==='answer'?Niwatchi.explanation(id,t,G.reason(id,t,q.index)):
+        q.help?Niwatchi.clue(id,t,G.support(id,t,{...q,wrong:[]}),q):Niwatchi.question(id,t);
+      Niwatchi.read(part,intro);
     }
     function panel(b){
       const settings=Object.entries(b.starts||{}).map(([key,g])=>{
@@ -203,7 +204,7 @@
         input.dispatchEvent(new Event('input',{bubbles:true}));return;
       }
       if(a==='hint'&&x.type==='exam'&&x.phase==='ask'){
-        x.q.help=true;save();return trip(b);
+        x.q.help=true;save();trip(b);return listen(x,'hint');
       }
       if(a==='count'&&x.phase==='ask')return tapObject({current:{...x,tutor:1}},el);
       if(a==='use'||a==='discard'){
@@ -221,6 +222,11 @@
         if(!H.answer(b,value,clock()-shown>=450))return;
       }else return;
       save();trip(b);
+      if(x.phase==='result')GardenSpeech.reaction('adventure');
+      else if(x.phase==='answer'){
+        if(x.q.correct)GardenSpeech.reaction('right',Niwatchi.grade(x.q.id));
+        else listen(x);
+      }
     }
     return {invite,click,panel,examInvite,gained};
   };

@@ -426,3 +426,18 @@ button.gro-quiet{text-decoration:underline;text-underline-offset:4px}
 
 /* Different situations for the same skill. */
 .case-kind{width:fit-content;max-width:100%;margin:4px auto 2px;padding:4px 12px;background:#e3f4ec;color:#29664d;border-radius:14px;font-size:14px;font-weight:800;overflow-wrap:anywhere}
+
+.mb-report .voice-settings{border-block:1px solid #dbe6d6;scroll-margin-top:12px}
+.voice-settings[open]{padding-bottom:8px}
+.mb-report .voice-settings label{justify-content:flex-start;flex-wrap:nowrap;font-weight:600}
+.mb-report .voice-settings select{flex:1;min-width:0;text-overflow:ellipsis}
+.mb-report .voice-settings input{flex-shrink:0;accent-color:#24664d}
+.voice-settings a{color:#24664d}
+.voice-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mb-report .voice-actions button{flex:1 1 auto;min-height:46px;font-size:15px;padding:10px 14px}
+.voice-actions button:disabled{opacity:.55;cursor:default}
+#voice-status{min-height:1.7em;color:#235b47}
+@media(max-width:500px){
+ .mb-report .voice-settings label:first-of-type{display:block}
+ .mb-report .voice-settings select{width:100%;margin-top:8px}
+}
