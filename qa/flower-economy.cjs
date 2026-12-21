@@ -21,6 +21,9 @@ if(initialOnly){
   FlowerSettings.draw.unseenWeight=2;
 }
 const timepoints=[30,90,180,365];
+// Continue ONLY the economy beyond year one. Reuse the verified annual
+// sequence of rewards until discovery of every ID or 12 years of use.
+const followDays=12*12*20;
 const courses={intro:{m:0,j:0,e:0,mode:'three'},standard:{m:2,j:2,e:2,mode:'three'},
   upper:{m:5,j:5,e:5,s:5,g:5,mode:'five'}};
 const priceTotal=C.items.reduce((s,i)=>s+i.cost,0);
@@ -37,7 +40,7 @@ function rng(seed){
   };
 }
 const calendar=[];
-for(let n=1,active=0;calendar.length<Math.max(240,Math.ceil(priceTotal/lesson.coins));n++){
+for(let n=1,active=0;calendar.length<Math.max(followDays,Math.ceil(priceTotal/lesson.coins));n++){
   const d=new Date(Date.UTC(2027,0,n));
   if(d.getUTCDate()===1)active=0;
   if(d.getUTCDay()!==0&&d.getUTCDay()!==6&&active<20){
@@ -130,15 +133,15 @@ function simulate({timeline,laps,policy,stream,audit}){
     if(!firstUR&&i.rarity==='UR')firstUR=n;
     if(!finish&&known.size===C.items.length)finish=n;
   }
-  for(let turn=0;turn<timeline.length;turn++){
-    const n=turn+1;
-    coins+=timeline[turn];earned+=timeline[turn];
+  for(let turn=0;turn<timeline.length||(!finish&&turn<followDays*laps);turn++){
+    const n=turn+1,deposit=timeline[turn%timeline.length];
+    coins+=deposit;earned+=deposit;
     const pick=L.select(stock,turn,random);
     counts[pick.rarity]++;
     if(!firstURDraw&&pick.rarity==='UR')firstURDraw=n;
     const duplicate=known.has(pick);
     if(audit){
-      reference.coins+=timeline[turn];
+      reference.coins+=deposit;
       reference.bloom.tickets++;
       const receipt=L.draw(reference,other);
       assert.equal(receipt.id,pick.id);assert.equal(receipt.duplicate,duplicate);
@@ -167,7 +170,7 @@ function simulate({timeline,laps,policy,stream,audit}){
       assert.equal(reference.bloom.petals,petals);
       assert.equal(reference.owned.length+reference.room.owned.length-2,known.size);
     }
-    if(n!==days[snapshots.length]*laps)continue;
+    if(snapshots.length===days.length||n!==days[snapshots.length]*laps)continue;
     assert.equal(earned+bonus,coins+spent);
     assert.equal(supply,petals+given);
     const row={coins,earned,total:earned+bonus,bonus,supply,petals,bought,traded,
@@ -175,7 +178,9 @@ function simulate({timeline,laps,policy,stream,audit}){
     for(const t of tiers){row['draw_'+t]=counts[t];row['have_'+t]=stock[t].found.length}
     snapshots.push(row);
   }
-  return snapshots;
+  assert.equal(earned+bonus,coins+spent);
+  assert.equal(supply,petals+given);
+  return {snapshots,finish};
 }
 const pct=(x,total)=>round(100*x/total);
 const round=x=>Math.round(x*100)/100;
@@ -204,7 +209,7 @@ function describe(rows,laps,index){
 }
 const result={seed,people,itemCount:C.items.length,priceTotal,
   dayOne:cheap.filter(i=>i.cost<=lesson.coins).length,dayThree:cheap.filter(i=>i.cost<=lesson.coins*3).length,
-  resale:resale(),courses:{},rows:[]};
+  resale:resale(),courses:{},rows:[],completion:[]};
 console.log('Seed',seed,'people per condition',people,'total price',priceTotal);
 let scenario=0;
 for(const [course,initial] of Object.entries(courses)){
@@ -213,13 +218,24 @@ for(const [course,initial] of Object.entries(courses)){
     result.courses[course+laps]=stats;
     for(const policy of Object.keys(policies)){
       const streams=rng((seed+Math.imul(++scenario,0x9e3779b9))>>>0);
-      const samples=timepoints.map(()=>[]);
+      const samples=timepoints.map(()=>[]),finishes=[];
       for(let n=0;n<people;n++){
         const trial=simulate({timeline,laps,policy,stream:Math.floor(streams()*2**32),audit:n===0});
-        trial.forEach((row,index)=>samples[index].push(row));
+        trial.snapshots.forEach((row,index)=>samples[index].push(row));
+        if(trial.finish)finishes.push(trial.finish);
       }
       const conditions=samples.map((rows,index)=>({seed,people,products:C.items.length,course,laps,policy,...describe(rows,laps,index)}));
       result.rows.push(...conditions);
+      finishes.sort((a,b)=>a-b);
+      // Keep the full population in the denominator even when right-censored.
+      const turnAt=q=>finishes[Math.ceil(people*q)-1];
+      const dayAt=q=>dayOf(turnAt(q),laps)||'';
+      const last=conditions.at(-1);
+      assert.equal(last.completePct,pct(finishes.filter(t=>t<=timeline.length).length,people));
+      if(last.completeDayP50)assert.equal(last.completeDayP50,dayAt(.5));
+      result.completion.push({seed,people,products:C.items.length,course,laps,policy,
+        maxActive:followDays,censored:people-finishes.length,dayP10:dayAt(.1),dayP50:dayAt(.5),dayP90:dayAt(.9),
+        activeP50:turnAt(.5)?Math.ceil(turnAt(.5)/laps):'',visitP50:turnAt(.5)||''});
       console.log(course,laps,policy,conditions.map(r=>r.pctP50+'% ('+r.completePct+'%)').join(' / '));
     }
   }
@@ -227,6 +243,8 @@ for(const [course,initial] of Object.entries(courses)){
 assert.equal(result.rows.length,144);
 if(out){
   fs.writeFileSync(out+'.json',JSON.stringify(result,null,2)+'\n');
-  const keys=Object.keys(result.rows[0]);
-  fs.writeFileSync(out+'.csv',[keys.join(','),...result.rows.map(row=>keys.map(k=>row[k]).join(','))].join('\n')+'\n');
+  for(const [suffix,list] of [['',result.rows],['-completion',result.completion]]){
+    const keys=Object.keys(list[0]);
+    fs.writeFileSync(out+suffix+'.csv',[keys.join(','),...list.map(row=>keys.map(k=>row[k]).join(','))].join('\n')+'\n');
+  }
 }
