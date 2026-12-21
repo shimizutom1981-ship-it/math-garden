@@ -4,8 +4,8 @@ import { fleece } from './fleece.js';
 function trunk(body,m,d) {
   const outline=[
     [0,28,0,-2],[68,35,59,0],[109,55,88,3],[130,91,101,4],
-    [134,132,108,2],[121,183,102,0],[107,232,87,1],[94,268,72,0],
-    [69,291,58,0],[4,304,3,0]
+    [138,123,108,2],[121,183,102,0],[104,232,89,1],[87,267,74,0],
+    [54,294,53,0],[4,313,3,0]
   ];
   const surface = (u,v) => {
     const [w,h,depth,z0]=contour(outline,v);
@@ -27,9 +27,9 @@ function trunk(body,m,d) {
 
 function plume(body,m,d) {
   const tail=group(body,'Plume',7,84,-63);
-  const profile=[[0,0,0,30],[41,-2,-44,47],[114,-2,-76,59],
-    [186,29,-85,68],[232,89,-74,77],[237,158,-53,79],[202,205,-30,69],
-    [145,201,-25,60],[114,162,-27,45],[118,126,-30,28],[144,107,-30,1]];
+  const profile=[[0,0,0,30],[43,-3,-38,49],[111,-3,-69,63],
+    [185,30,-84,70],[234,88,-79,81],[238,159,-62,80],[199,209,-49,72],
+    [146,207,-42,64],[122,161,-39,53],[137,123,-38,36],[165,104,-42,18],[178,101,-51,1]];
   const sections=72;
   const path=frames(Array.from({length:sections+1},(_,i)=>{
     const [x,y,z]=contour(profile,i/sections);
@@ -43,8 +43,8 @@ function plume(body,m,d) {
     const p=interp('p');
     const f=Math.cos(a), q=Math.sin(a);
     const ridges=1+.022*Math.cos(9*a+10*t)+.016*Math.sin(17*a-14*t);
-    const r=radius*ridges*(1-.14*smooth(.52,.86,t)*Math.max(0,-q));
-    p.addScaledVector(interp('front'), f*r*.88).addScaledVector(interp('width'), q*r);
+    const r=radius*ridges*(1-.08*smooth(.54,.9,t)*Math.max(0,-q));
+    p.addScaledVector(interp('front'), f*r*(.9+.21*Math.sin(t*3))).addScaledVector(interp('width'), q*r);
     const band=.07*Math.sin(9*a+t*10)+.06*Math.sin(17*a-14*t);
     const c=rgb(d.shadow).lerp(rgb(d.coat), clamp(.08+t*.81+q*.19+band));
     c.lerp(rgb('#fff6dd'),.72*smooth(.49,.96,t));
@@ -53,7 +53,7 @@ function plume(body,m,d) {
   mesh(tail,'Curl',patch(48,sections,surface,{wrap:true}),m.fur);
   fleece(tail,'Tassel',m.lock,surface, (p,u,t)=>{
     if (t>.96 || t<.07) return;
-    return [.18*Math.sin(angle(u)*4+9*t),1,22*d.tuft,4.2,5.1];
+    return [.18*Math.sin(angle(u)*4+9*t),1,24*d.tuft,2.25,3.1];
   },d.fuzz*1.25,162);
   return tail;
 }
@@ -83,9 +83,9 @@ function foot(base,sign,m,d) {
 
 function arm(body,sign,m,d) {
   const name='Paw'+(sign>0?'L':'R');
-  const pivot=group(body,name,sign*89*d.body,235,51*d.chest);
+  const pivot=group(body,name,sign*85*d.body,242,50*d.chest);
   const profile=[[2,1,-18,0],[25,28,-7,-8],[36,35,18,-13],[34,34,39,-11],
-    [31,31,58,-1],[28,24,73,6],[23,16,83,10],[1,1,89,12]];
+    [33,33,58,-1],[30,25,73,6],[24,16,83,10],[1,1,89,12]];
   // In paw space +z leads to the toes, +y is the furry side, -y is the palm.
   const armSurface=(u,v)=>{
     const [w,h,z,bend]=contour(profile,v);
@@ -104,7 +104,7 @@ function arm(body,sign,m,d) {
     p=>{p.z-=p.y*.39; p.y+=.47*p.z;}));
   mesh(pivot,name+'Fingers',pieces,m.fur);
   mesh(pivot,name+'Pads',pads,m.matte);
-  pivot.rotation.set(-.26,-sign*.48,sign*.16,'YXZ');
+  pivot.rotation.set(-.235,-sign*.49,-sign*1.03,'YXZ');
   pivot.scale.setScalar(d.paw);
   return pivot;
 }

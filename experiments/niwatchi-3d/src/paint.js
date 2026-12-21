@@ -1,6 +1,6 @@
 // Only procedurally painted swatches enter the GLB. No atlas pixels are sampled.
 import * as T from 'three';
-import { TAU, sequence, clamp } from './shape.js';
+import { TAU, sequence } from './shape.js';
 
 function paint(name, size, draw, repeat = false) {
   const canvas = document.createElement('canvas');
@@ -63,14 +63,14 @@ function iris(c, s, random) {
   // A domed almond clips this UV square. Its inside corner is always at u=0.
   fill(c, s, gradient(c.createLinearGradient(0,0,0,s),
     [[0,'#aa7662'],[.25,'#f5d2bf'],[.61,'#fff9f2'],[1,'#ffe1cc']]));
-  const cx = s*.418, cy = s*.49, rx = s*.352, ry=s*.47;
+  const cx = s*.418, cy = s*.525, rx = s*.368, ry=s*.495;
   c.save();
   c.translate(cx,cy);
   c.scale(rx,ry);
   ellipse(c,0,0,1.025,1.03,gradient(c.createLinearGradient(0,-1,0,1),
     [[0,'#2b1616'],[.6,'#39250f'],[1,'#966422']]));
   ellipse(c,0,0,.947,.961,gradient(c.createLinearGradient(0,-1,0,1),
-    [[0,'#251722'],[.32,'#26221a'],[.57,'#3c6d22'],[.8,'#98c92b'],[1,'#ffec66']]));
+    [[0,'#251722'],[.32,'#26221a'],[.57,'#3c6d22'],[.8,'#87b925'],[1,'#f1e25f']]));
   for (let i=0;i<390;i++) {
     const a=random()*TAU, r=.48+random()*.28, end=.78+random()*.135;
     c.strokeStyle=random()<.52 ? '#ffed6c36' : '#32481a38';
@@ -80,13 +80,13 @@ function iris(c, s, random) {
     c.lineTo(Math.cos(a)*end,Math.sin(a)*end);
     c.stroke();
   }
-  ellipse(c,-.045,-.1,.535,.58,gradient(c.createLinearGradient(0,-.68,0,.47),
+  ellipse(c,-.045,-.085,.558,.59,gradient(c.createLinearGradient(0,-.68,0,.47),
     [[0,'#201019'],[.6,'#1a2017'],[1,'#395621']]));
   const glow=gradient(c.createRadialGradient(.05,.8,0,.05,.8,.57),[[0,'#ffffa2e8'],[1,'#e4fc3900']]);
   ellipse(c,0,0,.94,.94,glow);
-  const sky=gradient(c.createLinearGradient(0,-.96,0,.07),[[0,'#40202c00'],[.69,'#78b1da63'],[1,'#74b3de00']]);
-  ellipse(c,.03,-.44,.86,.5,sky);
-  ellipse(c,-.36,-.57,.225,.164,'#fff9ec',-.36);
+  const sky=gradient(c.createLinearGradient(0,-.96,0,.07),[[0,'#40202c00'],[.69,'#78b1da49'],[1,'#74b3de00']]);
+  ellipse(c,.03,-.475,.86,.465,sky);
+  ellipse(c,-.36,-.57,.194,.152,'#fff9ec',-.36);
   ellipse(c,.52,-.33,.137,.188,'#a7e6ffb9',-.42);
   ellipse(c,.64,-.4,.055,.058,'#e6faffce');
   ellipse(c,-.39,.52,.062,.05,'#fff8b8cc');
@@ -123,14 +123,14 @@ export function paints() {
   });
   return {
     fur: mat('Apricot down', { map:paint('Comb', 384, fiber, true), roughness: .97 }),
-    lock: mat('Silk tips', { side:T.DoubleSide, roughness:1 }),
+    lock: mat('Silk tips', { roughness:1 }),
     matte: mat('Soft details'),
     lash: mat('Cocoa'),
     lip: mat('Smile', {map: paint('Peach',128,mouth)}),
     eye: [left,right].map(map=> mat(map.name, {map, roughness:.36})),
-    leaf: mat('Young leaves', {map:paint('Leaf pores',128,pebble,true), roughness:.63}),
+    leaf: mat('Young leaves', {roughness:.79}),
     vein: mat('Leaf piping', {roughness:.64}),
-    hide: mat('Chestnut leather',{map:paint('Leather grain',256,pebble,true),roughness:.73}),
+    hide: mat('Chestnut leather',{side:T.DoubleSide,map:paint('Leather grain',256,pebble,true),roughness:.73}),
     brass: mat('Honey gold', {metalness:.37, roughness:.34})
   };
 }

@@ -9,29 +9,29 @@ function blade(parent,m,d,sign,sprout) {
   const outline = sprout ?
     [[0,-4,0,1],[6,7,2,10],[21,17,4,18],[35,21,3,17],[48,21,-1,11],[57,19,-4,.15]]:
     [[0,0,0,27],[18,19,-2,52],[33,46,-8,66],[44,76,-16,67],
-      [55,109,-27,58],[62,141,-41,44],[66,170,-59,28],[71,195,-76,12],[78,218,-86,.25]];
+      [55,109,-27,58],[62,141,-41,44],[65,165,-53,31],[61,188,-65,14],[64,204,-69,.35]];
   function leaf(a,t,f) {
     const [x,y,z,w]=contour(outline,t);
     if (sprout) {
       return vec(sign*(x-a*w*.52), y+a*w*.88, z+f*w*.42-3.1*Math.abs(a));
     }
-    const curve = 31*t*t + sign*5*Math.sin(t*Math.PI);
+    const curve = 27*t*t + sign*5*Math.sin(t*Math.PI);
     const size=d.ears, width=w*d.blade;
     const curl = d.earBend;
     const dx = (sign*x+curve)*size + sign*a*width*.94;
     const dy = size*(y - w*a*(.39-.15*t) - sign*t**3*5);
-    const dz = z*curl - w*a*(.18+.15*t) + w*(f*(.31+.09*curl)+a*a*.29) +
+    const dz = z*curl - w*a*(.22+.19*t) + w*(f*(.31+.09*curl)+a*a*.29) +
       2.1*Math.sin(15*t+4*a)*a*a*Math.sin(Math.PI*t);
     return vec(dx,dy,dz);
   }
   const point = (a,v,side=1) => leaf(a,v,side*Math.sqrt(Math.max(0,1-a*a)));
   const color = (a,t,f)=>{
     if (sprout) return rgb('#798c14').lerp(rgb('#c5d828'),.1+.7*t+.2*f);
-    const dark=rgb(d.green), gold=rgb('#f1d766');
+    const dark=rgb(d.green), gold=rgb('#e5d961');
     const mottling=.04*(Math.sin(19*a+27*t)+Math.sin(65*t-12*a));
-    const fade=clamp(.89*(1-smooth(0,.79,t))+.23*a+.19*bell((t-.95)/.14)+mottling);
+    const fade=clamp(.78*(1-smooth(0,.68,t))+.23*a+.19*bell((t-.95)/.14)+mottling);
     return dark.lerp(gold,fade).lerp(rgb('#fff2a4'),.66*smooth(.86,1,Math.abs(a)))
-      .multiplyScalar(.88+.08*f+.09*Math.cos(5*a));
+      .multiplyScalar(.98+.05*f+.07*Math.cos(5*a));
   };
   bladeParts.push(patch(sprout?20:44,sprout?19:48,(u,v)=>{
     const a=Math.sin(angle(u)),f=Math.cos(angle(u));
@@ -41,7 +41,7 @@ function blade(parent,m,d,sign,sprout) {
     details.push(filament(path, radius, shade, count,size));
   for (const side of [1,-1]) {
     const rib=t=>point(0,t,side);
-    vein(rib, t=> (sprout?1.3:2.8)*(.98-.92*t),sprout?'#e4eb73':'#ffdf71',sprout?14:44,7);
+    vein(rib, t=> (sprout?1.5:2.45)*(.98-.92*t),sprout?'#e4eb73':'#ffdf71',sprout?14:44,7);
     if (sprout) continue;
     vein(t=>point(side,t),t=>1.45-.98*t,'#ffdf79',45);
     for (const way of [1,-1]) {
@@ -54,7 +54,7 @@ function blade(parent,m,d,sign,sprout) {
           const h=mix(start,end,t*(.64+.36*t))+.025*Math.sin(6*t);
           return point(a,h,side);
         };
-        vein(path,t=>.10+(1.66-i*.19)*(1-t)**.8, '#ffe890');
+        vein(path,t=>.10+(1.66-i*.19)*(1-t)**.8, '#ffed9b');
         if (side>0 && i<3) vein(t=>{
           const j=.52+.36*t, a=way*(.985*j**.92+.067*Math.sin(Math.PI*j)-.2*t);
           const h=mix(start,end,j*(.64+.36*j))+.025*Math.sin(6*j)+.11*t;
@@ -76,7 +76,7 @@ export function foliage(head,m,d) {
   for (const sign of [-1,1]) {
     const small=blade(stem,m,d,sign,true);
     small.position.x=5;
-    small.rotation.set(.09,sign*.16,sign*-.095);
+    small.rotation.set(.09,sign*.16,sign*-.03);
   }
   stem.rotation.z=-.09;
   stem.scale.setScalar(d.sprout);

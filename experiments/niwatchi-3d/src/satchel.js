@@ -1,5 +1,4 @@
-import * as T from 'three';
-import { angle, clamp, filament, group, mesh, mix, oval, patch, power, rgb, vec } from './shape.js';
+import { angle, clamp, contour, filament, group, mesh, mix, oval, patch, power, rgb, vec } from './shape.js';
 
 const hide='#bd673a', border='#86401f', trim='#e79957', thread='#ffcf8a';
 const brass='#f7aa20';
@@ -31,8 +30,8 @@ function pocket(bag,m) {
   const flap=(u,v)=>{
     // Rounded corners on the lower lip and a bent fold rolling over the top.
     const a=(u-.5)*2, fold=clamp((v-.75)/.25)*Math.PI*.86;
-    const y=-4 + 10*Math.abs(a)**4 + (49-10*Math.abs(a)**4)*Math.min(1,v/.75) + 8*Math.sin(fold);
-    return vec(57*a, y, 24.8+3*(1-a*a)-25*(1-Math.cos(fold))/2);
+    const y=-4 + 10*Math.abs(a)**4 + (44-10*Math.abs(a)**4)*Math.min(1,v/.75) + 9*Math.sin(fold);
+    return vec(54*a, y, 21.5+2.8*(1-a*a)-34*(1-Math.cos(fold))/2);
   };
   leather.push(patch(34,28,(u,v)=>[flap(u,v), '#c87a45',u*2,v*1.45]));
   for(const sign of [0,1]) edges.push(filament(t=>flap(sign,t),2,border,30));
@@ -50,42 +49,43 @@ function pocket(bag,m) {
     leather.push(oval(vec(57*sign,25,0),[7,14,13],border));
     gold.push(oval(vec(63*sign,25,0),[4,8,8],brass,16,10));
   }
-  gold.push(oval(vec(0,8,30),[3.4,4,2.3],'#f7a920',16,9));
-  const leaf=t=>vec(4*t,-7+17*t,32+4*Math.sin(Math.PI*t));
+  gold.push(oval(vec(0,8,26),[3.4,4,2.3],'#f7a920',16,9));
   gold.push(patch(22,22,(u,t)=>{
     const a=angle(u), w=.13+Math.sin(Math.PI*t)**.83;
     const x=w*12.4*Math.sin(a);
-    return [vec(x-4*t,9-37*t-.28*x,30+w*(4.4*Math.cos(a)+2.3)),
+    return [vec(x-4*t,9-37*t-.28*x,26+w*(4.4*Math.cos(a)+2.3)),
       rgb('#d07a0a').lerp(rgb('#ffdb4f'),.45+.4*Math.cos(a+1.6))];
   },{wrap:true,reverse:true}));
-  gold.push(filament(t=>vec(-4*t+2*Math.sin(t*Math.PI),9-37*t,31+7.1*Math.sin(t*Math.PI)**.83),
+  gold.push(filament(t=>vec(-4*t+2*Math.sin(t*Math.PI),9-37*t,27+7.1*Math.sin(t*Math.PI)**.83),
     t=>1.4-.78*t,'#ffed88',22,7));
   for(const sign of [-1,1]) gold.push(filament(t=>{
     const x=sign*12.5*Math.sin(t*Math.PI)**.83;
-    return vec(x-4*t,9-37*t-.28*x,31+2.4*Math.sin(t*Math.PI));
+    return vec(x-4*t,9-37*t-.28*x,27+2.4*Math.sin(t*Math.PI));
   },.94,'#ffd448',22,6));
   mesh(bag,'Gusset',leather,m.hide);
   mesh(bag,'SaddleStitch',edges,m.matte);
   mesh(bag,'LeafLock',gold,m.brass);
 }
 
-export function satchel(body,m,d) {
-  const bag=group(body,'Satchel',101*d.body,141,84*d.chest);
-  bag.rotation.set(-.09,.72,.215,'YXZ');
+export function satchel(body,m,d,surface) {
+  const bag=group(body,'Satchel',99*d.body,149,81*d.chest);
+  bag.rotation.set(-.08,.66,.19,'YXZ');
   bag.scale.setScalar(d.bag);
   bag.updateMatrix();
   pocket(bag,m);
   const lug=sign=>vec(sign*60,25,0).applyMatrix4(bag.matrix);
-  const curve=new T.CatmullRomCurve3([
-    lug(-1), vec(19,184,109), vec(-22,208,96), vec(-56,236,80), vec(-76,259,51),
-    vec(-83,269,20),vec(-84,266,-21),vec(-72,252,-56),vec(-41,232,-82),
-    vec(5,204,-97),vec(54,180,-97),vec(94,162,-79),vec(121,154,-49),vec(134,150,-15),lug(1)
-  ].map((p,i,arr)=>{
-    if(i && i<arr.length-1) { p.x*=d.body; p.z*=d.chest; }
+  const route=[[.36,.5],[-.04,.56],[-.46,.64],[-.93,.73],[-1.57,.77],
+    [-2.12,.74],[-2.6,.67],[-3.13,.6],[-3.66,.54],[-4.2,.5],[-4.84,.51]];
+  const center = t => {
+    const [a,v]=contour(route,t);
+    const p=surface(.5+a/(2*Math.PI),v)[0];
+    p.addScaledVector(vec(p.x*.78,0,p.z).normalize(),5.1);
+    if(t<.1) p.lerp(lug(-1),(1-t*10)**2);
+    if(t>.89) p.lerp(lug(1),((t-.89)/.11)**2);
     return p;
-  }));
+  };
   const offset = (t,u,lift=0) => {
-    const p=curve.getPoint(t), dir=curve.getTangent(t);
+    const p=center(t), dir=center(clamp(t+.001)).sub(center(clamp(t-.001))).normalize();
     const n=vec(p.x*.69,Math.max(0,p.y-165)*.78,p.z);
     const across=dir.clone().cross(n).normalize();
     n.crossVectors(across,dir).normalize();

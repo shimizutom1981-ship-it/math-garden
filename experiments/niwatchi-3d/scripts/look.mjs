@@ -10,6 +10,7 @@ await session(async page=>{
     await page.evaluate(async id=>{
       const {sculpt}=await import('/src/model.js');
       const rig=sculpt(id);
+      const { bake }=await import('/src/occlusion.js'); bake(rig.root,18);
       if (window.rig) studio.scene.remove(window.rig.root);
       window.rig=rig;studio.scene.add(rig.root);
       studio.scene.background=new (await import('three')).Color('#fff6df');

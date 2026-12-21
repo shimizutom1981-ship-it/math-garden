@@ -93,7 +93,7 @@ export function frames(path, hint = vec(0,0,1)) {
     const p = path[i];
     const axis = path[Math.min(path.length - 1, i + 1)].clone()
       .sub(path[Math.max(0, i-1)]).normalize();
-    if (Math.abs(axis.dot(cross)) > 0.9999) cross.set(1,0,0);
+    if (Math.abs(axis.dot(cross)) > 0.9999) cross.set(0,1,0);
     cross.addScaledVector(axis, -axis.dot(cross)).normalize();
     const width = axis.clone().cross(cross).normalize();
     result.push({ p, axis, width, front: cross.clone() });

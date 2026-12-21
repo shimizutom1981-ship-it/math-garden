@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { clamp, finishGeometry, mesh, sequence, vec } from './shape.js';
+import { clamp, finishGeometry, mesh, sequence } from './shape.js';
 
 // Short, curved tufts. Root, spine and both lip normals follow the host surface.
 // The face mask and flow field belong to the particular body part.
@@ -20,7 +20,7 @@ export function fleece(parent, name, material, surface, flow, count, seed) {
     const side = dir.clone().cross(normal).normalize();
     const len = length*(.55+rand()*.7), w=breadth*(.4+rand()*.6);
     const bend = (rand()-.5)*w*2.1;
-    const light=.79+rand()*.25;
+    const light=.81+rand()*.25;
     const base=positions.length/3;
     const write = (t, edge, height, bright) => {
       const q=p.clone().addScaledVector(dir,t*len)
@@ -32,8 +32,8 @@ export function fleece(parent, name, material, surface, flow, count, seed) {
     };
     write(0,-.65,-1.2,.88);
     write(0, .65,-1.2,.89);
-    write(.46,-.66,lift*.48,.96);
-    write(.46, .66,lift*.48,1.04);
+    write(.46,-.52,lift*.43,.98);
+    write(.46, .52,lift*.43,1.05);
     write(1,0,lift*(.7+.45*rand()),1.14);
     index.push(base,base+1,base+2, base+1,base+3,base+2, base+2,base+3,base+4);
   }
