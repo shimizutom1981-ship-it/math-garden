@@ -1,7 +1,7 @@
 // Private loopback server. Synthesize a failed release and a clean successor
 // under a project subdirectory, without modifying the build or another origin.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
-const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const assert=require('node:assert/strict'),{launch,mobile}=require('./flower-platform.cjs');
 const dir=path.resolve('dist'),base='/math-garden/dist/';
 const types={'.js':'application/javascript','.css':'text/css','.html':'text/html','.webp':'image/webp',
   '.png':'image/png','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
@@ -26,10 +26,20 @@ const server=http.createServer((req,res)=>{
 });
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const url='http://127.0.0.1:'+server.address().port+base;
-  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  const port=server.address().port,url='http://127.0.0.1:'+port+base;
+  // Playwright WebKit's network emulation can abort a navigation before
+  // it reaches the service worker. Exercise a real connection refusal
+  // instead, by stopping this test's private origin at the same point.
+  const stopOrigin=process.argv[2]==='webkit'||process.argv.includes('--stop-origin');
+  async function disconnect(ctx){
+    if(!stopOrigin)return ctx.setOffline(true);
+    await new Promise(done=>{server.close(done);server.closeAllConnections()});
+    assert.equal(server.listening,false);
+  }
+  console.log('Offline test:',stopOrigin?'stopped server':'browser offline');
+  const b=await launch();
   try{
-    const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:mobile,hasTouch:true});
     const p=await ctx.newPage(),errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     p.setDefaultTimeout(15000);
@@ -70,13 +80,28 @@ const server=http.createServer((req,res)=>{
     // An unreachable host must also return the *prior* HTML and scripts.
     disconnected=true;await p.reload();await p.waitForSelector('#welcome');
     assert.equal(await p.locator('meta[name=test-release]').getAttribute('content'),'old');
-    disconnected=false;release='current';
+    disconnected=false;
+    await enter();
+    await p.locator('[data-month=start]').first().tap();
+    await p.waitForSelector('.mb-meta');
+    const question=await p.evaluate(()=>{
+      const b=person().learningPath;
+      for(let i=0;i<8&&b.current.phase!=='ask';i++)document.querySelector('[data-month=next]').click();
+      if(b.current.phase!=='ask')throw Error('Lesson did not reach a question');
+      document.querySelector('[data-month=hint]').click();
+      if(!b.current.q.help)throw Error('Hint not recorded');
+      window.activeLesson=b;
+      return {current:b.current,run:game().bloom.run};
+    });
+    release='current';
     await p.evaluate(()=>GardenOffline.prepare());
+    assert.ok(await p.evaluate(()=>window.activeLesson===person().learningPath&&!!document.querySelector('.mb-meta')));
+    assert.deepEqual(await p.evaluate(()=>({current:person().learningPath.current,run:game().bloom.run})),question);
     const updated=await cacheInfo();
     assert.equal(updated.length,1);
     assert.ok(!updated[0].k.endsWith(':old')&&updated[0].ok&&updated[0].n===first[0].n);
     assert.equal(await p.evaluate(()=>caches.has('unrelated-test-cache')),true);
-    await ctx.setOffline(true);
+    await disconnect(ctx);
     await p.reload();await enter();
     assert.equal(await p.locator('meta[name=test-release]').getAttribute('content'),'current');
     const packs=await p.evaluate(async()=>{
@@ -96,15 +121,24 @@ const server=http.createServer((req,res)=>{
     await p.locator('[data-fl=back]').tap();await p.locator('[data-fl=home]').tap();
     await p.locator('[data-month=start]').first().tap();
     await p.waitForSelector('.mb-meta');
+    assert.deepEqual(await p.evaluate(()=>({current:person().learningPath.current,run:game().bloom.run})),question);
+    const deposit=await p.evaluate(()=>{
+      const b=person().learningPath,t=LearningPath.question(b),coins=game().coins;
+      document.querySelector('[data-i="'+t.choices.indexOf(t.answer)+'"]').click();
+      const record=JSON.parse(localStorage.getItem('kazunoniwa-v1')).profiles[0].game;
+      return {delta:record.coins-coins,credit:record.bloom.run.coins};
+    });
+    assert.ok(deposit.delta>0&&deposit.delta===deposit.credit);
     assert.deepEqual(errors,[]);
     console.log('PASS updated without reload of a live lesson, online 503 and offline starts, outfit, lesson, Japanese + English voice, strokes, and image',updated[0].n,'resources');
     await ctx.close();
+    if(stopOrigin)await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
     const standalone=await b.newContext();
     await standalone.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}));
     const home=await standalone.newPage();
     await home.goto(url);
     await home.waitForFunction(()=>!!navigator.serviceWorker.controller);
-    await standalone.setOffline(true);
+    await disconnect(standalone);
     await home.reload();await home.waitForSelector('#welcome');
     assert.equal(await home.locator('meta[name=test-release]').getAttribute('content'),'current');
     console.log('PASS simulated standalone startup and offline relaunch in a separate context');
