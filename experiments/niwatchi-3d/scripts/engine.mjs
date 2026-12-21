@@ -30,7 +30,10 @@ try {
       await page.evaluate(() =>
         Promise.all([...document.querySelectorAll('.poster,.archive img')].map((i) => i.decode()))
       );
-      assert.equal(await page.getAttribute('#still-turn', 'src'), 'images/turntable-' + id + '.webp');
+      assert.equal(
+        await page.getAttribute('#still-turn', 'src'),
+        'images/turntable-' + (id === 'C' ? 'C-lite' : id) + '.webp'
+      );
     } else {
       await page.waitForSelector('[data-model=' + id + ']');
       await page.click('[data-clip=Wave]');
@@ -41,7 +44,7 @@ try {
   const saved = page.waitForEvent('download');
   await page.click('#save');
   const file = await saved;
-  assert((await readFile('models/niwatchi-C.glb')).equals(await readFile(await file.path())));
+  assert((await readFile('models/niwatchi-C-lite.glb')).equals(await readFile(await file.path())));
   await page.screenshot({ path: '.work/ui/' + family + '.png', fullPage: true });
   assert.deepEqual(errors, []);
   console.log(

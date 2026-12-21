@@ -9,7 +9,7 @@ const evidence = '.work/ui';
 await mkdir(evidence, { recursive: true });
 const info = JSON.parse(await readFile('qa/models.json'));
 const models = {};
-for (const id of 'ABC') {
+for (const id of Object.keys(info)) {
   const file = 'models/niwatchi-' + id + '.glb';
   const bytes = await readFile(file);
   assert.equal(bytes.length, info[id].bytes);
@@ -17,7 +17,12 @@ for (const id of 'ABC') {
   assert.equal(issues.numErrors + issues.numWarnings, 0, JSON.stringify(issues.messages.slice(0, 3)));
   const meta = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)));
   assert.equal(meta.animations.length, 9);
-  assert.equal(meta.meshes.length, 35);
+  assert.equal(meta.meshes.length, info[id].meshes);
+  assert.deepEqual(meta.extensionsRequired ?? [], []);
+  assert.deepEqual(
+    meta.animations.map((a) => a.name),
+    info.C.clips.map((c) => c.name)
+  );
   assert.equal(meta.buffers.length, 1);
   assert(
     !meta.buffers[0].uri &&
@@ -26,7 +31,10 @@ for (const id of 'ABC') {
   );
   models[id] = bytes;
 }
-console.log('Three self-contained GLBs passed validation');
+assert(info['C-lite'].bytes < 2e6);
+assert(info['C-lite'].triangles < info.C.triangles * 0.3);
+assert(info['C-lite'].meshes < info.C.meshes);
+console.log('The four self-contained GLBs passed validation');
 
 const settle = (page) =>
   page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))));
@@ -71,7 +79,9 @@ async function size(page, width, height) {
     const right = document.querySelector('main').getBoundingClientRect().right;
     if (document.body.scrollWidth > innerWidth) list.push('page');
     if (document.querySelector('nav').getBoundingClientRect().right > right + 1) list.push('navigation');
-    for (const item of document.querySelectorAll('.tool, .choice, #clips button,.controls .spinners,.zoom')) {
+    for (const item of document.querySelectorAll(
+      '.tool, .choice, #clips button,.controls .spinners,.zoom, .quality button'
+    )) {
       if (item.getBoundingClientRect().right > right + 1 || item.scrollWidth > item.clientWidth + 1)
         list.push(item.textContent.trim());
     }
@@ -129,6 +139,9 @@ await session(async (page, url, browser) => {
       await select(local, id);
       await save(local, id);
     }
+    await local.click('[data-quality=lite]');
+    await local.waitForSelector('[data-variant=C-lite]');
+    await save(local, 'C-lite');
     await local.click('#compare');
     await shot(local, 'offline');
     assert.deepEqual(files, []);
@@ -157,7 +170,9 @@ await session(async (page, url, browser) => {
     assert.deepEqual(files, []);
     assert.deepEqual(errors, []);
     await still.close();
-    console.log('Offline document and fallback passed with no additional files. A/B/C downloads matched.');
+    console.log(
+      'Offline document and fallback passed with no additional files. A/B/C and C-lite downloads matched.'
+    );
     return;
   }
   watch(page);
@@ -170,6 +185,7 @@ await session(async (page, url, browser) => {
   const state = async (selector, value, attr = 'aria-pressed') =>
     assert.equal(await page.locator(selector).getAttribute(attr), String(value), selector);
   await state('#pause', true);
+  await state('.stage', 'C', 'data-variant');
   assert.equal(await page.locator('[data-clip]').count(), 9);
   for (const [width, height] of [
     [1440, 900],
@@ -202,6 +218,19 @@ await session(async (page, url, browser) => {
     for (const id of 'ABAC') document.querySelector('[data-design=' + id + ']').click();
   });
   await page.waitForSelector('[data-model=C]');
+  await click('[data-quality=lite]');
+  await page.waitForSelector('[data-variant=C-lite]');
+  await click('#info');
+  const panel = await page.locator('#details').innerText();
+  for (const key of ['vertices', 'triangles', 'meshes'])
+    assert(panel.includes(info['C-lite'][key].toLocaleString('ja-JP')));
+  await page.keyboard.press('Escape');
+  await save(page, 'C-lite');
+  await page.evaluate(() => {
+    for (const q of ['full', 'lite', 'full']) document.querySelector('[data-quality=' + q + ']').click();
+  });
+  await page.waitForSelector('[data-variant=C]');
+  await save(page, 'C');
   await click('#compare');
   await state('#compare', true);
   assert(await page.locator('figure#original').isVisible());
@@ -274,13 +303,33 @@ await session(async (page, url, browser) => {
     reducedMotion: 'reduce',
   });
   watch(mobile);
+  const requested = [];
+  mobile.on('request', (r) => {
+    if (r.url().endsWith('.glb')) requested.push(r.url().split('/').at(-1));
+  });
   await mobile.goto(url);
   await mobile.waitForSelector('[data-model=C]');
   await mobile.evaluate(() => document.fonts.ready);
+  assert.deepEqual(requested, ['niwatchi-C-lite.glb']);
+  assert.equal(await mobile.getAttribute('.stage', 'data-variant'), 'C-lite');
+  assert.equal(
+    await mobile.evaluate(() => {
+      const c = document.querySelector('canvas');
+      return c.width === Math.round(c.clientWidth * 1.5);
+    }),
+    true
+  );
+  await save(mobile, 'C-lite');
   await shot(mobile, 'mobile');
   await touch(mobile);
   await mobile.tap('#compare');
   await shot(mobile, 'mobile-compare');
+  await mobile.tap('#in');
+  await mobile.tap('[data-quality=full]');
+  await mobile.waitForSelector('[data-variant=C]');
+  assert.equal(await mobile.innerText('#percent'), '115%');
+  assert(await mobile.locator('#original').isVisible());
+  await save(mobile, 'C');
   await mobile.tap('[data-design=B]');
   await mobile.waitForSelector('[data-model=B]');
   await mobile.tap('#info');
@@ -288,6 +337,14 @@ await session(async (page, url, browser) => {
   await mobile.tap('dialog button');
   await mobile.tap('[data-clip=Jump]');
   await settle(mobile);
+  await mobile.tap('[data-design=C]');
+  await mobile.waitForSelector('[data-variant=C]');
+  await mobile.tap('#pause');
+  await mobile.tap('[data-quality=lite]');
+  await mobile.waitForSelector('[data-variant=C-lite]');
+  assert.equal(await mobile.getAttribute('[data-clip=Jump]', 'aria-pressed'), 'true');
+  assert.equal(await mobile.getAttribute('#pause', 'aria-pressed'), 'true');
+  await mobile.tap('#reset');
   await mobile.close();
   console.log('390 × 844 touch emulation at DPR 2 passed swipe, pinch and taps');
   const fallback = await browser.newPage();
@@ -295,6 +352,10 @@ await session(async (page, url, browser) => {
   await fallback.addInitScript(disableWebGL);
   await fallback.goto(url);
   await fallback.waitForSelector('canvas[hidden]', { state: 'attached' });
+  await fallback.click('[data-quality=lite]');
+  assert.equal(await fallback.getAttribute('#still-turn', 'src'), 'images/turntable-C-lite.webp');
+  assert.equal(await fallback.getAttribute('#still-poses', 'src'), 'images/actions-C-lite.webp');
+  await save(fallback, 'C-lite');
   await fallback.click('[data-design=A]');
   assert(await fallback.locator('.poster').isVisible());
   assert(await fallback.locator('#spin').isDisabled());

@@ -590,6 +590,56 @@ body:has(.theatre) {
   color: white;
   box-shadow: none;
 }
+.quality {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font: 900 14px/1.4 var(--round);
+}
+.quality > span {
+  padding-left: 5px;
+}
+.quality > div {
+  display: flex;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 24px;
+  background: #eff2e7;
+}
+.quality button {
+  min-width: 80px;
+  min-height: 35px;
+  color: #466656;
+  border-radius: 22px;
+}
+.quality button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+  box-shadow: 0 2px 4px #15402b20;
+}
+@media (max-width: 970px) {
+  .quality {
+    margin: 9px 0 0;
+    padding-left: 10px;
+  }
+  .quality button {
+    min-height: 39px;
+    min-width: clamp(77px, 22vw, 116px);
+  }
+}
+@media (min-width: 971px) {
+  .settings {
+    gap: clamp(14px, 1.9vh, 26px);
+  }
+  .choices {
+    gap: clamp(8px, 1.1vh, 14px);
+  }
+  .choice {
+    min-height: clamp(72px, 9.1vh, 103px);
+  }
+}
 .studio {
   border-top: 2px dotted #dfdfd1;
   padding-top: clamp(15px, 2.2vh, 26px);

@@ -20,6 +20,15 @@ const number = (x) => x.toLocaleString('ja-JP');
 const defaults = { yaw: 12, pitch: 5, zoom: 1 };
 const view = { ...defaults };
 const names = { A: '原画忠実版', B: 'かわいさ重視版', C: '立体感重視版' };
+// Choose once at first load. Rotation, resize and changing designs keep
+// the selected detail level and never start a second download implicitly.
+let quality =
+  matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)').matches ||
+  navigator.connection?.saveData
+    ? 'lite'
+    : 'full';
+const variantFor = (id) => (id === 'C' && quality === 'lite' ? 'C-lite' : id);
+const labelFor = (id) => (id === 'C' ? (quality === 'lite' ? 'C 軽量版' : 'C 高精細版') : id);
 const loader = new GLTFLoader();
 const topology = new T.MeshBasicMaterial({
   color: 0x104c59,
@@ -100,7 +109,7 @@ function dispose(root) {
 
 function modelInfo(id, stats, bytes) {
   $('.identity img').src = poster.src;
-  $('.identity h3').textContent = id + '　' + names[id];
+  $('.identity h3').textContent = id === 'C' ? labelFor(id) : id + '　' + names[id];
   $('.identity p').textContent = $('[data-design="' + id + '"] small').textContent;
   const list = $('#details dl');
   list.replaceChildren();
@@ -128,8 +137,11 @@ function enable3D(value) {
   canvas.tabIndex = value ? 0 : -1;
 }
 function stills(id) {
-  $('#still-turn').src = asset('images/turntable-' + id + '.webp');
-  $('#still-poses').src = asset('images/actions.webp');
+  $('#still-turn').src = asset('images/turntable-' + variantFor(id) + '.webp');
+  $('#still-poses').src = asset(
+    variantFor(id) === 'C-lite' ? 'images/actions-C-lite.webp' : 'images/actions.webp'
+  );
+  $('.archive summary').textContent = (id === 'C' ? labelFor(id) : 'C 高精細版') + 'のしぐさを9種類見る';
 }
 
 function fallback(message) {
@@ -148,34 +160,39 @@ function fallback(message) {
   $('.hint').hidden = true;
 }
 
+function releaseModel() {
+  if (!model) return;
+  model.mixer.stopAllAction();
+  model.mixer.uncacheRoot(model.root);
+  dispose(model.root);
+  model = null;
+}
+
 async function load(id) {
   request?.abort();
   request = new AbortController();
   const { signal } = request;
-  const file = 'models/niwatchi-' + id + '.glb';
+  const variant = variantFor(id);
+  const file = 'models/niwatchi-' + variant + '.glb';
   stage.dataset.model = '';
+  stage.dataset.variant = '';
+  choose('[data-quality]', id === 'C' ? $('[data-quality=' + quality + ']') : null);
   choose('.choice', $('[data-design="' + id + '"]'));
-  poster.src = asset('images/' + id + '.webp');
+  poster.src = asset('images/' + variant + '.webp');
   const save = $('#save');
-  save.setAttribute('aria-label', id + ' のGLBを保存');
+  save.setAttribute('aria-label', labelFor(id) + ' のGLBを保存');
   save.download = file.split('/').at(-1);
   if (download) URL.revokeObjectURL(download);
   save.href = asset(file);
-  if (!studio) {
+  if (!studio || studio.renderer.getContext().isContextLost()) {
     stills(id);
     return;
   }
   $('#info').disabled = true;
   status.hidden = false;
   status.textContent = 'にわっちを呼んでいます…';
-  if (model) {
-    model.mixer.stopAllAction();
-    model.mixer.uncacheRoot(model.root);
-    dispose(model.root);
-    model = null;
-    poster.hidden = false;
-    studio.renderer.clear();
-  }
+  // Keep the previous model on screen until its replacement has parsed.
+  // Its GL resources are released before rendering the replacement.
   try {
     const response = await fetch(asset(file), { signal });
     if (!response.ok) throw Error('GLB ' + response.status);
@@ -190,10 +207,19 @@ async function load(id) {
     }
     const stats = inspect(root, clips);
     modelInfo(id, stats, data.byteLength);
-    model = { root, clips, mixer: new T.AnimationMixer(root), bounce: root.getObjectByName('Bounce') };
+    const resume = model?.id === id ? model.action.time : 0;
+    releaseModel();
+    model = {
+      id,
+      variant,
+      root,
+      clips,
+      mixer: new T.AnimationMixer(root),
+      bounce: root.getObjectByName('Bounce'),
+    };
     studio.scene.add(root);
     setWire(wire);
-    play(clip);
+    play(clip, resume);
     $('.archive').hidden = true;
     $('.actions').hidden = false;
     $('.controls').hidden = false;
@@ -206,10 +232,12 @@ async function load(id) {
     resize();
     draw(0);
     poster.hidden = status.hidden = true;
+    stage.dataset.variant = variant;
     stage.dataset.model = id;
   } catch (e) {
     if (signal.aborted) return;
-    console.error(e);
+    console.warn(e);
+    releaseModel();
     fallback('読み込めませんでした。モデルを選び直してください。');
   }
 }
@@ -219,7 +247,8 @@ function resize() {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
   if (!w || !h) return;
-  const ratio = Math.min(devicePixelRatio, 2, 1600 / Math.max(w, h));
+  const lite = model?.variant === 'C-lite';
+  const ratio = Math.min(devicePixelRatio, lite ? 1.5 : 2, (lite ? 960 : 1600) / Math.max(w, h));
   studio.renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
   dirty = true;
 }
@@ -316,7 +345,15 @@ function expand(value) {
   resize();
 }
 
-for (const el of all('.choice')) el.onclick = () => load(el.dataset.design);
+function chooseModel(id) {
+  if (!stage.dataset.model || stage.dataset.variant !== variantFor(id)) return load(id);
+}
+for (const el of all('.choice')) el.onclick = () => chooseModel(el.dataset.design);
+for (const el of all('[data-quality]'))
+  el.onclick = () => {
+    quality = el.dataset.quality;
+    chooseModel('C');
+  };
 for (const el of all('[data-clip]'))
   el.onclick = () => {
     choose('[data-clip]', el);
@@ -406,6 +443,9 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
   canvas.addEventListener(event, (e) => pointers.delete(e.pointerId));
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
+  request?.abort();
+  releaseModel();
+  stage.dataset.model = stage.dataset.variant = '';
   fallback('3D表示を一時停止しています。');
 });
 canvas.addEventListener('webglcontextrestored', () => load($('.choice[aria-pressed=true]').dataset.design));

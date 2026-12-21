@@ -29,7 +29,15 @@ let css = await readFile('styles.css', 'utf8');
 for (const [token, path] of css.matchAll(/url\(["']?([^)'"]+)["']?\)/g))
   css = css.replace(token, 'url("' + (await embed(path)) + '")');
 const files = {};
-for (const name of ['actions', 'turntable-A', 'turntable-B', 'turntable-C']) {
+for (const name of [
+  'C-lite',
+  'actions',
+  'actions-C-lite',
+  'turntable-A',
+  'turntable-B',
+  'turntable-C',
+  'turntable-C-lite',
+]) {
   const path = 'images/' + name + '.webp';
   files[path] = await embed(path);
 }
