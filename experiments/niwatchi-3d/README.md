@@ -32,12 +32,12 @@
 
 ## 画面を開く
 
-[PR #23](https://github.com/shimizutom1981-ship-it/math-garden/pull/23) で最初の3案をmainに統合しました。軽量版と試遊は追加開発ブランチにあります。実験ディレクトリは [GitHub Pages の配信対象外](../../_config.yml) です。起動時に学習用プログラムや保存データを読み込みません。
+[PR #23](https://github.com/shimizutom1981-ship-it/math-garden/pull/23) で最初の3案をmainに統合しました。[PR #24](https://github.com/shimizutom1981-ship-it/math-garden/pull/24) でC軽量版と試遊を追加しました。実験ディレクトリは [GitHub Pages の配信対象外](../../_config.yml) です。起動時に学習用プログラムや保存データを読み込みません。
 
 Node.js 22.12以上とnpmを使います。リポジトリが手元にある場合は、`experiments/niwatchi-3d` に移動し、次の最後の2行を実行します。
 
 ```sh
-git clone --single-branch --branch experiment/niwatchi-3d-mobile https://github.com/shimizutom1981-ship-it/math-garden.git
+git clone --single-branch --branch main https://github.com/shimizutom1981-ship-it/math-garden.git
 cd math-garden/experiments/niwatchi-3d
 npm ci
 npm start
