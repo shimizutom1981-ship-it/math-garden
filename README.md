@@ -199,6 +199,7 @@ JavaScript構文、13,000問の選択肢の整合性、5問終了、達成判定
 
 ## 作業記録
 
+- 2026-12-21 16:13 JST／ChatGPT（Codex）／にわっち3D第3回「りんごやさん」の4コース24問、日本語音声、おみせ版GLBを制作・検証し[確認用PR #26](https://github.com/shimizutom1981-ship-it/math-garden/pull/26)を作成（未マージ・Pages配信対象外）／残り スマートフォン実機の負荷・音声と子ども本人の試遊確認
 - 2026-12-21 14:55 JST／ChatGPT（Codex）／[PR #25](https://github.com/shimizutom1981-ship-it/math-garden/pull/25)でにわっち3D第2回のふれあい、数遊び、25動作版GLBをmainに統合。実験は引き続きPages配信対象外／残り スマートフォン実機での負荷と子ども本人の試遊確認
 - 2026-12-21 14:43 JST／ChatGPT（Codex）／にわっち3D第2回でふれあいと数遊び、25動作版GLBを制作・検証し[確認用PR #25](https://github.com/shimizutom1981-ship-it/math-garden/pull/25)を作成（未マージ・Pages配信対象外）／残り スマートフォン実機の負荷と子ども本人の試遊確認
 - 2026-12-21 13:35 JST／ChatGPT（Codex）／[PR #24](https://github.com/shimizutom1981-ship-it/math-garden/pull/24)でにわっちC軽量版、3問の試遊とGodot検証をmainに統合。実験は引き続きPages配信対象外／残り スマートフォン実機での負荷と子どもの試遊確認
