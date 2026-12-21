@@ -1,0 +1,116 @@
+{
+  "warmup": 6,
+  "frames": 40,
+  "results": {
+    "C": [
+      {
+        "width": 390,
+        "height": 390,
+        "modelDraws": 35,
+        "modelTriangles": 153628,
+        "drawsWithShadows": 39,
+        "meanMs": 107.94,
+        "medianMs": 106.3,
+        "p95Ms": 130.3,
+        "fps": 9.26
+      },
+      {
+        "width": 900,
+        "height": 560,
+        "modelDraws": 35,
+        "modelTriangles": 153628,
+        "drawsWithShadows": 39,
+        "meanMs": 133.48,
+        "medianMs": 130.2,
+        "p95Ms": 164.6,
+        "fps": 7.49
+      },
+      {
+        "width": 390,
+        "height": 390,
+        "modelDraws": 35,
+        "modelTriangles": 153628,
+        "drawsWithShadows": 39,
+        "meanMs": 103.68,
+        "medianMs": 101.8,
+        "p95Ms": 114.1,
+        "fps": 9.64
+      },
+      {
+        "width": 900,
+        "height": 560,
+        "modelDraws": 35,
+        "modelTriangles": 153628,
+        "drawsWithShadows": 39,
+        "meanMs": 138.91,
+        "medianMs": 135.9,
+        "p95Ms": 164.8,
+        "fps": 7.2
+      }
+    ],
+    "C-lite": [
+      {
+        "width": 390,
+        "height": 390,
+        "modelDraws": 24,
+        "modelTriangles": 42867,
+        "drawsWithShadows": 28,
+        "meanMs": 46.58,
+        "medianMs": 43.9,
+        "p95Ms": 62.1,
+        "fps": 21.47
+      },
+      {
+        "width": 900,
+        "height": 560,
+        "modelDraws": 24,
+        "modelTriangles": 42867,
+        "drawsWithShadows": 28,
+        "meanMs": 64.17,
+        "medianMs": 63.5,
+        "p95Ms": 83.4,
+        "fps": 15.58
+      },
+      {
+        "width": 390,
+        "height": 390,
+        "modelDraws": 24,
+        "modelTriangles": 42867,
+        "drawsWithShadows": 28,
+        "meanMs": 44.32,
+        "medianMs": 40.3,
+        "p95Ms": 59.5,
+        "fps": 22.56
+      },
+      {
+        "width": 900,
+        "height": 560,
+        "modelDraws": 24,
+        "modelTriangles": 42867,
+        "drawsWithShadows": 28,
+        "meanMs": 61.95,
+        "medianMs": 61.1,
+        "p95Ms": 81.4,
+        "fps": 16.14
+      }
+    ]
+  },
+  "order": [
+    "C",
+    "C-lite",
+    "C-lite",
+    "C"
+  ],
+  "chromium": "156.0.8078.79",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "pooledFps": {
+    "C": {
+      "390x390": 9.45,
+      "900x560": 7.34
+    },
+    "C-lite": {
+      "390x390": 22,
+      "900x560": 15.86
+    }
+  }
+}
