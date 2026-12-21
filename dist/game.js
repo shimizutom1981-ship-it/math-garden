@@ -609,8 +609,17 @@ function avatarState(p=person()){
 }
 const AVATAR_HAIR_COLORS={brown:'#735141',black:'#45414b',gold:'#d4a75b',pink:'#c78399',blue:'#6687a6',purple:'#9981aa',silver:'#a7a9b4',red:'#a96651'};
 const AVATAR_SKIN_COLORS={light:'#ffddbc',warm:'#dfaa80',deep:'#ae795d'};
-function avatarArt(p=person()){
- return ForestArt.human(avatarState(p));
+function avatarGrowthStage(p=person()){
+ // The first home screen renders before the full curriculum is loaded.
+ return typeof PracticePresets==='undefined'?0:PracticePresets.highestPlayedGrade(p,Practice);
+}
+function avatarGrowthCaption(stage){
+ if(stage===0)return 'もんだいが すすむと、せが のびるよ。';
+ const grade=['ねんしょう','ねんちゅう','ねんちょう','小学1年','小学2年','小学3年','小学4年','小学5年','小学6年','中学'][stage];
+ return grade+'の もんだいで、ここまで そだったよ。';
+}
+function avatarArt(p=person(),stage=avatarGrowthStage(p)){
+ return ForestArt.human(avatarState(p),undefined,false,stage);
 }
 function gardenPortrait(friend=FRIENDS[0]){
  const name=esc(person().name);
@@ -669,7 +678,7 @@ function avatarRoom(message='',key='pair'){
  app.innerHTML=`<section class="panel avatar-room">
   <header class="avatar-room-header"><button class="sub" onclick="home()">← にわへ</button><h1>もりの きせかえ</h1><button class="sub fg-care" onclick="petRoom()">おせわ</button></header>
   <div class="avatar-editor"><figure class="avatar-preview">
-   ${gardenPortrait()}<figcaption><strong>${esc(person().name)} <span>と</span> にわっち</strong><small>にわっち Lv.${level}</small><p role="status">${esc(message)}</p></figcaption>
+   ${gardenPortrait()}<figcaption><strong>${esc(person().name)} <span>と</span> にわっち</strong><small>にわっち Lv.${level}</small><p role="status">${esc(message||avatarGrowthCaption(avatarGrowthStage()))}</p></figcaption>
   </figure><div class="avatar-wardrobe"><nav class="avatar-categories" aria-label="きせかえの しゅるい">${groupButtons}</nav>
    <div class="avatar-options" data-group="${key}" tabindex="0" aria-label="${AVATAR_GROUPS[key]}を えらぶ">
     ${hint?'<p class="fg-hint">'+hint+'</p>':''}<fieldset class="avatar-group"><legend>${AVATAR_GROUPS[key]}</legend><div>${choices}</div></fieldset>${avatarNextUnlock(a)}

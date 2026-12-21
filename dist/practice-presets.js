@@ -94,7 +94,28 @@
   let label=unknown?'学年の目安を設けていない問題':subject==='en'&&stages.every(s=>s.id==='enWords')?'英語入門の問題':labels[lo]+(lo===hi?'':'〜'+labels[hi])+'相当の問題';
   return {label,stages,atLimit:stages.some(x=>x.atLimit),support:defs.filter(d=>P.skill(p,d).support).map(d=>d.id)};
  }
- const api={presets,apply,selected,matches,range,build,advancement,advance,stableStage,applyLimit,selectedLimit};
+ function highestPlayedGrade(p,P){
+  const table=build(P),practice=p.practice?.version===2?p.practice:null;
+  const archives=Array.isArray(practice?.estimateHistory)?practice.estimateHistory:[];
+  const skillRecords=[practice?.skills,...archives.map(entry=>entry?.skills)];
+  let highest=0;
+  for(const d of P.defs){
+   if(d.id==='enWords')continue; // Introductory English has no assigned school grade.
+   for(const row of table[d.id]||[]){
+    if(row.low<=highest)continue;
+    // Math and Japanese also have course-specific counts from manual and older practice.
+    // English course numbers overlap those IDs and use skill-specific records only.
+    const total=d.subject==='en'?0:p.stats?.[row.course]?.total;
+    const attempted=skillRecords.some(skills=>{
+     const count=skills?.[d.id]?.stages?.[row.index]?.attempts;
+     return Number.isSafeInteger(count)&&count>0;
+    });
+    if(attempted||(Number.isSafeInteger(total)&&total>0))highest=row.low;
+   }
+  }
+  return highest;
+ }
+ const api={presets,apply,selected,matches,range,build,highestPlayedGrade,advancement,advance,stableStage,applyLimit,selectedLimit};
  if(typeof module==='object')module.exports=api;else root.PracticePresets=api;
 })(typeof globalThis==='object'?globalThis:this);
 

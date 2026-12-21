@@ -24,7 +24,7 @@ function state(){
  const seen=new Set();l.album=(Array.isArray(l.album)?l.album:[]).filter(m=>validObject(m)&&allowed.includes(m.id)&&validObject(m.photo)&&!seen.has(m.id)&&seen.add(m.id)).slice(0,40);
  return l;
 }
-function snapshot(friend=selectedFriend().id){return {friend,level:friendLevel(friend),mainLevel:mainPetLevel(),wall:roomState().wall,items:[...state().placements],equipped:{...(friend==='main'?game():game().friends[friend]).equipped},avatar:{...avatarState()},date:todayKey()};}
+function snapshot(friend=selectedFriend().id){return {friend,level:friendLevel(friend),mainLevel:mainPetLevel(),wall:roomState().wall,items:[...state().placements],equipped:{...(friend==='main'?game():game().friends[friend]).equipped},avatar:{...avatarState()},avatarStage:avatarGrowthStage(),date:todayKey()};}
 function remember(id,title,icon,friend){const l=state();if(l.album.some(m=>m.id===id))return false;const photo=snapshot(friend);l.album.push({id,title,icon,photo});return true;}
 function sync(){
  const before=JSON.stringify(game());const l=state();syncFriendKeepsakes();
@@ -78,7 +78,7 @@ function photo(m){const p=m.photo,f=FRIENDS.find(f=>f.id===p.friend)||FRIENDS[0]
  const date=typeof p.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(p.date)?new Date(p.date+'T12:00:00'):new Date();
  const costume=Object.fromEntries(['hat','bow','badge','hand'].map(slot=>[slot,SHOP.find(i=>i.id===e[slot]&&i.slot===slot)?.id]));
  const friend=ForestArt.pet(f,level,costume,avatarState(avatar),false,Number.isFinite(date.valueOf())?date:new Date());
- return `<div class="nl-photo" style="background:${wall.color}"><span class="nl-photo-avatar">${avatarArt(avatar)}</span>${friend}<div>${items.slice(0,5).map(id=>ROOM_ITEMS.find(i=>i.id===id&&i.id!=='none')?.icon||'').join(' ')}</div><small>${f.name} Lv.${level}</small></div>`;
+ return `<div class="nl-photo" style="background:${wall.color}"><span class="nl-photo-avatar">${avatarArt(avatar,p.avatarStage??null)}</span>${friend}<div>${items.slice(0,5).map(id=>ROOM_ITEMS.find(i=>i.id===id&&i.id!=='none')?.icon||'').join(' ')}</div><small>${f.name} Lv.${level}</small></div>`;
 }
 function albumPanel(){const l=state();return `<h2>おもいで アルバム <small>${l.album.length}まい</small></h2><p>はじめての おでかけ、おりょうり、おはなしを じどうで のこすよ。しゃしんは そのときの きせかえと おへや。</p><div class="nl-grid">${[...l.album].reverse().map(m=>'<article class="nl-memory">'+photo(m)+'<strong>'+esc(String(m.icon||'📷'))+' '+esc(String(m.title||'おもいで'))+'</strong><small>'+esc(String(m.photo.date||''))+'</small></article>').join('')}</div><h3>おでかけの たからもの</h3><div class="nl-grid">${gifts.map(i=>'<div class="nl-card"><span class="nl-icon">'+(l.souvenirs.includes(i.id)?i.icon:'🔒')+'</span><strong>'+i.name+'</strong><small>'+(l.souvenirs.includes(i.id)?'おへやに かざれるよ':'おでかけで みつけよう')+'</small></div>').join('')}</div>${friendKeepsakeShelf()}`;}
 function render(message=''){

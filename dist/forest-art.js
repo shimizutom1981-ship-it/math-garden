@@ -232,12 +232,22 @@ const ForestArt = (() => {
     if(a.accessory==='railbag')detail+=`<g transform="translate(-327 -139) scale(3.55)">${avatarAccessoryArt('railbag')}</g>`;
     return `<g class="fg-clothes">${clip(cut,garment)}${detail}</g>`;
   }
-  function human(a,frame='-315 -48 610 1070',small=false) {
+  function human(a,frame='-315 -48 610 1070',small=false,stage=null) {
     const [i,hue]=dressFor(a);
     const dye=hue?`hue-rotate(${hue}deg)`:'';
-    const content=face(a,true)+legs(a,i,dye)+body(a,i,dye)+face(a);
+    // Keep the feet on the ground and both layers of hair at the collar.
+    // Old album pictures and wardrobe icons retain their original proportions.
+    const growing=!small&&Number.isInteger(stage)&&stage>=0&&stage<=9;
+    const scale=growing?0.73+0.03*stage:1;
+    const collar=985-(985-222)*scale;
+    const headScale=0.91+0.01*stage;
+    const head=part=>!growing||!part?part:
+      `<g transform="translate(0 ${collar}) scale(${headScale}) translate(0 -222)">${part}</g>`;
+    const clothes=legs(a,i,dye)+body(a,i,dye);
+    const dressed=growing?`<g transform="translate(0 985) scale(${scale}) translate(0 -985)">${clothes}</g>`:clothes;
+    const content=head(face(a,true))+dressed+head(face(a));
     if(small)return icon(frame,content);
-    return `<svg class="avatar-art" viewBox="${frame}" data-cut="${i}" role="img" aria-label="じぶんの アバター">
+    return `<svg class="avatar-art" viewBox="${frame}" data-cut="${i}"${growing?' data-avatar-stage="'+stage+'"':''} role="img" aria-label="じぶんの アバター">
       <ellipse cx="-17" cy="985" rx="198" ry="24" fill="#42391b" opacity=".18"/>
       <g class="fg-person">${content}</g></svg>`;
   }
