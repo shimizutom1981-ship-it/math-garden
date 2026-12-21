@@ -87,7 +87,12 @@ function blade(parent, m, d, sign, sprout) {
   );
   const vein = (path, radius, shade, count = 16, size = 5) =>
     details.push(
-      filament(path, radius, shade, ...grid(d, count, size, Math.ceil(count * 0.45), size > 5 ? 4 : 3))
+      filament(
+        path,
+        d.lite ? (t) => radius(t) * 1.12 : radius,
+        shade,
+        ...grid(d, count, size, Math.ceil(count * 0.5), size > 5 ? 5 : 3)
+      )
     );
   for (const side of [1, -1]) {
     const rib = (t) => point(0, t, side);

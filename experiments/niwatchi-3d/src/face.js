@@ -147,6 +147,12 @@ export function face(head, m, d) {
       const guide = vec().fromBufferAttribute(pos, i);
       guide.x *= 0.62;
       n.lerp(guide.normalize(), 0.84 - (0.16 * i) / pos.count).normalize();
+      // The simplified lock has fewer sections. Keep its shading normal
+      // in the same hemisphere as the local geometric normal.
+      if (d.lite) {
+        const base = vec().fromBufferAttribute(normals, i);
+        n.addScaledVector(base, Math.max(0, 0.16 - n.dot(base))).normalize();
+      }
       normals.setXYZ(i, n.x, n.y, n.z);
     }
     locks.push(shape);

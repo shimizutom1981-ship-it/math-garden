@@ -40,7 +40,7 @@ function trunk(body, m, d) {
     c.lerp(rgb('#fff4de'), 0.84 * bell(x / 85, (y - 179) / 107) * smooth(0, 66, z));
     return [vec(x, y, z), c, u * 5 + 0.16 * Math.sin(2 * a) * Math.sin(v * 5.2), v * 2.3];
   };
-  mesh(body, 'Waist', patch(...grid(d, 78, 48, 36, 22), surface, { wrap: true }), m.fur);
+  mesh(body, 'Waist', patch(...grid(d, 78, 48, 46, 26), surface, { wrap: true }), m.fur);
   fleece(
     body,
     'Ruff',
@@ -121,7 +121,7 @@ function plume(body, m, d) {
     c.lerp(rgb('#fff6dd'), 0.74 * smooth(0.38, 0.87, t));
     return [p, c, 3 * u + 0.12 * Math.sin(t * 11 + a * 3), t * 5.5];
   }
-  mesh(tail, 'Curl', patch(...grid(d, 48, sections, 32, 42), surface, { wrap: true }), m.fur);
+  mesh(tail, 'Curl', patch(...grid(d, 48, sections, 40, 46), surface, { wrap: true }), m.fur);
   fleece(
     tail,
     'Tassel',

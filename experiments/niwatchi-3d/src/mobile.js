@@ -34,6 +34,11 @@ function trimTufts(g) {
         q.fromBufferAttribute(attr, i * 5 + j + 2);
         p.lerp(q, 0.39);
         if (name === 'normal') p.normalize();
+        if (name === 'position') {
+          // A single taper should still catch light at the same width halfway up.
+          q.fromBufferAttribute(attr, i * 5 + 1 - j);
+          p.addScaledVector(q.sub(p), -0.12);
+        }
         out.setXYZ(i * 3 + j, p.x, p.y, p.z);
       }
       out.copyAt(i * 3 + 2, attr, i * 5 + 4);

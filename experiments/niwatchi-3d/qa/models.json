@@ -202,14 +202,14 @@
   },
   "C-lite": {
     "meshes": 24,
-    "vertices": 30521,
-    "triangles": 42102,
+    "vertices": 33290,
+    "triangles": 42867,
     "materials": 9,
     "textures": 6,
     "targets": 15,
     "sizeMetres": [
       0.96344,
-      1.17706,
+      1.17722,
       0.85268
     ],
     "minY": 0,
@@ -251,7 +251,7 @@
         "seconds": 3.2
       }
     ],
-    "bytes": 1863300,
+    "bytes": 1967692,
     "validation": {
       "version": "2.0.0-dev.3.10",
       "numErrors": 0,

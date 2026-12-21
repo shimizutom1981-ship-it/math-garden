@@ -159,11 +159,11 @@
     }
   },
   "C-lite": {
-    "vertices": 30521,
-    "triangles": 42102,
+    "vertices": 33290,
+    "triangles": 42867,
     "unusedVertices": 0,
     "zeroArea": 0,
-    "boundaryEdges": 15140,
+    "boundaryEdges": 16863,
     "inconsistentWinding": 0,
     "sharedByMoreThanTwo": 0,
     "opposingNormals": {
@@ -172,8 +172,8 @@
         "total": 9072
       },
       "Cowlick": {
-        "faces": 242,
-        "total": 1905
+        "faces": 119,
+        "total": 1548
       },
       "LidL": {
         "faces": 1,
@@ -185,13 +185,13 @@
       },
       "Shoot": {
         "faces": 8,
-        "total": 800
+        "total": 856
       }
     },
     "detailCost": {
       "other": {
-        "vertices": 26972,
-        "triangles": 38492
+        "vertices": 29741,
+        "triangles": 39257
       },
       "stitches": {
         "vertices": 3549,
