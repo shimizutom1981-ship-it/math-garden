@@ -55,6 +55,27 @@ try {
     shot: (p, name) => p.screenshot({ path: '.work/ui/' + family + '-' + name + '.png' }),
   });
   assert(await page.locator('#original').isVisible());
+  if (process.argv[3]) {
+    const local = await browser.newPage({
+      offline: true,
+      reducedMotion: 'reduce',
+      viewport: { width: 390, height: 844 },
+    });
+    local.on('pageerror', (e) => errors.push(e.message));
+    local.on('request', (r) => {
+      if (!/^(data|blob):/.test(r.url())) errors.push(r.url());
+    });
+    await local.setContent(await readFile(process.argv[3], 'utf8'));
+    await local.locator('.puzzle').waitFor();
+    await local.waitForFunction(
+      () =>
+        document.querySelector('.stage').dataset.variant === 'C-lite' ||
+        document.querySelector('#model').hidden
+    );
+    const still = await local.locator('canvas').isHidden();
+    await testPlay(local, { fallback: still, playOnly: true });
+    console.log(family, 'offline play-only file completed', still ? 'with stills' : 'with WebGL 2');
+  }
   assert.deepEqual(errors, []);
   console.log(
     family,

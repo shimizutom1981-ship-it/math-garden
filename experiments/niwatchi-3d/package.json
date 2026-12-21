@@ -10,13 +10,13 @@
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "render": "node scripts/render.mjs",
-    "test": "node scripts/check.mjs && node scripts/play.mjs",
+    "test": "node scripts/font.mjs --check && node scripts/check.mjs && node scripts/play.mjs",
     "portable": "node scripts/portable.mjs",
     "video": "node scripts/video.mjs",
     "test:godot": "node scripts/godot.mjs",
     "test:blender": "blender --background --factory-startup --python-exit-code 1 --python qa/blender.py",
     "benchmark": "node scripts/benchmark.mjs",
-    "test:portable": "npm run portable && node scripts/check.mjs .work/niwatchi-3d.html",
+    "test:portable": "npm run portable && npm run portable:play && node scripts/check.mjs .work/niwatchi-3d.html .work/niwatchi-play.html",
     "baseline": "node scripts/baseline.mjs",
     "cycles": "node scripts/cycles.mjs",
     "format": "prettier --write \"src/*.js\" \"qa/*.{js,mjs}\" \"scripts/*.mjs\" index.html qa/studio.html styles.css",
@@ -25,7 +25,9 @@
     "geometry": "node scripts/geometry.mjs",
     "mobile": "node scripts/mobile.mjs",
     "play-video": "node scripts/play-video.mjs",
-    "render:godot": "node scripts/godot.mjs --render"
+    "render:godot": "node scripts/godot.mjs --render",
+    "portable:play": "node scripts/portable.mjs --play",
+    "font": "node scripts/font.mjs"
   },
   "dependencies": {
     "@fontsource/zen-maru-gothic": "5.3.2",
@@ -38,6 +40,7 @@
     "playwright": "1.62.1",
     "prettier": "3.8.1",
     "sharp": "0.35.6",
+    "subset-font": "2.10.0",
     "three-mesh-bvh": "0.9.5"
   }
 }

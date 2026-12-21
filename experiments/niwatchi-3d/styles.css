@@ -3,8 +3,8 @@
   font-style: normal;
   font-weight: 900;
   font-display: swap;
-  src: url('./node_modules/@fontsource/zen-maru-gothic/files/zen-maru-gothic-japanese-900-normal.woff2')
-    format('woff2');
+  /* Zen Maru Gothic, UI subset. SIL OFL 1.1, see art/OFL.txt. */
+  src: url('./art/maru.woff2') format('woff2');
 }
 :root {
   --ink: #284d42;
@@ -1424,6 +1424,12 @@ h1 .play-title {
 }
 .playing #back {
   display: inline-flex;
+}
+[data-play-only] .mast {
+  justify-content: center;
+}
+[data-play-only] #back {
+  display: none;
 }
 .playing .play-title {
   display: inline;

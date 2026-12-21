@@ -33,7 +33,7 @@ export function checkQuestions() {
   assert.equal(coverage.size, 30);
 }
 
-export async function testPlay(page, { touch = false, shot, fallback = false } = {}) {
+export async function testPlay(page, { touch = false, shot, fallback = false, playOnly = false } = {}) {
   const press = (item) => (touch ? item.tap() : item.click());
   const get = (selector) => page.locator(selector);
   const motion = async (name) => {
@@ -46,7 +46,7 @@ export async function testPlay(page, { touch = false, shot, fallback = false } =
       assert.equal(part, { Wave: '0% 0%', Look: '100% 0%', Tilt: '0% 100%', Jump: '100% 100%' }[name]);
     }
   };
-  await press(get('#try'));
+  if (!playOnly) await press(get('#try'));
   await get('.puzzle').waitFor();
   if (!fallback) await get('[data-variant=C-lite]').waitFor();
   await motion('Wave');
@@ -95,6 +95,12 @@ export async function testPlay(page, { touch = false, shot, fallback = false } =
   await motion('Wave');
   assert.equal(await get('#steps .earned').count(), 0);
   assert.equal(await get('#round').innerText(), 'もんだい 1 / 3');
+  if (playOnly) {
+    assert(!(await get('#back').isVisible()));
+    await page.keyboard.press('Escape');
+    assert(await get('.puzzle').isVisible());
+    return;
+  }
   await press(get('#back'));
   await get('.puzzle').waitFor({ state: 'hidden' });
   assert(await get('#try').isVisible());

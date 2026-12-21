@@ -16,6 +16,15 @@ await session(async (page, url) => {
   await page.waitForSelector('[data-variant=C-lite]');
   await page.evaluate(() => document.fonts.ready);
   assert.deepEqual(files, ['niwatchi-C-lite.glb']);
+  assert.deepEqual(
+    await page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .filter((r) => /images\/(reference|A|B|C)\.webp/.test(r.name))
+        .map((r) => r.name)
+    ),
+    []
+  );
   const waitMotion = (name) => page.waitForSelector('[data-motion=' + name + ']', { timeout: 12500 });
   const result = async (name) => {
     await waitMotion(name);

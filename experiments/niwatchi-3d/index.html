@@ -51,7 +51,10 @@
         <section class="stage" aria-label="3Dのにわっち" data-bg="garden">
           <div class="world">
             <figure id="original" hidden>
-              <img src="images/reference.webp" alt="原画。葉の耳、黄緑の目、巻き尾、鞄を持つにわっち" />
+              <img
+                data-photo="images/reference.webp"
+                alt="原画。葉の耳、黄緑の目、巻き尾、鞄を持つにわっち"
+              />
               <figcaption>原画</figcaption>
             </figure>
             <div class="viewport">
@@ -61,7 +64,7 @@
                 role="img"
                 aria-label="にわっちの3Dモデル。矢印で回転、プラスとマイナスで拡大縮小、ホームで視点リセット"
               ></canvas>
-              <img class="poster" src="images/C.webp" alt="にわっちの静止画" />
+              <img class="poster" alt="にわっちの静止画" />
               <div class="cue-image" role="img" aria-label="にわっちのしぐさ"></div>
               <span class="tag3d">3D</span>
             </div>
@@ -139,7 +142,7 @@
             </h2>
             <div class="choices" role="group" aria-label="モデル">
               <button class="choice" data-design="A" aria-pressed="false">
-                <span class="portrait"><img src="images/A.webp" alt="" /></span>
+                <span class="portrait"><img data-photo="images/A.webp" alt="" /></span>
                 <span class="desc">
                   <b>
                     <em>A</em>
@@ -150,7 +153,7 @@
                 <span class="tick"><i data-icon="check"></i></span>
               </button>
               <button class="choice" data-design="B" aria-pressed="false">
-                <span class="portrait"><img src="images/B.webp" alt="" /></span>
+                <span class="portrait"><img data-photo="images/B.webp" alt="" /></span>
                 <span class="desc">
                   <b>
                     <em>B</em>
@@ -161,7 +164,7 @@
                 <span class="tick"><i data-icon="check"></i></span>
               </button>
               <button class="choice" data-design="C" aria-pressed="true">
-                <span class="portrait"><img src="images/C.webp" alt="" /></span>
+                <span class="portrait"><img data-photo="images/C.webp" alt="" /></span>
                 <span class="desc">
                   <b>
                     <em>C</em>
@@ -269,7 +272,7 @@
         モデル情報
       </h2>
       <div class="identity">
-        <img src="images/C.webp" alt="" />
+        <img alt="" />
         <div>
           <small>にわっち　Lv.5</small>
           <h3></h3>

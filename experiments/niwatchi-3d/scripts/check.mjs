@@ -182,6 +182,42 @@ await session(async (page, url, browser) => {
     assert.deepEqual(files, []);
     assert.deepEqual(errors, []);
     await still.close();
+    if (process.argv[3]) {
+      const game = await readFile(process.argv[3], 'utf8');
+      assert(Buffer.byteLength(game) < 4e6);
+      for (const fallback of [false, true]) {
+        const trial = await browser.newPage({
+          offline: true,
+          isMobile: true,
+          hasTouch: true,
+          reducedMotion: 'reduce',
+          viewport: { width: 390, height: 844 },
+          deviceScaleFactor: 2,
+        });
+        watch(trial);
+        trial.on('request', (r) => {
+          if (!/^(data|blob):/.test(r.url())) files.push(r.url());
+        });
+        if (fallback) await trial.evaluate(disableWebGL);
+        await trial.setContent(game);
+        await trial.waitForSelector('.puzzle');
+        await trial.evaluate(() => document.fonts.ready);
+        assert.deepEqual(await trial.evaluate(() => Object.keys(globalThis.niwatchiFiles).sort()), [
+          'images/C-lite.webp',
+          'models/niwatchi-C-lite.glb',
+        ]);
+        await testPlay(trial, {
+          touch: true,
+          fallback,
+          playOnly: true,
+          shot: (p, name) => shot(p, 'offline-' + (fallback ? 'still-' : '') + name),
+        });
+        await trial.close();
+      }
+      assert.deepEqual(files, []);
+      assert.deepEqual(errors, []);
+      console.log('Play-only file finished all three rounds both with and without WebGL. No external files.');
+    }
     console.log(
       'Offline document and fallback passed with no additional files. A/B/C and C-lite downloads matched.'
     );

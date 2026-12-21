@@ -15,6 +15,12 @@ const details = $('#details'),
   status = $('.load');
 const clamp = T.MathUtils.clamp;
 const asset = (path) => globalThis.niwatchiFiles?.[path] ?? path;
+const playOnly = document.documentElement.hasAttribute('data-play-only');
+const isGame = () => playOnly || location.hash === '#play';
+function loadPhotos() {
+  for (const photo of all('[data-photo]'))
+    if (!photo.hasAttribute('src')) photo.src = asset(photo.dataset.photo);
+}
 const choose = (selector, button) =>
   all(selector).forEach((el) => el.setAttribute('aria-pressed', el === button));
 const number = (x) => x.toLocaleString('ja-JP');
@@ -156,6 +162,7 @@ function enable3D(value) {
   canvas.tabIndex = value && !savedView ? 0 : -1;
 }
 function stills(id) {
+  if (isGame()) return;
   $('#still-turn').src = asset('images/turntable-' + variantFor(id) + '.webp');
   $('#still-poses').src = asset(
     variantFor(id) === 'C-lite' ? 'images/actions-C-lite.webp' : 'images/actions.webp'
@@ -383,7 +390,7 @@ const game = counting(puzzle, (name) => {
   play(name, paused ? poses[name] : 0);
 });
 function route() {
-  const playing = location.hash === '#play';
+  const playing = isGame();
   if (playing === Boolean(savedView)) return;
   if (stage.classList.contains('theatre')) expand(false);
   if (details.open) details.close();
@@ -417,6 +424,7 @@ function route() {
   } else {
     const previous = savedView;
     savedView = null;
+    loadPhotos();
     Object.assign(view, previous.view);
     zoomTo(previous.view.zoom);
     spin(previous.spinning);
@@ -469,7 +477,7 @@ $('#compare').onclick = () => {
 };
 $('#expand').onclick = () => expand(!stage.classList.contains('theatre'));
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && savedView) location.hash = 'viewer';
+  if (e.key === 'Escape' && savedView && !playOnly) location.hash = 'viewer';
   else if (e.key === 'Escape' && !details.open && stage.classList.contains('theatre')) expand(false);
 });
 $('#spin').onclick = () => spin(!spinning);
@@ -550,5 +558,8 @@ try {
   fallback('この環境では3D表示に必要な WebGL 2 が使えないため、画像で表示しています。');
 }
 window.addEventListener('hashchange', route);
-if (location.hash === '#play') route();
-else load('C');
+if (isGame()) route();
+else {
+  loadPhotos();
+  load('C');
+}
