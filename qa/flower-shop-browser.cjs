@@ -1,10 +1,10 @@
 // Fresh local contexts only. Operate the same buttons a child can use.
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {launch,mobile}=require('./flower-platform.cjs'),assert=require('node:assert/strict'),fs=require('node:fs');
 const folder=process.env.SCREEN_DIR;
 if(folder)fs.mkdirSync(folder,{recursive:true});
 const sizes=[360,390,820,1366];
 async function run(browser,width){
-  const p=await browser.newPage({viewport:{width,height:width<740?844:960},hasTouch:true,isMobile:width<740,deviceScaleFactor:1});
+  const p=await browser.newPage({viewport:{width,height:width<740?844:960},hasTouch:true,isMobile:mobile&&width<740,deviceScaleFactor:1});
   const errors=[];
   p.on('pageerror',e=>errors.push(String(e)));
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,220))});
@@ -134,7 +134,7 @@ async function run(browser,width){
   }finally{await p.close()}
 }
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  const browser=await launch();
   try{for(const w of sizes)await run(browser,w)}
   finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

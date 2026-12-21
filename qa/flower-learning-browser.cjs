@@ -1,5 +1,5 @@
 // Requires node preview.cjs. Test the JST calendar in a different device zone.
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {launch,mobile}=require('./flower-platform.cjs'),assert=require('node:assert/strict'),fs=require('node:fs');
 const folder=process.env.SCREEN_DIR;
 if(folder)fs.mkdirSync(folder,{recursive:true});
 const first='2026-12-31',second='2027-01-01';
@@ -9,7 +9,7 @@ const praise=[
   'いっぱい がんばったね！\nちょっと いっしょに ひとやすみしよう！'
 ];
 async function run(browser,width,height){
-  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<740,
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:mobile&&width<740,
     timezoneId:'America/Los_Angeles',deviceScaleFactor:1});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
@@ -176,7 +176,7 @@ async function run(browser,width,height){
   }finally{await p.close()}
 }
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  const browser=await launch();
   try{
     for(const [w,h] of [[360,640],[390,844],[820,920],[1366,768]])await run(browser,w,h);
   }finally{await browser.close()}

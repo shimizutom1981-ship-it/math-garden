@@ -1,6 +1,6 @@
 // Use the real pre-flower JavaScript to generate a two-child family and an
 // interrupted visit. Requires node preview.cjs and the pre-upgrade git object.
-const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
+const {launch,mobile}=require('./flower-platform.cjs'),fs=require('node:fs'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const previous=process.env.PREVIOUS_RELEASE||'0abf5118d3899e50a23d69ad05b250ff71a72419';
 const url='http://127.0.0.1:4173/';
@@ -72,7 +72,7 @@ async function open(ctx){
   await pick(p);
   return p;
 }
-const context=(browser,raw=null)=>browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,
+const context=(browser,raw=null)=>browser.newContext({viewport:{width:390,height:844},isMobile:mobile,hasTouch:true,
   reducedMotion:'reduce',acceptDownloads:true,storageState:raw?{cookies:[],origins:[{
     origin:new URL(url).origin,localStorage:[{name:key,value:raw}]}]}:undefined});
 const restore=async(p,json)=>{
@@ -467,7 +467,7 @@ async function practice(browser){
 }
 // RUN ALL
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  const browser=await launch();
   try{await upgrade(browser);await failure(browser);await practice(browser);await tabs(browser)}
   finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

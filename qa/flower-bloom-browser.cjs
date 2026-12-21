@@ -1,12 +1,12 @@
 // Exercise all eight stages in real time, in a local, isolated browser.
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {launch,mobile}=require('./flower-platform.cjs'),assert=require('node:assert/strict'),fs=require('node:fs');
 const target='http://127.0.0.1:4173/';
 const folder=process.env.SCREEN_DIR;
 if(folder)fs.mkdirSync(folder,{recursive:true});
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  const browser=await launch();
   try{
-    const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+    const p=await browser.newPage({viewport:{width:390,height:844},isMobile:mobile,hasTouch:true,deviceScaleFactor:1});
     p.setDefaultTimeout(8000);
     const problems=[];
     p.on('pageerror',e=>problems.push(String(e)));
@@ -19,8 +19,21 @@ if(folder)fs.mkdirSync(folder,{recursive:true});
       await p.locator('.profile-button').first().tap();
     };
     await p.goto(target,{timeout:25000});await enter();
-    await p.evaluate(()=>{game().bloom.tickets=9;save();home()});
+    await p.evaluate(()=>{
+      // Render the real oscillator / gain envelope to a local audio buffer.
+      // No sound reaches the speaker and no microphone is needed.
+      data.beforeQuiet.music=false;setNoListening(false);
+      game().bloom.tickets=9;save();home();
+    });
     for(const [rank,id] of Object.entries({N:'cap',R:'crown',SR:'aquarium',SSR:'kimono',UR:'rainDress'})){
+      await p.evaluate(rank=>{
+        const audible=rank==='N'||rank==='SSR'||rank==='UR';
+        setNoListening(rank==='SR');
+        if(data.sound!==audible)document.querySelector('#sound').click();
+        const ctx=window.qaAudio=new OfflineAudioContext(1,44100,44100);
+        petSoundContext={state:'suspended',resume:()=>Promise.resolve(),currentTime:0,
+          createOscillator:()=>ctx.createOscillator(),createGain:()=>ctx.createGain(),destination:ctx.destination};
+      },rank);
       await tap('open','draw');
       await p.evaluate(({rank,id})=>{
         // Control only the random numbers, not the receipt or the grant.
@@ -59,6 +72,12 @@ if(folder)fs.mkdirSync(folder,{recursive:true});
       assert.ok(duration>=3000&&duration<5100,rank+' took '+duration+'ms');
       assert.equal(await p.locator('.fd-result [data-piece="'+id+'"]').count()>0,true);
       assert.equal(await p.locator('.fd-result [data-fl=draw-start]').count(),0);
+      const audible=await p.evaluate(async()=>{
+        const audio=await qaAudio.startRendering();
+        petSoundContext=null;
+        return audio.getChannelData(0).some(x=>Math.abs(x)>.005);
+      });
+      assert.equal(audible,['N','SSR','UR'].includes(rank),'sound '+rank);
       await shot('result-'+rank);
       await tap('draw-keep');
       await p.waitForSelector('.fl-entry');
@@ -94,7 +113,18 @@ if(folder)fs.mkdirSync(folder,{recursive:true});
     assert.equal(await p.evaluate(()=>game().bloom.tickets),1);
     await tap('draw-book');await p.waitForSelector('.fl-single');
     assert.equal(await p.evaluate(()=>game().bloom.draws),8);
+    await p.emulateMedia({reducedMotion:'no-preference'});
+    await p.evaluate(()=>home());await tap('open','draw');await tap('draw-motion');
+    await p.waitForSelector('[data-fl=draw-motion][aria-pressed=true]');
+    await p.reload({timeout:25000});await enter();await tap('open','draw');
+    assert.equal(await p.locator('[data-fl=draw-motion]').getAttribute('aria-pressed'),'true');
+    await tap('draw-start');await p.waitForSelector('.fd-result',{timeout:1200});
+    assert.equal(await p.evaluate(()=>game().bloom.tickets),0);
+    await tap('draw-keep');await p.waitForSelector('.fl-entry');
+    await tap('open','draw');
+    assert.ok(await p.locator('[data-fl=draw-start]').isDisabled());
+    assert.equal(await p.evaluate(()=>game().bloom.draws),9);
     assert.deepEqual(problems,[]);
-    console.log('PASS spam, reload and receipt recovery, equip, skip, reduced motion and catalog');
+    console.log('PASS rendered sound / mute, spam, reload, receipt recovery, equip, skip, OS and saved reduced motion, no tickets');
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -1,6 +1,6 @@
 // Print QA sheets from the real vector library and the real fitting renderer.
 // Only this local QA harness lays out more than a single shelf at a time.
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {launch}=require('./flower-platform.cjs'),assert=require('node:assert/strict'),fs=require('node:fs');
 const folder=process.env.SCREEN_DIR;
 if(folder)fs.mkdirSync(folder,{recursive:true});
 const style=[
@@ -188,7 +188,7 @@ async function outfits(p){
   }
 }
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  const browser=await launch();
   try{
     const p=await browser.newPage({viewport:{width:1510,height:640},deviceScaleFactor:1,reducedMotion:'reduce'});
     const errors=[];
