@@ -11,10 +11,10 @@ export function newStage(canvas, capture=false) {
     light.position.set(x,y,z);
     scene.add(light);
   };
-  scene.add(new T.HemisphereLight(0xfffbfd,0xffe1ca,1.85));
-  sun(0xfff9f3,1.78,-3,5,5);
-  sun(0xfff3d9,2.36,-4,4,-4);
-  sun(0xe3edff,.69,4,1,2);
+  scene.add(new T.HemisphereLight(0xfffaff,0xffdeb9,1.66));
+  sun(0xfff9f4,1.96,-2,5,5);
+  sun(0xfff7df,3.12,-4,3,-4);
+  sun(0xe3edff,.62,4,1,2);
   const shadowMap = document.createElement('canvas');
   shadowMap.width = shadowMap.height = 128;
   const ctx=shadowMap.getContext('2d');
@@ -36,7 +36,7 @@ export function newStage(canvas, capture=false) {
   shade(-.13,.057,.28,.39,.48);
   shade(.13,.057,.28,.39,.48);
   shade(.35,-.15,.51,.56,.16);
-  function frame(yaw=12, pitch=4, span=700, cx=52, cy=300) {
+  function frame(yaw=12, pitch=4, span=700, cx=68, cy=296) {
     const a=yaw*Math.PI/180,b=pitch*Math.PI/180;
     const aspect=canvas.width/canvas.height;
     const h=span*.001;

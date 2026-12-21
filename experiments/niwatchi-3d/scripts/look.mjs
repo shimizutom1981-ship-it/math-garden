@@ -17,7 +17,7 @@ await session(async page=>{
     },id);
     for (const yaw of (process.argv[3]||'12,0,45,90,135,180,225,270,315,370').split(',').map(Number)){
       const data=await page.evaluate(yaw=>{
-        studio.frame(yaw,yaw===370?34:5,710,50*Math.cos(yaw*Math.PI/180));
+        studio.frame(yaw,yaw===370?34:5,710,68*Math.cos(yaw*Math.PI/180));
         studio.draw();
         if(yaw===12) console.log(JSON.stringify(studio.renderer.info.render));
         return studio.renderer.domElement.toDataURL().split(',')[1];

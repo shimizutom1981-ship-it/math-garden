@@ -5,28 +5,28 @@ import { angle, bell, clamp, contour, filament, group, mesh, mix, patch, rgb, sm
 function blade(parent,m,d,sign,sprout) {
   const bladeParts=[], details=[];
   const name = (sprout?'Sprout':'Ear')+(sign>0?'L':'R');
-  const node=group(parent,name, sprout ? 0:sign*73, sprout ? 43:52, sprout ? 0:-14);
+  const node=group(parent,name, sprout ? 0:sign*73, sprout ? 49:52, sprout ? 0:-14);
   const outline = sprout ?
-    [[0,-4,0,1],[6,7,2,10],[21,17,4,18],[35,21,3,17],[48,21,-1,11],[57,19,-4,.15]]:
+    [[0,-4,0,1],[6,7,2,10],[21,17,4,18],[35,21,3,17],[48,21,-1,11],[53,21,-4,.15]]:
     [[0,0,0,27],[18,19,-2,52],[33,46,-8,66],[44,76,-16,67],
-      [55,109,-27,58],[62,141,-41,44],[65,165,-53,31],[61,188,-65,14],[64,204,-69,.35]];
+      [55,109,-27,58],[62,141,-41,44],[65,165,-53,31],[59,188,-63,14],[63,204,-66,.28]];
   function leaf(a,t,f) {
     const [x,y,z,w]=contour(outline,t);
     if (sprout) {
       return vec(sign*(x-a*w*.52), y+a*w*.88, z+f*w*.42-3.1*Math.abs(a));
     }
-    const curve = 27*t*t + sign*5*Math.sin(t*Math.PI);
+    const curve = 36*t*t + sign*5*Math.sin(t*Math.PI);
     const size=d.ears, width=w*d.blade;
     const curl = d.earBend;
     const dx = (sign*x+curve)*size + sign*a*width*.94;
     const dy = size*(y - w*a*(.39-.15*t) - sign*t**3*5);
-    const dz = z*curl - w*a*(.22+.19*t) + w*(f*(.31+.09*curl)+a*a*.29) +
+    const dz = z*curl - w*a*(.22+.19*t) + w*(f*(.31+.09*curl)+a*a*.29+.058*Math.cos(6*a)*Math.sin(Math.PI*t)) +
       2.1*Math.sin(15*t+4*a)*a*a*Math.sin(Math.PI*t);
     return vec(dx,dy,dz);
   }
   const point = (a,v,side=1) => leaf(a,v,side*Math.sqrt(Math.max(0,1-a*a)));
   const color = (a,t,f)=>{
-    if (sprout) return rgb('#798c14').lerp(rgb('#c5d828'),.1+.7*t+.2*f);
+    if (sprout) return rgb('#687609').lerp(rgb('#abc51e'),.1+.67*t+.18*f);
     const dark=rgb(d.green), gold=rgb('#e5d961');
     const mottling=.04*(Math.sin(19*a+27*t)+Math.sin(65*t-12*a));
     const fade=clamp(.78*(1-smooth(0,.68,t))+.23*a+.19*bell((t-.95)/.14)+mottling);
@@ -43,23 +43,23 @@ function blade(parent,m,d,sign,sprout) {
     const rib=t=>point(0,t,side);
     vein(rib, t=> (sprout?1.5:2.45)*(.98-.92*t),sprout?'#e4eb73':'#ffdf71',sprout?14:44,7);
     if (sprout) continue;
-    vein(t=>point(side,t),t=>1.45-.98*t,'#ffdf79',45);
+    vein(t=>point(side,t),t=>1.92-.98*t,'#ffdf79',45);
     for (const way of [1,-1]) {
       for (let i=0;i<4;i++) {
         const start=.089+i*.197+(way===1?0:.075);
         const end=Math.min(.988,start+.199+.108*(1-start));
         // Branches sweep outwards, then turn up before they meet the lip.
         const path = t => {
-          const a=way*(.985*t**.92+.067*Math.sin(Math.PI*t));
+          const a=way*(.985*t**.92+.076*Math.sin(Math.PI*t));
           const h=mix(start,end,t*(.64+.36*t))+.025*Math.sin(6*t);
           return point(a,h,side);
         };
-        vein(path,t=>.10+(1.66-i*.19)*(1-t)**.8, '#ffed9b');
+        vein(path,t=>.16+(1.96-i*.16)*(1-t)**.78, '#ffed9b');
         if (side>0 && i<3) vein(t=>{
-          const j=.52+.36*t, a=way*(.985*j**.92+.067*Math.sin(Math.PI*j)-.2*t);
+          const j=.52+.36*t, a=way*(.985*j**.92+.076*Math.sin(Math.PI*j)-.2*t);
           const h=mix(start,end,j*(.64+.36*j))+.025*Math.sin(6*j)+.11*t;
           return point(a,h,side);
-        },t=>.08+.64*(1-t),'#f9e58b',10,4);
+        },t=>.14+.98*(1-t),'#f9e58b',10,4);
       }
     }
   }
@@ -71,12 +71,12 @@ function blade(parent,m,d,sign,sprout) {
 export function foliage(head,m,d) {
   const ears=[-1,1].map(sign=>blade(head,m,d,sign,false));
   const stem=group(head,'Seedling',0,d.headHeight-6,0);
-  mesh(stem,'Shoot',filament(t=>vec(5*t*t,45*t,1.5*Math.sin(t*5)),
+  mesh(stem,'Shoot',filament(t=>vec(5*t*t,51*t,1.5*Math.sin(t*5)),
     t=>5.2-2.8*t,t=>rgb('#797426').lerp(rgb('#aaba23'),t),20,10),m.leaf);
   for (const sign of [-1,1]) {
     const small=blade(stem,m,d,sign,true);
     small.position.x=5;
-    small.rotation.set(.09,sign*.16,sign*-.03);
+    small.rotation.set(.09,sign*.16,sign*.09);
   }
   stem.rotation.z=-.09;
   stem.scale.setScalar(d.sprout);

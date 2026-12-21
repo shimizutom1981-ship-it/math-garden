@@ -6,22 +6,22 @@ import { group, rad } from './shape.js';
 import { paints } from './paint.js';
 
 const faithful={
-  faceWidth:131, headHeight:103, headDepth:104, spacing:51, eye:1, eyeY:-5, smile:1,
-  yaw:-7, chin:-18, roll:-12, height:350, blush:.70,
+  faceWidth:131, headHeight:101, headDepth:104, spacing:51, eye:1, eyeY:-5, smile:1,
+  yaw:-7, chin:-18, roll:-12, height:348, blush:.70,
   coat:'#ffecdc', shadow:'#e1af85', green:'#659044',
-  ears:1, blade:1, earBend:.92, sprout:1.04,
-  tail:1.06, tailSpan:.965, tailHigh:1.04, tailDeep:1.13,
-  body:1, chest:1, paw:1, bag:1, tuft:1, fuzz:2350
+  ears:1, blade:1.044, earBend:.92, sprout:1.04,
+  tail:1.03, tailSpan:.926, tailHigh:.967, tailDeep:1.13,
+  body:1, chest:1, paw:1, bag:1.025, tuft:1, fuzz:2430
 };
 export const designs = {
   A:faithful,
   B:{ ...faithful, faceWidth:138, headHeight:113, headDepth:108,
-    spacing:54, eye:1.12, eyeY:-10, smile:1.09, blush:.88, chin:-12, roll:-8, height:357,
-    ears:.86, blade:1.045, earBend:.80, sprout:1.11, tail:1.10, tailSpan:1.005,
+    spacing:54, eye:1.125, eyeY:-10, smile:1.09, blush:.88, chin:-12, roll:-8, height:350,
+    ears:.86, blade:1.045, earBend:.80, sprout:1.11, tail:1.06, tailSpan:.95,
     tailHigh:1.05, paw:1.08, body:.98, tuft:.83, coat:'#ffece3', shadow:'#e8ab7d', green:'#69a94d' },
   C:{ ...faithful, faceWidth:135, headHeight:109, headDepth:113, eye:1.04,
     roll:-10, chin:-15, height:352, ears:.99, blade:.95, earBend:1.38,
-    body:1.01, chest:1.09, tail:1.085, tailSpan:.995, tailDeep:1.38, tailHigh:1.08,
+    body:1.01, chest:1.09, tail:1.055, tailSpan:.96, tailDeep:1.38, tailHigh:1.08,
     tuft:1.18, fuzz:3350, coat:'#ffe9d2', shadow:'#df9c69', green:'#478958', bag:1.05 }
 };
 

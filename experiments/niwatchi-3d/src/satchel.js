@@ -1,7 +1,7 @@
 import { angle, clamp, contour, filament, group, mesh, mix, oval, patch, power, rgb, vec } from './shape.js';
 
 const hide='#bd673a', border='#86401f', trim='#e79957', thread='#ffcf8a';
-const brass='#f7aa20';
+const brass='#ffba32';
 const stitch = (path, n, radius=.65) => Array.from({length:n},(_,i)=>
   filament(t=>path((i+.16+t*.58)/n),radius,thread,2,4));
 
@@ -23,6 +23,7 @@ function pocket(bag,m) {
   }
   pillow(60,47,0,-3,19,hide);
   pillow(56,42,-2,13,7,'#c77d48');
+  pillow(55,21,25,14,7.5,'#a14b23');
   for (const z of [-16,11]) {
     edges.push(filament(t=>perimeter(t,58,45,0,z),1.6,border,76));
     edges.push(filament(t=>perimeter(t,58,45,0,z+1.1),.89,trim,76));
@@ -31,7 +32,7 @@ function pocket(bag,m) {
     // Rounded corners on the lower lip and a bent fold rolling over the top.
     const a=(u-.5)*2, fold=clamp((v-.75)/.25)*Math.PI*.86;
     const y=-4 + 10*Math.abs(a)**4 + (44-10*Math.abs(a)**4)*Math.min(1,v/.75) + 9*Math.sin(fold);
-    return vec(54*a, y, 21.5+2.8*(1-a*a)-34*(1-Math.cos(fold))/2);
+    return vec(54*a, y, 23.1+2.8*(1-a*a)-34*(1-Math.cos(fold))/2);
   };
   leather.push(patch(34,28,(u,v)=>[flap(u,v), '#c87a45',u*2,v*1.45]));
   for(const sign of [0,1]) edges.push(filament(t=>flap(sign,t),2,border,30));
@@ -49,7 +50,7 @@ function pocket(bag,m) {
     leather.push(oval(vec(57*sign,25,0),[7,14,13],border));
     gold.push(oval(vec(63*sign,25,0),[4,8,8],brass,16,10));
   }
-  gold.push(oval(vec(0,8,26),[3.4,4,2.3],'#f7a920',16,9));
+  gold.push(oval(vec(0,9,26),[3.4,4,2.3],'#f7a920',16,9));
   gold.push(patch(22,22,(u,t)=>{
     const a=angle(u), w=.13+Math.sin(Math.PI*t)**.83;
     const x=w*12.4*Math.sin(a);
@@ -68,13 +69,13 @@ function pocket(bag,m) {
 }
 
 export function satchel(body,m,d,surface) {
-  const bag=group(body,'Satchel',99*d.body,149,81*d.chest);
-  bag.rotation.set(-.08,.66,.19,'YXZ');
+  const bag=group(body,'Satchel',99*d.body,144,82*d.chest);
+  bag.rotation.set(-.12,.70,.20,'YXZ');
   bag.scale.setScalar(d.bag);
   bag.updateMatrix();
   pocket(bag,m);
   const lug=sign=>vec(sign*60,25,0).applyMatrix4(bag.matrix);
-  const route=[[.36,.5],[-.04,.56],[-.46,.64],[-.93,.73],[-1.57,.77],
+  const route=[[.37,.54],[-.04,.6],[-.40,.69],[-.93,.76],[-1.57,.77],
     [-2.12,.74],[-2.6,.67],[-3.13,.6],[-3.66,.54],[-4.2,.5],[-4.84,.51]];
   const center = t => {
     const [a,v]=contour(route,t);
