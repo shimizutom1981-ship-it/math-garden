@@ -64,6 +64,7 @@
     }
     function retry(el,msg){
       el.disabled=true;
+      Niwatchi.read({role:'hint',text:msg,grade:4},'retry');
       const h=box().querySelector('.city-hint');h.innerHTML=tip(1,msg);
       h.scrollIntoView({block:'nearest'});
     }
@@ -87,6 +88,7 @@
       commit(true,'town.'+k);
       render(T.buildings[k][0]+'が できた！',scene()+tip(1,T.buildings[k][2])+ctx.say(T.buildings[k][2])+
         `<div class="lab-row">${B('build',T.built(s)===6?'ならびを 見る':'つぎの おねがい →','main')}${B('city','町へ')}</div>`,'city','← 町へ');
+      speak(T.buildings[k][0]+'ができたよ！');
     }
 
     function business(){
@@ -117,7 +119,7 @@
       }else{
         const step=steps[n];
         body=`${route(k)}${before}<div class="lab-panel"><h2>${step[1]} ${step[0]}</h2><p>${step[2]}</p>`+
-          ctx.say((n?steps[n-1][6]:'')+step[2]+'。'+A.sort(step.slice(3,6),T.lines.indexOf(k)+n+1).join('。'))+buttons('produce',step.slice(3,6),T.lines.indexOf(k)+n+1,n)+'</div>';
+          ctx.say(NiwatchiScenes.industry(k,n))+buttons('produce',step.slice(3,6),T.lines.indexOf(k)+n+1,n)+'</div>';
       }
       render(d.name,body,'business','← しごと');
     }
@@ -134,7 +136,7 @@
       render('時間旅行',`<div class="city-scroll"><span>${era}</span><i>${icon}</i><h2>${name}</h2><small>${kana}</small>
         <p>${text}</p><small>歴史を もとに 作った お話だよ。</small></div>
         <div class="city-ask"><h2>${question}</h2>
-        ${ctx.say(era+'。'+kana+'。'+text+'。'+question+'。'+A.sort(opts,n+Math.floor(n/3)).join('。'))}
+        ${ctx.say(NiwatchiScenes.history(n))}
         ${buttons('remember',opts,n+Math.floor(n/3))}</div>`,'timeline','← 時代へ');
     }
     function recall(v,el){
@@ -144,6 +146,7 @@
       const n=who+1,all=s.past.length===T.history.length,area=box().querySelector('.city-ask');
       area.innerHTML=tip(3,'そう、'+T.history[who][6]+'！ '+(first?'町に 博物館が できたよ。':all?'みんなに 会えたね！':''))+
         `<div class="lab-row">${n<T.history.length?B('meet','つぎの 人へ →','main',n):B('timeline','時代を 見る','main')}${B('city','町へ')}</div>`;
+      GardenSpeech.reaction('right',5);
       area.scrollIntoView({block:'nearest'});
     }
     function click(a,v,el){
@@ -158,7 +161,7 @@
         const ok=T.produce(s,line,Number(el.dataset.index),Number(v));
         if(ok===undefined)return;
         if(!ok)return retry(el,'どんな 工夫が ひつようかな？ お仕事を もう一度 見てみよう。');
-        commit();return work(line,true);
+        commit();work(line,true);return GardenSpeech.reaction('right',4);
       }
       if(a==='timeline')return timeline();
       if(a==='meet')return meet(Number(v));

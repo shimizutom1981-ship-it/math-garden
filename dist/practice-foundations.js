@@ -132,15 +132,15 @@ const foundationParents=parents;
 parents=function(){foundationParents();const panel=app.querySelector('.practice-settings'),title=app.querySelector('h1');if(panel&&title&&title.insertAdjacentElement)title.insertAdjacentElement('afterend',panel)};
 document.querySelector('#parent').onclick=parents;
 const foundationWrittenHint=showHint;
-showHint=function(){
+showHint=function(event){
  if(!session||session.done||view!=='quiz')return;
  const id=practiceItem?.skill||Practice.defs.find(d=>d.subject==='math'&&d.courses.includes(q.i))?.id;
  if(['number','compare','addition','subtraction','mathDecompose','mathCarry','mathBorrow','multiply','divide'].includes(id)){
   session.help=true;const h=document.querySelector('#hint');h.classList.remove('hidden');
   const hint=id==='mathCarry'?'まず 10の まとまりを つくって、のこりを たそう。':id==='mathBorrow'?'10の まとまりを ばらして、ひとつずつ ひこう。':q.hint;
-  h.textContent=hint;speak(hint);return;
+  h.textContent=hint;Niwatchi.legacyHint(q,hint,event);return;
  }
- foundationWrittenHint();
+ foundationWrittenHint(event);
 };
 document.head.insertAdjacentHTML('beforeend','<style>.practice-check{display:flex;align-items:center;gap:10px;margin:16px 0}.practice-settings .practice-check input{width:24px;min-width:24px;height:24px;margin:0}.practice-settings details{margin:16px 0}.practice-settings summary{padding:12px;cursor:pointer}.practice-limits{display:grid;gap:16px}.practice-limits label{display:grid;gap:6px;min-width:0}.practice-limits select{width:100%;min-width:0;max-width:100%;font-size:16px;padding:12px;min-height:48px}.practice-settings{overflow-wrap:anywhere}</style>');
 // Complete registration before migrating, including profiles not currently selected.

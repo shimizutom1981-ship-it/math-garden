@@ -10,7 +10,7 @@
   if(typeof on!=='boolean'||on===(data.noListening===true))return;
   if(on){
    data.beforeQuiet={sound:!!data.sound,music:!!data.music};data.noListening=true;data.sound=false;data.music=false;
-   stopMusic();if('speechSynthesis'in window)speechSynthesis.cancel();
+   stopMusic();GardenSpeech.stop();
    // Stop any already scheduled effect, as well as future sounds.
    if(petSoundContext?.state==='running')petSoundContext.suspend().catch(()=>{});
   }else{

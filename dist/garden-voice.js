@@ -5,13 +5,15 @@
   'use strict';
   const cache={},packs=root.GardenVoicePacks=Object.create(null);
   function load(id){
-    if(!Object.hasOwn(root.GardenEnglishData.sets,id))return Promise.reject(Error('pack'));
+    if(id!=='ja'&&!Object.hasOwn(root.GardenEnglishData?.sets||{},id))return Promise.reject(Error('pack'));
     if(packs[id])return Promise.resolve(packs[id]);
     if(!cache[id])cache[id]=new Promise((resolve,reject)=>{
       const el=document.createElement('script');
       el.src='./voices/'+id+'.js?v=1';
-      el.onload=()=>packs[id]?resolve(packs[id]):reject(Error('missing pack'));
-      el.onerror=()=>reject(Error('audio offline'));
+      const timeout=setTimeout(()=>{el.remove();reject(Error('audio timeout'))},10000);
+      const cleanup=()=>{clearTimeout(timeout);el.remove()};
+      el.onload=()=>{cleanup();packs[id]?resolve(packs[id]):reject(Error('missing pack'))};
+      el.onerror=()=>{cleanup();reject(Error('audio offline'))};
       document.head.appendChild(el);
     }).catch(e=>{delete cache[id];throw e});
     return cache[id];
@@ -25,7 +27,7 @@
     function silence(){
       attempt++;
       if(player){
-        player.onended=player.onerror=null;
+        player.onplaying=player.onended=player.onerror=null;
         player.pause();player.removeAttribute('src');player.load();player=null;
       }
     }
@@ -40,6 +42,7 @@
     }
     async function play(pack,text,slow,event){
       if(!can()||rec||waiting)return;
+      root.GardenSpeech.take(silence);
       silence();const token=attempt;
       const good=()=>can()&&attempt===token;
       const fail=()=>{if(good()){silence();notify('error')}};
@@ -55,6 +58,7 @@
         const a=player=new Audio();
         a.preload='auto';a.src=src;
         a.preservesPitch=true;a.playbackRate=slow?.78:1;
+        a.onplaying=()=>{if(good()&&event==='heard')notify('audible')};
         a.onended=()=>{if(good()){silence();notify(event)}};
         a.onerror=fail;
         notify('playing');
@@ -69,6 +73,7 @@
     }
     async function record(){
       if(!can()||!available()||waiting||rec)return;
+      root.GardenSpeech.stop();
       erase();const token=epoch;waiting=true;notify('request');
       let stream;
       try{

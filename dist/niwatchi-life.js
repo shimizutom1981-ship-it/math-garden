@@ -97,6 +97,8 @@ function react(kind){
  if(!message)return;const status=app.querySelector('.game-status');if(status)status.textContent=message;
  petReaction(kind==='stroke'?'pet-petted':kind==='tickle'?'pet-dance':kind==='dance'?'pet-dance':'pet-hop',kind==='ball'?'⚽ ✨':kind==='five'?'🙌 ♥':'♥ ♥ ♥');
  if(kind==='ball'){const stage=app.querySelector('.nl-stage');stage?.classList.remove('nl-playing-ball');if(stage){void stage.offsetWidth;stage.classList.add('nl-playing-ball')}}
+ if(kind==='stroke'&&f.id==='main')GardenSpeech.reaction('pet');
+ else speak(message);
  playFeedSound(kind==='dance');
 }
 const originalFeed=feedPet;
@@ -156,7 +158,15 @@ function act(action,value,token){
  else if(action==='storyFinish'){const s=stories.find(s=>s.id===value&&l.story?.id===value);if(!s||l.story.step!==2)return;if(!l.completed.includes(value))l.completed.push(value);remember('story-'+value,s.name,s.icon,s.friend);l.story=null;message='おはなしの おもいでが アルバムに ふえたよ！'}
  else if(action==='storyPause'){tab='play';message='おはなしの つづきは「おはなし」で また あそぼう。'}
  else return;
- save();render(message);if(['tripStart','tripChoice','tripFinish','storyStart','storyChoice','storyFinish'].includes(action)){const panel=app.querySelector('.nl-content');if(panel)panel.scrollTop=0}if(action==='serve'){petReaction('pet-dance','✨ ♥ ✨');playFeedSound(true)}
+ save();render(message);
+ // Read the authored scene only. The album and the child's data stay on screen.
+ if(action==='serve')GardenSpeech.reaction('meal');
+ else if(action==='tripStart'||action==='tripChoice'||action==='storyStart'||action==='storyChoice'){
+  const trip=action.startsWith('trip'),p=trip?l.trip:l.story;
+  const scene=(trip?trips:stories).find(s=>s.id===p.id);
+  speak(NiwatchiScenes.scene(scene,p.step,p.picks));
+ }else if(message)speak(message);
+ if(['tripStart','tripChoice','tripFinish','storyStart','storyChoice','storyFinish'].includes(action)){const panel=app.querySelector('.nl-content');if(panel)panel.scrollTop=0}if(action==='serve'){petReaction('pet-dance','✨ ♥ ✨');playFeedSound(true)}
 }
 petRoom=render;
 window.NiwatchiLife={act,state,token:()=>renderToken,rewards,trips,stories,recipes,clothes,furniture,capacity,storyOpen,photo};

@@ -103,7 +103,7 @@
       if(!el||el.disabled||!live()||!box.contains(el))return;
       const {lab:a,v}=el.dataset;
       if(a==='read-fixed'){
-        if(voiceOn()&&!el.hidden)speak(v);
+        if(voiceOn()&&!el.hidden)speak(v,{role:'explain'});
         return;
       }
       if(box.querySelector('.lab-say'))quiet();

@@ -43,19 +43,13 @@
         (b.current||b.slot?'とちゅうの レッスンは のこるよ。':'いつでも やすんで いいよ。')+'</p></article>');
       if(voiceOn())speak(info);
     }
-    function prompt(q,t,h){
-      if(q.right)return 'できたね。'+A.label(h.explain);
-      if(q.help)return A.label(h.hint);
-      if(t.jpSound)return t.jpSound+'。'+t.text;
-      return (t.art.includes('mb-text')&&!G.kanji(q.id)?G.plain(t.art)+'。':'')+t.text;
-    }
-    function listen(q){
+    function listen(q,intro){
       if(!voiceOn())return;
-      const t=P.task(q);
-      if(t.voice&&!q.help&&!q.right)return englishSay(t.voice);
-      speak(prompt(q,t,G.support(q.id,t,q)));
+      const t=P.task(q),h=G.support(q.id,t,q);
+      Niwatchi.read(q.right?Niwatchi.explanation(q.id,t,h.explain):
+        q.help?Niwatchi.clue(q.id,t,h,q):Niwatchi.question(q.id,t),intro);
     }
-    function play(b,announce=true){
+    function play(b,announce=true,intro){
       const r=b.pace.run,q=P.current(b),t=P.task(q),h=G.support(q.id,t,q),last=r.at===r.deck.length-1;
       const desc=t.form||root.PathTopics[q.id].title;
       const art=t.touch?counting(t,q,q.right,q.help,'pace-count'):
@@ -70,16 +64,16 @@
         title(t.text)+'<div class="mb-visual">'+art+hint+'</div>'+answerGrid(q.id,t,q,q.right,h,'pace-answer')+
         feedback+'<div class="mb-actions">'+buttons+'</div></article>');
       if(!q.right){guardRetry(q);if(!document.hidden)timer.start(q)}
-      if(announce&&!q.right)listen(q);
+      if(announce&&!q.right)listen(q,intro);
     }
     function done(r){
       const quest=r.mode==='more'?P.quest(r.deck[0].id):'';
       const line=r.deck.length+'もん できたね！';
       openPage('<article class="mb-lesson pace-done"><i class="mb-medal">'+ico.s+'</i>'+title(line)+
         (quest?'<aside class="pace-quest"><b>ちいさな けんきゅう</b><p>'+esc(quest)+'</p>'+
-          (voiceOn()?btn('quest','🔊 きく'):'')+'</aside>':'<p>きょうは ここまででも いいよ。</p>')+
+          (voiceOn()?btn('quest','🔊 きく','mb-soft','data-topic="'+r.deck[0].id+'"'):'')+'</aside>':'<p>きょうは ここまででも いいよ。</p>')+
         '<div class="mb-actions">'+button('home','にわへ もどる →')+'</div>'+btn('menu','ほかの コースも みる','gro-link')+'</article>');
-      if(voiceOn())speak(line+(quest?'ちいさな けんきゅう。'+quest:''));
+      GardenSpeech.reaction('finish',Niwatchi.grade(r.deck.at(-1).id));
     }
     function after(b,result){
       if(!result.end){
@@ -96,7 +90,7 @@
       const b=validBook();if(!b)return;
       const a=el.dataset.month.slice(5);
       if(a==='menu')return menu(b);
-      if(a==='quest'&&voiceOn())return speak(el.closest('aside').querySelector('p').textContent);
+      if(a==='quest'&&voiceOn())return speak(P.quest(el.dataset.topic));
       if(a==='auto'||a==='pick'){
         const mode=a==='auto'?P.suggest(b,todayKey()).mode:el.dataset.size;
         if(!Object.hasOwn(options,mode))return;
@@ -118,7 +112,9 @@
         const r=P.next(b,todayKey());
         if(r){save();return done(r)}
       }else return;
-      save();play(b);
+      save();
+      play(b,true,a==='answer'?'retry':a==='hint'&&q.hintLevel<3?'hint':null);
+      if(a==='answer'&&q.right)GardenSpeech.reaction(Niwatchi.right(q),Niwatchi.grade(q.id));
     }
     return {entry,click,play,after};
   };

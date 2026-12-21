@@ -53,10 +53,10 @@
 if(typeof document!=='undefined'){
  const previousHint=showHint;
  const stages=new WeakMap();
- showHint=function(){
+ showHint=function(event){
   if(!session||session.done||view!=='quiz')return;
   const m=WrittenHints.model(q);
-  if(!m){previousHint();return}
+  if(!m){previousHint(event);return}
   session.help=true;
   const stage=Math.min(2,(stages.get(q)||0)+1);stages.set(q,stage);
   const h=document.querySelector('#hint');h.classList.remove('hidden');
@@ -69,7 +69,7 @@ if(typeof document!=='undefined'){
   }
   const button=document.querySelector('#hintButton');button.textContent=stage===1?'💡 計算の手がかり':'💡 ヒントをもう一度';
   // Never read the original hint here: older subtraction hints contain the answer.
-  speak(stage===1?m.instruction:m.detail);
+  Niwatchi.legacyHint(q,stage===1?m.instruction:m.detail,event,true);
  };
  const style=document.createElement('style');
  style.textContent='.written-hint{text-align:left;max-width:100%;overflow-wrap:anywhere}.written-hint pre{font-family:ui-monospace,Consolas,monospace;font-size:clamp(22px,6vw,30px);line-height:1.5;white-space:pre;width:max-content;max-width:100%;margin:12px auto;letter-spacing:.12em}.written-hint p,.written-hint li{font-size:15px;line-height:1.7}.written-hint ul{padding-left:22px}.written-hint pre{font-variant-numeric:tabular-nums}';document.head.appendChild(style);

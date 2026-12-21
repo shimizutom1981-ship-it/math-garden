@@ -290,8 +290,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       assert.equal(await p.locator('.unit-listen [lang="en"]').isVisible(),true);
       await tap('[data-i="'+(await answerKey())+'"]');assert.equal((await get()).current.phase,'right');
       await example('sounds1',5);
-      assert.match(await p.evaluate(()=>window.spoken.at(-1)),/おちゃ/);
+      const neutral=await p.evaluate(()=>window.spoken.at(-1));
+      assert.match(neutral,/しかく/);assert.doesNotMatch(neutral,/おちゃ/);
+      await act('listen');assert.equal(await p.evaluate(()=>window.spoken.at(-1)),neutral);
       await shot('kana');
+      await act('hint');await act('hint');await act('listen');
+      assert.doesNotMatch(await p.evaluate(()=>window.spoken.at(-1)),/おちゃ/);
+      await tap('[data-i="'+(await answerKey())+'"]');await act('listen');
+      assert.match(await p.evaluate(()=>window.spoken.at(-1)),/おちゃ/);
     }
     if(await p.evaluate(()=> 'speechSynthesis' in window)){
       for(const id of ['head','enInformationDialog0']){
