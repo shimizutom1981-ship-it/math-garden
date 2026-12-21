@@ -1,0 +1,69 @@
+// A single-file proof for local review. The branch remains the source of truth.
+import { build } from 'esbuild';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { extname, dirname } from 'node:path';
+const target = process.argv[2] || '.work/niwatchi-3d.html';
+const types = {
+  '.glb': 'model/gltf-binary',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+};
+async function embed(path) {
+  const mime = types[extname(path)];
+  if (!mime) throw Error('No MIME type for ' + path);
+  return 'data:' + mime + ';base64,' + (await readFile(path)).toString('base64');
+}
+const js = await build({
+  entryPoints: ['src/viewer.js'],
+  bundle: true,
+  format: 'iife',
+  target: 'es2022',
+  minify: true,
+  write: false,
+  legalComments: 'inline',
+});
+const source = js.outputFiles[0].text.replaceAll(/<\/script/gi, '<\\/script');
+let html = await readFile('index.html', 'utf8');
+let css = await readFile('styles.css', 'utf8');
+for (const [token, path] of css.matchAll(/url\(["']?([^)'"]+)["']?\)/g))
+  css = css.replace(token, 'url("' + (await embed(path)) + '")');
+const files = {};
+for (const name of ['actions', 'turntable-A', 'turntable-B', 'turntable-C']) {
+  const path = 'images/' + name + '.webp';
+  files[path] = await embed(path);
+}
+for (const id of 'ABC') {
+  const path = 'models/niwatchi-' + id + '.glb';
+  files[path] = await embed(path);
+}
+for (const [, path] of html.matchAll(/src="(images\/[A-C]\.webp)"/g)) {
+  html = html.replaceAll('src="' + path + '"', 'data-photo="' + path + '"');
+  files[path] ??= await embed(path);
+}
+const init =
+  'globalThis.niwatchiFiles=' +
+  JSON.stringify(files) +
+  ';' +
+  'for(const image of document.querySelectorAll("[data-photo]"))image.src=niwatchiFiles[image.dataset.photo];';
+const licenses = await Promise.all(
+  ['three', '@fontsource/zen-maru-gothic'].map((name) =>
+    readFile('node_modules/' + name + '/LICENSE', 'utf8')
+  )
+);
+html = html
+  .replaceAll('./art/mark.svg', await embed('art/mark.svg'))
+  .replaceAll('images/reference.webp', await embed('images/reference.webp'))
+  .replaceAll('images/comparison.webp', await embed('images/comparison.webp'))
+  .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
+  .replace(/<script type="importmap">[\s\S]*?<\/script>/, '')
+  .replace(/<script type="module"[^>]*><\/script>/, () => '<script>' + init + source + '</script>')
+  .replace(
+    '</body>',
+    () => '<script type="text/plain" id="third-party-licenses">' + licenses.join('\n\n') + '</script></body>'
+  );
+if (!html.includes('globalThis.niwatchiFiles=') || /<script [^>]*src=/.test(html))
+  throw Error('Check the HTML template');
+await mkdir(dirname(target), { recursive: true });
+await writeFile(target, html);
+console.log(target, Buffer.byteLength(html), 'bytes');

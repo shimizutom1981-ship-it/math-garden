@@ -61,7 +61,7 @@
       "tracksCompared": 140,
       "framesCompared": 10,
       "maxChannelError": 25,
-      "meanChannelError": 0.000036
+      "meanChannelError": 0.000037
     }
   },
   "B": {
@@ -126,7 +126,7 @@
       "tracksCompared": 140,
       "framesCompared": 10,
       "maxChannelError": 22,
-      "meanChannelError": 0.000014
+      "meanChannelError": 0.000013
     }
   },
   "C": {

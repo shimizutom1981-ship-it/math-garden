@@ -1,53 +1,56 @@
-import { mkdir,writeFile,readFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { strict as assert } from 'node:assert';
 import { session } from './browser.mjs';
 import { reference } from './ref.mjs';
 import validator from 'gltf-validator';
 
-await mkdir('models',{recursive:true});
-await mkdir('.work',{recursive:true});
+await mkdir('models', { recursive: true });
+await mkdir('.work', { recursive: true });
 await reference();
-const results={};
-const selected=process.argv[2]||'ABC';
-await session(async page=>{
-  for(const id of selected){
-    console.log('Generating',id);
-    const model=await page.evaluate(async id=>{
-      const {prepare,exportGLB}=await import('/src/prepare.js');
-      const {animate}=await import('/src/motion.js');
-      const {inspect}=await import('/src/metrics.js');
-      const rig=prepare(id);
-      const clips=animate(rig);
-      const stats=inspect(rig.root,clips);
-      const file=await exportGLB(rig,clips);
-      const blob=new Blob([file],{type:'model/gltf-binary'});
-      const data=await new Promise(resolve=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(reader.result.split(',')[1]);
+const results = {};
+const selected = process.argv[2] || 'ABC';
+await session(async (page) => {
+  for (const id of selected) {
+    console.log('Generating', id);
+    const model = await page.evaluate(async (id) => {
+      const { prepare, exportGLB } = await import('/src/prepare.js');
+      const { animate } = await import('/src/motion.js');
+      const { inspect } = await import('/src/metrics.js');
+      const rig = prepare(id);
+      const clips = animate(rig);
+      const stats = inspect(rig.root, clips);
+      const file = await exportGLB(rig, clips);
+      const blob = new Blob([file], { type: 'model/gltf-binary' });
+      const data = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
         reader.readAsDataURL(blob);
       });
-      window.source={root:rig.root,clips};
-      return {data,stats};
-    },id);
-    const bytes=Buffer.from(model.data,'base64');
-    const file='models/niwatchi-'+id+'.glb';
-    await writeFile(file,bytes);
-    const validation=await validator.validateBytes(new Uint8Array(await readFile(file)),{uri:file,maxIssues:60});
-    await writeFile('.work/validator-'+id+'.json',JSON.stringify(validation,null,2));
-    const {numErrors,numWarnings,numInfos,messages}=validation.issues;
-    if(messages.length) console.log(messages.slice(0,4));
-    console.log(file,bytes.length,'bytes',model.stats);
-    assert.equal(numErrors,0,'Khronos validator');
-    results[id]={...model.stats,bytes:bytes.length,validation:{numErrors,numWarnings,numInfos}};
-    if(!process.env.SKIP_COMPARE) {
-      results[id].reload=await page.evaluate(async id=>{
-        const {compare}=await import('/qa/roundtrip.js');
-        return compare(window.source,id);
-      },id);
-      console.log('Reload',results[id].reload);
+      window.source = { root: rig.root, clips };
+      return { data, stats };
+    }, id);
+    const bytes = Buffer.from(model.data, 'base64');
+    const file = 'models/niwatchi-' + id + '.glb';
+    await writeFile(file, bytes);
+    const validation = await validator.validateBytes(new Uint8Array(await readFile(file)), {
+      uri: file,
+      maxIssues: 60,
+    });
+    await writeFile('.work/validator-' + id + '.json', JSON.stringify(validation, null, 2));
+    const { numErrors, numWarnings, numInfos, messages } = validation.issues;
+    if (messages.length) console.log(messages.slice(0, 4));
+    console.log(file, bytes.length, 'bytes', model.stats);
+    assert.equal(numErrors, 0, 'Khronos validator');
+    results[id] = { ...model.stats, bytes: bytes.length, validation: { numErrors, numWarnings, numInfos } };
+    if (!process.env.SKIP_COMPARE) {
+      results[id].reload = await page.evaluate(async (id) => {
+        const { compare } = await import('/qa/roundtrip.js');
+        return compare(window.source, id);
+      }, id);
+      console.log('Reload', results[id].reload);
     }
   }
 });
-if(selected==='ABC'&&!process.env.SKIP_COMPARE) {
-  await writeFile('qa/models.json',JSON.stringify(results,null,2)+'\n');
+if (selected === 'ABC' && !process.env.SKIP_COMPARE) {
+  await writeFile('qa/models.json', JSON.stringify(results, null, 2) + '\n');
 }

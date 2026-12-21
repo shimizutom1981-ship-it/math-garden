@@ -1,0 +1,287 @@
+// Test the checked-in assets as served, independently of regeneration.
+import { strict as assert } from 'node:assert';
+import { readFile, mkdir } from 'node:fs/promises';
+import sharp from 'sharp';
+import validator from 'gltf-validator';
+import { session } from './browser.mjs';
+
+const evidence = '.work/ui';
+await mkdir(evidence, { recursive: true });
+const info = JSON.parse(await readFile('qa/models.json'));
+const models = {};
+for (const id of 'ABC') {
+  const file = 'models/niwatchi-' + id + '.glb';
+  const bytes = await readFile(file);
+  assert.equal(bytes.length, info[id].bytes);
+  const { issues } = await validator.validateBytes(new Uint8Array(bytes), { uri: file });
+  assert.equal(issues.numErrors + issues.numWarnings, 0, JSON.stringify(issues.messages.slice(0, 3)));
+  const meta = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)));
+  assert.equal(meta.animations.length, 9);
+  assert.equal(meta.meshes.length, 35);
+  assert.equal(meta.buffers.length, 1);
+  assert(
+    !meta.buffers[0].uri &&
+      meta.images.length === 6 &&
+      meta.images.every((i) => !i.uri && i.bufferView !== undefined)
+  );
+  models[id] = bytes;
+}
+console.log('Three self-contained GLBs passed validation');
+
+const settle = (page) =>
+  page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))));
+async function shot(page, name) {
+  await settle(page);
+  const bytes = await page.screenshot({
+    path: evidence + '/' + name + '.png',
+    fullPage: true,
+    animations: 'disabled',
+  });
+  const { channels } = await sharp(bytes).stats();
+  assert.equal(channels[3]?.min ?? 255, 255, 'Missing compositor tiles at ' + name);
+}
+async function select(page, id) {
+  await page.locator('[data-design=' + id + ']').click();
+  await page.waitForSelector('[data-model=' + id + ']');
+  assert.equal(await page.locator('.choice[aria-pressed=true]').getAttribute('data-design'), id);
+}
+async function save(page, id) {
+  const pending = page.waitForEvent('download');
+  await page.click('#save');
+  const file = await pending;
+  assert.equal(file.suggestedFilename(), 'niwatchi-' + id + '.glb');
+  assert(models[id].equals(await readFile(await file.path())), 'Downloaded bytes differ for ' + id);
+}
+const errors = [];
+function watch(page) {
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (e) => {
+    if (e.type() === 'error') errors.push(e.text().slice(0, 180));
+  });
+  page.on('request', (r) => {
+    if (/^https?:/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:'))
+      errors.push('Unwanted remote request ' + r.url());
+  });
+}
+async function size(page, width, height) {
+  await page.setViewportSize({ width, height });
+  await settle(page);
+  const failures = await page.evaluate(() => {
+    const list = [];
+    const right = document.querySelector('main').getBoundingClientRect().right;
+    if (document.body.scrollWidth > innerWidth) list.push('page');
+    if (document.querySelector('nav').getBoundingClientRect().right > right + 1) list.push('navigation');
+    for (const item of document.querySelectorAll('.tool, .choice, #clips button,.controls .spinners,.zoom')) {
+      if (item.getBoundingClientRect().right > right + 1 || item.scrollWidth > item.clientWidth + 1)
+        list.push(item.textContent.trim());
+    }
+    const left = document.querySelector('.spinners').getBoundingClientRect();
+    const zoom = document.querySelector('.zoom').getBoundingClientRect();
+    if (left.right >= zoom.left) list.push('viewer controls');
+    return list;
+  });
+  assert.deepEqual(failures, [], 'Layout at ' + width + 'px ' + JSON.stringify(failures));
+}
+async function touch(page) {
+  const protocol = await page.context().newCDPSession(page);
+  const send = (type, points) =>
+    protocol.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map(([x, y], id) => ({ id, x, y })),
+    });
+  const before = await page.locator('canvas').screenshot();
+  await send('touchStart', [[95, 310]]);
+  await send('touchMove', [[215, 310]]);
+  await send('touchEnd', []);
+  await settle(page);
+  assert(!before.equals(await page.locator('canvas').screenshot()), 'Swipe did not rotate');
+  await send('touchStart', [
+    [150, 290],
+    [240, 290],
+  ]);
+  await send('touchMove', [
+    [110, 290],
+    [280, 290],
+  ]);
+  await send('touchEnd', []);
+  assert(parseInt(await page.locator('#percent').innerText()) > 145, 'Pinch did not zoom');
+  await page.tap('#reset');
+  assert.equal(await page.innerText('#percent'), '100%');
+}
+await session(async (page, url, browser) => {
+  if (process.argv[2]) {
+    const local = await browser.newPage({ reducedMotion: 'reduce', offline: true });
+    watch(local);
+    const files = [];
+    local.on('request', (r) => {
+      if (!/^(data|blob):/.test(r.url())) files.push(r.url());
+    });
+    const html = await readFile(process.argv[2], 'utf8');
+    await local.setContent(html);
+    await local.waitForSelector('[data-model=C]');
+    for (const id of 'ABC') {
+      await select(local, id);
+      await save(local, id);
+    }
+    await local.click('#compare');
+    await shot(local, 'offline');
+    assert.deepEqual(files, []);
+    assert.deepEqual(errors, []);
+    await local.close();
+    console.log('Offline document passed with no additional files. A/B/C downloads matched.');
+    return;
+  }
+  watch(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await page.waitForSelector('[data-model=C]');
+  await page.evaluate(() => document.fonts.ready);
+  const click = (selector) => page.locator(selector).click();
+  const state = async (selector, value, attr = 'aria-pressed') =>
+    assert.equal(await page.locator(selector).getAttribute(attr), String(value), selector);
+  await state('#pause', true);
+  assert.equal(await page.locator('[data-clip]').count(), 9);
+  for (const [width, height] of [
+    [1440, 900],
+    [1366, 768],
+    [1024, 768],
+    [768, 1024],
+    [701, 866],
+    [481, 844],
+    [390, 844],
+    [381, 736],
+    [360, 800],
+    [320, 568],
+  ]) {
+    await size(page, width, height);
+    if ([1440, 1024, 768, 320].includes(width)) await shot(page, 'size-' + width);
+  }
+  await size(page, 1440, 900);
+  for (const id of 'ABC') {
+    await select(page, id);
+    await click('#info');
+    const panel = await page.locator('#details').innerText();
+    for (const key of ['vertices', 'triangles'])
+      assert(panel.includes(info[id][key].toLocaleString('ja-JP')));
+    if (id === 'C') await shot(page, 'info');
+    await page.keyboard.press('Escape');
+    await save(page, id);
+  }
+  console.log('Desktop layouts, model metadata and exact GLB downloads passed');
+  await page.evaluate(() => {
+    for (const id of 'ABAC') document.querySelector('[data-design=' + id + ']').click();
+  });
+  await page.waitForSelector('[data-model=C]');
+  await click('#compare');
+  await state('#compare', true);
+  assert(await page.locator('figure').isVisible());
+  await shot(page, 'compare');
+  await click('#compare');
+  await click('#expand');
+  await state('#expand', true);
+  assert.equal((await page.locator('.stage').boundingBox()).width, 1440);
+  await page.keyboard.press('Escape');
+  await state('#expand', false);
+  const canvas = page.locator('canvas');
+  const hero = await canvas.screenshot();
+  const box = await canvas.boundingBox();
+  await page.mouse.move(box.x + 200, box.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 460, box.y + 236, { steps: 3 });
+  await page.mouse.up();
+  await settle(page);
+  assert(!hero.equals(await canvas.screenshot()), 'Drag did not rotate');
+  await page.mouse.wheel(0, -100);
+  await page.waitForFunction(() => parseInt(document.querySelector('#percent').textContent) > 100);
+  await click('#reset');
+  await click('#in');
+  assert.equal(await page.innerText('#percent'), '115%');
+  await click('#out');
+  assert.equal(await page.innerText('#percent'), '100%');
+  await canvas.press('ArrowRight');
+  await canvas.press('+');
+  assert.equal(await page.innerText('#percent'), '115%');
+  await canvas.press('Home');
+  await settle(page);
+  assert.equal(await page.innerText('#percent'), '100%');
+  await click('#spin');
+  await state('#spin', true);
+  await settle(page);
+  const rotation = await canvas.screenshot();
+  await settle(page);
+  assert(!rotation.equals(await canvas.screenshot()), 'Auto-rotate did not move');
+  await click('#reset');
+  await state('#spin', false);
+  for (const name of ['aqua', 'cream', 'pink', 'night', 'garden']) {
+    await click('[data-color=' + name + ']');
+    await state('.stage', name, 'data-bg');
+    if (name === 'night') await shot(page, 'night');
+  }
+  await click('#wire');
+  await state('#wire', true, 'aria-checked');
+  await shot(page, 'wire');
+  await click('#wire');
+  await state('#wire', false, 'aria-checked');
+  for (const { name } of info.C.clips) {
+    const key = '[data-clip=' + name + ']';
+    await click(key);
+    await state(key, true);
+    await state('#pause', false);
+    await settle(page);
+  }
+  await click('#pause');
+  await state('#pause', true);
+  assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+  console.log(
+    'Rotation, reset, zoom, keyboard, wire, backgrounds, comparison, theatre and nine motion switches passed'
+  );
+  await page.close();
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+    reducedMotion: 'reduce',
+  });
+  watch(mobile);
+  await mobile.goto(url);
+  await mobile.waitForSelector('[data-model=C]');
+  await mobile.evaluate(() => document.fonts.ready);
+  await shot(mobile, 'mobile');
+  await touch(mobile);
+  await mobile.tap('#compare');
+  await shot(mobile, 'mobile-compare');
+  await mobile.tap('[data-design=B]');
+  await mobile.waitForSelector('[data-model=B]');
+  await mobile.tap('#info');
+  await shot(mobile, 'mobile-info');
+  await mobile.tap('dialog button');
+  await mobile.tap('[data-clip=Jump]');
+  await settle(mobile);
+  await mobile.close();
+  console.log('390 × 844 touch emulation at DPR 2 passed swipe, pinch and taps');
+  const fallback = await browser.newPage();
+  watch(fallback);
+  await fallback.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...options) {
+      return kind === 'webgl2' ? null : get.call(this, kind, ...options);
+    };
+  });
+  await fallback.goto(url);
+  await fallback.waitForSelector('canvas[hidden]', { state: 'attached' });
+  await fallback.click('[data-design=A]');
+  assert(await fallback.locator('.poster').isVisible());
+  assert(await fallback.locator('#spin').isDisabled());
+  assert(await fallback.locator('.archive').isVisible());
+  assert((await fallback.locator('#still-turn').getAttribute('src')).endsWith('turntable-A.webp'));
+  await fallback.click('.archive summary');
+  await fallback.evaluate(() =>
+    Promise.all([...document.querySelectorAll('.archive img')].map((i) => i.decode()))
+  );
+  await save(fallback, 'A');
+  await fallback.close();
+  assert.deepEqual(errors, []);
+  console.log('Static fallback and GLB save with WebGL disabled passed. No browser errors.');
+});

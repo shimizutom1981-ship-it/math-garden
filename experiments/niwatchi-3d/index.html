@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#fcf9ef" />
+    <title>にわっち 3Dずかん ｜ 数の庭</title>
+    <link rel="icon" href="./art/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="mast">
+        <div class="brand">
+          <img src="./art/mark.svg" alt="" width="62" height="62" />
+          <div>
+            <p>かずのにわ</p>
+            <h1>にわっち <span>3D</span>ずかん</h1>
+          </div>
+        </div>
+        <nav aria-label="比較と保存">
+          <button class="paper tool" id="compare" aria-pressed="false" aria-label="原画とくらべる">
+            <i data-icon="split"></i>
+            <span>原画<span class="long">とくらべる</span><span class="short">比較</span></span>
+          </button>
+          <a
+            class="tool save"
+            id="save"
+            href="models/niwatchi-C.glb"
+            download="niwatchi-C.glb"
+            aria-label="C のGLBを保存"
+          >
+            <i data-icon="download"></i>
+            <span>GLB<span class="long">を保存</span></span>
+          </a>
+        </nav>
+      </header>
+      <main>
+        <section class="stage" aria-label="3Dのにわっち" data-bg="garden">
+          <div class="world">
+            <figure id="original" hidden>
+              <img src="images/reference.webp" alt="原画。葉の耳、黄緑の目、巻き尾、鞄を持つにわっち" />
+              <figcaption>原画</figcaption>
+            </figure>
+            <div class="viewport">
+              <canvas
+                id="model"
+                tabindex="0"
+                role="img"
+                aria-label="にわっちの3Dモデル。矢印で回転、プラスとマイナスで拡大縮小、ホームで視点リセット"
+              ></canvas>
+              <img class="poster" src="images/C.webp" alt="にわっちの静止画" />
+              <span class="tag3d">3D</span>
+            </div>
+          </div>
+          <div class="crest">
+            <b>Lv.5</b>
+            <span>わかばの しっぽ</span>
+          </div>
+          <div class="corner">
+            <button
+              class="glass icon"
+              id="info"
+              aria-label="モデル情報"
+              title="モデル情報"
+              aria-haspopup="dialog"
+            >
+              <i data-icon="info"></i>
+            </button>
+            <button
+              class="glass icon"
+              id="expand"
+              aria-label="大きく見る"
+              aria-pressed="false"
+              title="大きく見る"
+            >
+              <i data-icon="expand"></i>
+            </button>
+          </div>
+          <div class="controls">
+            <div class="spinners">
+              <button class="glass" id="spin" aria-pressed="false">
+                <i data-icon="rotate"></i>
+                自動回転
+              </button>
+              <button class="glass icon" id="reset" aria-label="視点リセット" title="視点リセット">
+                <i data-icon="reset"></i>
+              </button>
+            </div>
+            <div class="hint">
+              <i data-icon="pan"></i>
+              <span class="mouse">ドラッグ</span>
+              <span class="touch">スワイプ</span>
+              で回転
+            </div>
+            <div class="zoom glass">
+              <button class="icon" id="out" title="縮小" aria-label="縮小"><i data-icon="minus"></i></button>
+              <button id="percent" aria-label="拡大率を100%に戻す">100%</button>
+              <button class="icon" id="in" title="拡大" aria-label="拡大"><i data-icon="plus"></i></button>
+            </div>
+          </div>
+          <div class="load" role="status" aria-live="polite">にわっちを呼んでいます…</div>
+        </section>
+        <aside class="settings sheet" aria-label="見た目の設定">
+          <section class="designs">
+            <h2>
+              <i data-icon="layers"></i>
+              モデルをえらぶ
+            </h2>
+            <div class="choices" role="group" aria-label="モデル">
+              <button class="choice" data-design="A" aria-pressed="false">
+                <span class="portrait"><img src="images/A.webp" alt="" /></span>
+                <span class="desc">
+                  <b>
+                    <em>A</em>
+                    原画忠実版
+                  </b>
+                  <small>長い葉耳と見上げる顔</small>
+                </span>
+                <span class="tick"><i data-icon="check"></i></span>
+              </button>
+              <button class="choice" data-design="B" aria-pressed="false">
+                <span class="portrait"><img src="images/B.webp" alt="" /></span>
+                <span class="desc">
+                  <b>
+                    <em>B</em>
+                    かわいさ重視
+                  </b>
+                  <small>大きな瞳とまあるい頬</small>
+                </span>
+                <span class="tick"><i data-icon="check"></i></span>
+              </button>
+              <button class="choice" data-design="C" aria-pressed="true">
+                <span class="portrait"><img src="images/C.webp" alt="" /></span>
+                <span class="desc">
+                  <b>
+                    <em>C</em>
+                    立体感重視
+                  </b>
+                  <small>ふさふさの尾と深い緑</small>
+                </span>
+                <span class="tick"><i data-icon="check"></i></span>
+              </button>
+            </div>
+          </section>
+          <div class="studio">
+            <section class="colors">
+              <h2>
+                <i data-icon="palette"></i>
+                背景
+                <span id="bg-label">草原</span>
+              </h2>
+              <div class="samples" role="group" aria-label="背景をえらぶ">
+                <button
+                  aria-label="草原"
+                  title="草原"
+                  class="swatch"
+                  data-color="garden"
+                  aria-pressed="true"
+                ></button>
+                <button
+                  aria-label="クリーム"
+                  title="クリーム"
+                  class="swatch"
+                  data-color="cream"
+                  aria-pressed="false"
+                ></button>
+                <button
+                  aria-label="さくら"
+                  title="さくら"
+                  class="swatch"
+                  data-color="pink"
+                  aria-pressed="false"
+                ></button>
+                <button
+                  aria-label="空色"
+                  title="空色"
+                  class="swatch"
+                  data-color="aqua"
+                  aria-pressed="false"
+                ></button>
+                <button
+                  aria-label="夜空"
+                  title="夜空"
+                  class="swatch"
+                  data-color="night"
+                  aria-pressed="false"
+                ></button>
+              </div>
+            </section>
+            <button class="wire" id="wire" role="switch" aria-checked="false">
+              <i data-icon="wire"></i>
+              ワイヤーフレーム
+              <span></span>
+            </button>
+          </div>
+        </aside>
+        <section class="actions sheet" aria-label="アニメーション">
+          <div class="action-head">
+            <h2>
+              <i data-icon="paw"></i>
+              しぐさ
+            </h2>
+            <button id="pause" aria-label="一時停止" aria-pressed="false" title="一時停止">
+              <i data-icon="pause"></i>
+              <span>一時停止</span>
+            </button>
+          </div>
+          <div id="clips" role="group" aria-label="しぐさをえらぶ"></div>
+        </section>
+        <section class="archive sheet" aria-label="静止画で確認" hidden>
+          <h2><i data-icon="layers"></i>静止画で見る</h2>
+          <p role="status" class="explain"></p>
+          <figure><img id="still-turn" alt="選んだモデルを前後左右と斜めから見た8方向の画像" /></figure>
+          <details>
+            <summary>C 案のしぐさを9種類見る</summary>
+            <img id="still-poses" alt="立体感重視版で、まばたきや手振りなどの9動作を再生した静止画" />
+          </details>
+        </section>
+      </main>
+      <noscript>
+        3Dモデルの操作にはJavaScriptが必要です。
+        <a href="images/comparison.webp">原画と3案を見る</a>
+      </noscript>
+    </div>
+    <dialog id="details" aria-labelledby="detail-title">
+      <form method="dialog">
+        <button class="icon" title="閉じる" aria-label="閉じる"><i data-icon="close"></i></button>
+      </form>
+      <h2 id="detail-title">
+        <i data-icon="info"></i>
+        モデル情報
+      </h2>
+      <div class="identity">
+        <img src="images/C.webp" alt="" />
+        <div>
+          <small>にわっち　Lv.5</small>
+          <h3></h3>
+          <p></p>
+        </div>
+      </div>
+      <dl></dl>
+      <p class="note">
+        描画回数はモデル単体の値です。足元の影で4回、ワイヤーフレーム表示でさらに35回増えます。
+      </p>
+    </dialog>
+    <script type="module" src="./src/viewer.js"></script>
+  </body>
+</html>
