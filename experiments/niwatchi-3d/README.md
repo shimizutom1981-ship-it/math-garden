@@ -50,7 +50,7 @@
 Node.js 22.12以上とnpmを使います。リポジトリが手元にある場合は、`experiments/niwatchi-3d` に移動し、次の最後の2行を実行します。
 
 ```sh
-git clone --single-branch --branch experiment/niwatchi-life https://github.com/shimizutom1981-ship-it/math-garden.git
+git clone --single-branch --branch main https://github.com/shimizutom1981-ship-it/math-garden.git
 cd math-garden/experiments/niwatchi-3d
 npm ci
 npm start
