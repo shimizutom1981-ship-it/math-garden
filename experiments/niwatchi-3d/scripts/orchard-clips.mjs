@@ -82,9 +82,19 @@ export async function orchardPerformance(doc, actor, hz, lead) {
   }
   const { atlas, samples, sampleRate } = await readVoice();
   const speech = {};
+  const dialogue = JSON.parse(await readFile('scripts/orchard-lines.json', 'utf8'));
   function line(name, text) {
     const [start, duration] = atlas[text];
-    speech[name] = { text, atlas: 'orchard-voice.mp3', start, duration, delay: lead / hz };
+    // text is the stable cue key. Captions for a standalone player can use spoken.
+    speech[name] = {
+      text,
+      spoken: dialogue[text][1],
+      credit: 'VOICEVOX Nemo',
+      atlas: 'orchard-voice.mp3',
+      start,
+      duration,
+      delay: lead / hz,
+    };
     return [name, 'idle', duration + 0.25];
   }
   const clips = [

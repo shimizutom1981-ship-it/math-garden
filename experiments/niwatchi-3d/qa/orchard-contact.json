@@ -1,5 +1,5 @@
 {
-  "frames": 850,
+  "frames": 851,
   "meshesTested": 24,
   "clips": {
     "Idle": {
@@ -39,21 +39,21 @@
       "otherHits": 0
     },
     "Request": {
-      "frames": 90,
-      "left": 90,
-      "right": 90,
+      "frames": 92,
+      "left": 92,
+      "right": 92,
       "otherHits": 0
     },
     "GroupTen": {
-      "frames": 95,
-      "left": 95,
-      "right": 95,
+      "frames": 100,
+      "left": 100,
+      "right": 100,
       "otherHits": 0
     },
     "Thanks": {
-      "frames": 94,
-      "left": 94,
-      "right": 94,
+      "frames": 88,
+      "left": 88,
+      "right": 88,
       "otherHits": 0
     }
   }

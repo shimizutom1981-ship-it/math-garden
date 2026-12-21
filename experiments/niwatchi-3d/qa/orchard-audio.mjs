@@ -1,10 +1,11 @@
 // Compare the decoded voice with mouth motion actually stored in the GLB.
 // This checks timing of the energy envelope, not pronunciation or visemes.
 import { NodeIO } from '@gltf-transform/core';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { readVoice } from '../scripts/orchard-clips.mjs';
 const { samples, sampleRate, atlas } = await readVoice();
+const dialogue = JSON.parse(await readFile('scripts/orchard-lines.json', 'utf8'));
 const doc = await new NodeIO().read('models/niwatchi-C-orchard.glb');
 const round = (x) => +x.toFixed(5);
 function rms(start, duration) {
@@ -38,6 +39,8 @@ for (const animation of doc.getRoot().listAnimations()) {
   const cue = animation.getExtras().voice;
   if (!cue) continue;
   assert.deepEqual(atlas[cue.text], [cue.start, cue.duration]);
+  assert.equal(cue.spoken, dialogue[cue.text][1]);
+  assert.equal(cue.credit, 'VOICEVOX Nemo');
   const face = animation
     .listChannels()
     .filter((c) => ['Cheeks', 'Tongue', 'Cinnamon'].includes(c.getTargetNode().getName()));

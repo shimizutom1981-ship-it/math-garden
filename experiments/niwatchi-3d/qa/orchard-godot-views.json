@@ -4,22 +4,22 @@
       "clips": {
         "Blink": 2.033,
         "Count": 3.867,
-        "GroupTen": 3.133,
+        "GroupTen": 3.3,
         "Idle": 4.133,
         "Jump": 2.5,
         "Offer": 3.1,
-        "Request": 2.967,
-        "Thanks": 3.1,
+        "Request": 3.033,
+        "Thanks": 2.9,
         "Tilt": 3.2
       },
       "eye_closed": 0.9999,
       "jump_m": 0.212,
       "max_error": {
         "basis": 3.74392570279269e-8,
-        "frames": 850,
-        "morph": 0.00000268220901489258,
+        "frames": 851,
+        "morph": 0.00000244379043579102,
         "nodes": 38,
-        "position_m": 2.9805232770741e-7
+        "position_m": 2.38476786762476e-7
       },
       "meshes": 25,
       "paw_open": 0.08
@@ -66,20 +66,20 @@
       {
         "name": "Request",
         "size": 760,
-        "iou": 0.997,
-        "mae": 4.819
+        "iou": 0.99702,
+        "mae": 4.815
       },
       {
         "name": "GroupTen",
         "size": 760,
-        "iou": 0.99718,
-        "mae": 4.789
+        "iou": 0.99719,
+        "mae": 4.797
       },
       {
         "name": "Thanks",
         "size": 760,
         "iou": 0.99728,
-        "mae": 4.724
+        "mae": 4.725
       }
     ],
     "gl_compatibility": [
@@ -122,20 +122,20 @@
       {
         "name": "Request",
         "size": 760,
-        "iou": 0.997,
+        "iou": 0.99702,
         "mae": 4.538
       },
       {
         "name": "GroupTen",
         "size": 760,
-        "iou": 0.99718,
-        "mae": 4.501
+        "iou": 0.99719,
+        "mae": 4.511
       },
       {
         "name": "Thanks",
         "size": 760,
         "iou": 0.99728,
-        "mae": 4.439
+        "mae": 4.44
       }
     ]
   }

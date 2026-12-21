@@ -73,7 +73,7 @@
       "loopMaxDeltaMm": 0.0
     },
     "Request": {
-      "frames": 90,
+      "frames": 92,
       "movingMeshes": 23,
       "movingShapes": 9,
       "floorMinMm": 0.0,
@@ -85,9 +85,9 @@
       "loopMaxDeltaMm": 0.0
     },
     "GroupTen": {
-      "frames": 95,
+      "frames": 100,
       "movingMeshes": 23,
-      "movingShapes": 9,
+      "movingShapes": 15,
       "floorMinMm": 0.0,
       "bothOffFloorMm": 0.0,
       "eachFootMaxMm": [
@@ -97,7 +97,7 @@
       "loopMaxDeltaMm": 0.0
     },
     "Thanks": {
-      "frames": 94,
+      "frames": 88,
       "movingMeshes": 23,
       "movingShapes": 13,
       "floorMinMm": 0.0,
