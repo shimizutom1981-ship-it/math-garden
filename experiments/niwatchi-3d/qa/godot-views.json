@@ -1,0 +1,250 @@
+{
+  "poses": {
+    "A": {
+      "clips": {
+        "Blink": 1.1,
+        "Idle": 6,
+        "Jump": 1.6,
+        "Look": 2.9,
+        "Sad": 3.2,
+        "Think": 3.6,
+        "Tilt": 2.6,
+        "Walk": 1.2,
+        "Wave": 2.6
+      },
+      "eye_closed": 1,
+      "jump_m": 0.212,
+      "max_error": {
+        "basis": 1.8333102813628e-9,
+        "frames": 753,
+        "morph": 0.00000163167715072632,
+        "nodes": 50,
+        "position_m": 1.81280455535671e-7
+      },
+      "meshes": 35,
+      "paw_open": 1
+    },
+    "B": {
+      "clips": {
+        "Blink": 1.1,
+        "Idle": 6,
+        "Jump": 1.6,
+        "Look": 2.9,
+        "Sad": 3.2,
+        "Think": 3.6,
+        "Tilt": 2.6,
+        "Walk": 1.2,
+        "Wave": 2.6
+      },
+      "eye_closed": 1,
+      "jump_m": 0.212,
+      "max_error": {
+        "basis": 1.68299674196959e-9,
+        "frames": 753,
+        "morph": 0.00000163167715072632,
+        "nodes": 50,
+        "position_m": 2.39348082686774e-7
+      },
+      "meshes": 35,
+      "paw_open": 1
+    },
+    "C": {
+      "clips": {
+        "Blink": 1.1,
+        "Idle": 6,
+        "Jump": 1.6,
+        "Look": 2.9,
+        "Sad": 3.2,
+        "Think": 3.6,
+        "Tilt": 2.6,
+        "Walk": 1.2,
+        "Wave": 2.6
+      },
+      "eye_closed": 1,
+      "jump_m": 0.212,
+      "max_error": {
+        "basis": 1.8333102813628e-9,
+        "frames": 753,
+        "morph": 0.00000163167715072632,
+        "nodes": 50,
+        "position_m": 2.3949300498316e-7
+      },
+      "meshes": 35,
+      "paw_open": 1
+    },
+    "C-lite": {
+      "clips": {
+        "Blink": 1.1,
+        "Idle": 6,
+        "Jump": 1.6,
+        "Look": 2.9,
+        "Sad": 3.2,
+        "Think": 3.6,
+        "Tilt": 2.6,
+        "Walk": 1.2,
+        "Wave": 2.6
+      },
+      "eye_closed": 1,
+      "jump_m": 0.212,
+      "max_error": {
+        "basis": 1.8333102813628e-9,
+        "frames": 753,
+        "morph": 0.00000488758087158203,
+        "nodes": 37,
+        "position_m": 2.38883785641519e-7
+      },
+      "meshes": 24,
+      "paw_open": 1
+    }
+  },
+  "views": {
+    "mobile": [
+      {
+        "name": "Idle",
+        "size": 760,
+        "iou": 0.99706,
+        "mae": 5.014
+      },
+      {
+        "name": "Blink",
+        "size": 760,
+        "iou": 0.99659,
+        "mae": 4.999
+      },
+      {
+        "name": "Wave",
+        "size": 760,
+        "iou": 0.99699,
+        "mae": 4.879
+      },
+      {
+        "name": "Jump",
+        "size": 760,
+        "iou": 0.99688,
+        "mae": 4.829
+      },
+      {
+        "name": "Tilt",
+        "size": 760,
+        "iou": 0.99666,
+        "mae": 5.066
+      },
+      {
+        "name": "Think",
+        "size": 760,
+        "iou": 0.99699,
+        "mae": 5.094
+      },
+      {
+        "name": "Walk",
+        "size": 760,
+        "iou": 0.99727,
+        "mae": 5.036
+      },
+      {
+        "name": "Look",
+        "size": 760,
+        "iou": 0.99666,
+        "mae": 4.904
+      },
+      {
+        "name": "Sad",
+        "size": 760,
+        "iou": 0.99629,
+        "mae": 4.94
+      },
+      {
+        "name": "Land",
+        "size": 760,
+        "iou": 0.9969,
+        "mae": 5.133
+      },
+      {
+        "name": "Rear",
+        "size": 760,
+        "iou": 0.99686,
+        "mae": 4.608
+      },
+      {
+        "name": "Closed",
+        "size": 760,
+        "iou": 0.99667,
+        "mae": 4.897
+      }
+    ],
+    "gl_compatibility": [
+      {
+        "name": "Idle",
+        "size": 760,
+        "iou": 0.99706,
+        "mae": 4.717
+      },
+      {
+        "name": "Blink",
+        "size": 760,
+        "iou": 0.9966,
+        "mae": 4.707
+      },
+      {
+        "name": "Wave",
+        "size": 760,
+        "iou": 0.99699,
+        "mae": 4.583
+      },
+      {
+        "name": "Jump",
+        "size": 760,
+        "iou": 0.99688,
+        "mae": 4.541
+      },
+      {
+        "name": "Tilt",
+        "size": 760,
+        "iou": 0.99666,
+        "mae": 4.779
+      },
+      {
+        "name": "Think",
+        "size": 760,
+        "iou": 0.99699,
+        "mae": 4.809
+      },
+      {
+        "name": "Walk",
+        "size": 760,
+        "iou": 0.99727,
+        "mae": 4.733
+      },
+      {
+        "name": "Look",
+        "size": 760,
+        "iou": 0.99666,
+        "mae": 4.614
+      },
+      {
+        "name": "Sad",
+        "size": 760,
+        "iou": 0.99629,
+        "mae": 4.635
+      },
+      {
+        "name": "Land",
+        "size": 760,
+        "iou": 0.9969,
+        "mae": 4.84
+      },
+      {
+        "name": "Rear",
+        "size": 760,
+        "iou": 0.99686,
+        "mae": 4.414
+      },
+      {
+        "name": "Closed",
+        "size": 760,
+        "iou": 0.99667,
+        "mae": 4.6
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 // Compare two independently loaded GLBs on the same camera path. For each
 // pixel in the union of the masks, compare RGB over an opaque cream backdrop.
 // The floor is excluded from all silhouette measurements.
-import { strict as assert } from 'node:assert';
+import { compareMasks } from './masks.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { session } from './browser.mjs';
@@ -84,41 +84,14 @@ await session(async (page) => {
   }
 });
 
-async function compare(name) {
-  const [a, b] = await Promise.all(
-    ids.map((id) =>
-      sharp(path(id, 'mask-' + name))
-        .ensureAlpha()
-        .raw()
-        .toBuffer()
+const results = [];
+for (const name of Object.keys(samples))
+  results.push(
+    await compareMasks(
+      name,
+      ids.map((id) => path(id, 'mask-' + name))
     )
   );
-  const size = Math.sqrt(a.length / 4);
-  assert.equal(a.length, b.length);
-  let intersection = 0,
-    union = 0,
-    error = 0;
-  for (let i = 0; i < a.length; i += 4) {
-    const x = a[i + 3],
-      y = b[i + 3];
-    if (x < 128 && y < 128) continue;
-    const px = (i / 4) % size,
-      py = Math.floor(i / 4 / size);
-    assert(px > 0 && py > 0 && px < size - 1 && py < size - 1, 'Clipped ' + name);
-    union++;
-    if (x >= 128 && y >= 128) intersection++;
-    for (let c = 0; c < 3; c++) {
-      const bg = [255, 250, 240][c];
-      error += Math.abs((a[i + c] - bg) * x - (b[i + c] - bg) * y) / 255;
-    }
-  }
-  const iou = intersection / union,
-    mean = error / (union * 3);
-  assert(union > 0.15 * size * size && iou > 0.96 && mean < 9, name + ' ' + iou + ' ' + mean);
-  return { name, size, iou: +iou.toFixed(5), mae: +mean.toFixed(3) };
-}
-const results = [];
-for (const name of Object.keys(samples)) results.push(await compare(name));
 const ext = (field, fn) => fn(...results.map((x) => x[field]));
 const metrics = { minIoU: ext('iou', Math.min), maxRGBErrorMean: ext('mae', Math.max), samples: results };
 console.log(metrics);
