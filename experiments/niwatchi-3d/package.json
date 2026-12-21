@@ -1,0 +1,39 @@
+{
+  "name": "niwatchi-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "render": "node scripts/render.mjs",
+    "test": "node scripts/check.mjs",
+    "portable": "node scripts/portable.mjs",
+    "video": "node scripts/video.mjs",
+    "test:godot": "node scripts/godot.mjs",
+    "test:blender": "blender --background --factory-startup --python-exit-code 1 --python qa/blender.py",
+    "benchmark": "node scripts/benchmark.mjs",
+    "test:portable": "npm run portable && node scripts/check.mjs .work/niwatchi-3d.html",
+    "baseline": "node scripts/baseline.mjs",
+    "cycles": "node scripts/cycles.mjs",
+    "format": "prettier --write \"src/*.js\" \"qa/*.js\" \"scripts/*.mjs\" index.html qa/studio.html styles.css",
+    "test:engine": "node scripts/engine.mjs",
+    "viewer-shot": "node scripts/viewer-shot.mjs",
+    "geometry": "node scripts/geometry.mjs"
+  },
+  "dependencies": {
+    "@fontsource/zen-maru-gothic": "5.3.2",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright": "1.62.1",
+    "prettier": "3.8.1",
+    "sharp": "0.34.5",
+    "three-mesh-bvh": "0.9.5"
+  }
+}
