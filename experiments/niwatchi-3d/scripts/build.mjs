@@ -8,7 +8,13 @@ await mkdir('models', { recursive: true });
 await mkdir('.work', { recursive: true });
 await reference();
 const results = {};
-const selected = process.argv[2] || 'ABC';
+const all = ['A', 'B', 'C', 'C-lite'];
+const selected =
+  process.argv.length === 2 ? all : process.argv.slice(2).flatMap((v) => (/^[ABC]+$/.test(v) ? [...v] : [v]));
+assert(
+  selected.every((id) => all.includes(id)),
+  'Expected A, B, C or C-lite'
+);
 await session(async (page) => {
   for (const id of selected) {
     console.log('Generating', id);
@@ -55,6 +61,10 @@ await session(async (page) => {
     }
   }
 });
-if (selected === 'ABC' && !process.env.SKIP_COMPARE) {
-  await writeFile('qa/models.json', JSON.stringify(results, null, 2) + '\n');
+if (!process.env.SKIP_COMPARE) {
+  const saved =
+    selected.length === all.length && new Set(selected).size === all.length
+      ? {}
+      : JSON.parse(await readFile('qa/models.json'));
+  await writeFile('qa/models.json', JSON.stringify({ ...saved, ...results }, null, 2) + '\n');
 }

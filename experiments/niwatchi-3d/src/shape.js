@@ -17,6 +17,12 @@ export function sequence(seed) {
   return () => (n = (Math.imul(1664525, n) + 1013904223) >>> 0) / 4294967296;
 }
 
+// Grid counts are chosen locally. A narrow feature like the eyelid needs
+// more rings per millimetre than a broad, nearly flat satchel panel.
+export function grid(d, x, y, lightX, lightY) {
+  return d.lite ? [lightX, lightY] : [x, y];
+}
+
 // Cubic interpolation of a contour through an arbitrary list of section sizes.
 export function contour(points, t) {
   const z = clamp(t) * (points.length - 1);

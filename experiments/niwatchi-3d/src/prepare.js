@@ -2,11 +2,13 @@ import * as T from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { sculpt } from './model.js';
 import { bake } from './occlusion.js';
+import { compact } from './mobile.js';
 
 export function prepare(id, samples = 30) {
   const rig = sculpt(id);
   const { root } = rig;
   bake(root, samples);
+  if (id === 'C-lite') compact(root);
   // glTF accepts normalized RGBA8. Drop texture coordinates only on parts
   // without a sampler, and quantize tint after (not during) ambient shading.
   root.traverse((node) => {

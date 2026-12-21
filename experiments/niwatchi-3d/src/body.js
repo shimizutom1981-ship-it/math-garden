@@ -5,6 +5,7 @@ import {
   clamp,
   contour,
   frames,
+  grid,
   group,
   mesh,
   morph,
@@ -39,7 +40,7 @@ function trunk(body, m, d) {
     c.lerp(rgb('#fff4de'), 0.84 * bell(x / 85, (y - 179) / 107) * smooth(0, 66, z));
     return [vec(x, y, z), c, u * 5 + 0.16 * Math.sin(2 * a) * Math.sin(v * 5.2), v * 2.3];
   };
-  mesh(body, 'Waist', patch(78, 48, surface, { wrap: true }), m.fur);
+  mesh(body, 'Waist', patch(...grid(d, 78, 48, 36, 22), surface, { wrap: true }), m.fur);
   fleece(
     body,
     'Ruff',
@@ -120,7 +121,7 @@ function plume(body, m, d) {
     c.lerp(rgb('#fff6dd'), 0.74 * smooth(0.38, 0.87, t));
     return [p, c, 3 * u + 0.12 * Math.sin(t * 11 + a * 3), t * 5.5];
   }
-  mesh(tail, 'Curl', patch(48, sections, surface, { wrap: true }), m.fur);
+  mesh(tail, 'Curl', patch(...grid(d, 48, sections, 32, 42), surface, { wrap: true }), m.fur);
   fleece(
     tail,
     'Tassel',
@@ -142,8 +143,7 @@ function foot(base, sign, m, d) {
   pivot.rotation.y = sign * 0.18;
   // Three rounded toes are divisions of one web of skin, never bead meshes.
   const footPatch = patch(
-    68,
-    26,
+    ...grid(d, 68, 26, 42, 13),
     (u, v) => {
       const a = angle(u),
         b = (v - 0.5) * (Math.PI - 0.002),
@@ -219,13 +219,12 @@ function arm(body, sign, m, d) {
     return [p, tint, 2 * u, 1 - v];
   };
   function fingers(spread) {
-    return patch(60, 36, (u, v) => armSurface(u, v, spread), { wrap: true });
+    return patch(...grid(d, 60, 36, 32, 20), (u, v) => armSurface(u, v, spread), { wrap: true });
   }
   function pads(spread) {
     const pad = (cu, cv, ru, rv, depth) =>
       patch(
-        19,
-        6,
+        ...grid(d, 19, 6, 12, 4),
         (s, t) => {
           const r = 1 - t * 0.997,
             a = angle(s);

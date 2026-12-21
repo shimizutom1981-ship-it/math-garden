@@ -7,7 +7,8 @@ func _initialize():
 func run_checks():
     var report = {}
     var base = OS.get_cmdline_user_args()[0]
-    for design in ["A","B","C"]:
+    var metrics = JSON.parse_string(FileAccess.get_file_as_string(base.path_join("qa/models.json")))
+    for design in metrics:
         var doc = GLTFDocument.new()
         var state = GLTFState.new()
         var path = base.path_join("models/niwatchi-" + design + ".glb")
@@ -30,7 +31,7 @@ func run_checks():
         var bounce = model.find_child("Bounce",true,false)
         var iris = model.find_child("IrisR",true,false)
         var hand = model.find_child("PawRFingers",true,false)
-        if not (bounce and iris and hand) or clips.size()!=9 or meshes.size()!=35:
+        if not (bounce and iris and hand) or clips.size()!=9 or meshes.size()!=int(metrics[design].meshes):
             push_error("Missing nodes, meshes or clips")
             quit(1)
             return

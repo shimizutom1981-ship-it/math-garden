@@ -33,7 +33,7 @@ for (const name of ['actions', 'turntable-A', 'turntable-B', 'turntable-C']) {
   const path = 'images/' + name + '.webp';
   files[path] = await embed(path);
 }
-for (const id of 'ABC') {
+for (const id of Object.keys(JSON.parse(await readFile('qa/models.json')))) {
   const path = 'models/niwatchi-' + id + '.glb';
   files[path] = await embed(path);
 }

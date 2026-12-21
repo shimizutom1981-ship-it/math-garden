@@ -1,4 +1,18 @@
-import { angle, bell, clamp, contour, filament, group, mesh, mix, patch, rgb, smooth, vec } from './shape.js';
+import {
+  angle,
+  bell,
+  clamp,
+  contour,
+  filament,
+  grid,
+  group,
+  mesh,
+  mix,
+  patch,
+  rgb,
+  smooth,
+  vec,
+} from './shape.js';
 
 // A closed lenticular section swept along a curling midrib. The raised veins use
 // exactly the same surface function as the blade, including its backside.
@@ -62,8 +76,7 @@ function blade(parent, m, d, sign, sprout) {
   };
   bladeParts.push(
     patch(
-      sprout ? 20 : 44,
-      sprout ? 19 : 48,
+      ...(sprout ? grid(d, 20, 19, 12, 10) : grid(d, 44, 48, 24, 26)),
       (u, v) => {
         const a = Math.sin(angle(u)),
           f = Math.cos(angle(u));
@@ -73,7 +86,9 @@ function blade(parent, m, d, sign, sprout) {
     )
   );
   const vein = (path, radius, shade, count = 16, size = 5) =>
-    details.push(filament(path, radius, shade, count, size));
+    details.push(
+      filament(path, radius, shade, ...grid(d, count, size, Math.ceil(count * 0.45), size > 5 ? 4 : 3))
+    );
   for (const side of [1, -1]) {
     const rib = (t) => point(0, t, side);
     vein(
@@ -145,8 +160,7 @@ export function foliage(head, m, d) {
       (t) => vec(5 * t * t, 51 * t, 1.5 * Math.sin(t * 5)),
       (t) => 5.2 - 2.8 * t,
       (t) => rgb('#797426').lerp(rgb('#aaba23'), t),
-      20,
-      10
+      ...grid(d, 20, 10, 8, 6)
     ),
     m.leaf
   );
