@@ -18,7 +18,7 @@
       '<label class="file-picker">記録ファイルを選ぶ<input type="file" id="restore" accept=".json,application/json" aria-label="きろくを読み込む"></label>'+
       '<div class="file-actions">'+action('local','この端末の控えを見る')+'</div>'+
       '<p class="file-note" id="file-local">'+(F.unavailable?'このブラウザでは自動の控えを使えません。ファイルを保存してください。':
-        'このブラウザ内に、直近7日分と取り込み直前の3回分まで自動で控えを残します。サイトデータを消すと控えも消えます。')+'</p>'+
+        'このブラウザ内に、直近7日分と初回移行・取り込み直前の計3回分まで自動で控えを残します。サイトデータを消すと控えも消えます。')+'</p>'+
       '<div id="file-list"></div><p id="importStatus" role="status"></p><div id="file-preview"></div></details>';
   }
   function show(value,time){
@@ -89,7 +89,7 @@
           const items=await F.copies();
           if(current!==token||!box.isConnected)return;
           copies=items;
-          list.innerHTML=items.map((row,i)=>action('pick',(row.before?'取り込み前　':'自動保存　')+esc(date(row.time)),'data-at="'+i+'"')).join('');
+          list.innerHTML=items.map((row,i)=>action('pick',(row.upgrade?'初回移行前　':row.before?'取り込み前　':'自動保存　')+esc(date(row.time)),'data-at="'+i+'"')).join('');
           status.textContent=items.length?'日時を選ぶと内容を確認できます。':'端末内の控えはまだありません。';
         }catch{if(current===token)status.textContent='端末内の控えを開けません。ファイルに書き出して保管してください。'}
         return;

@@ -24,7 +24,7 @@ function state(){
 function snapshot(friend=selectedFriend().id){return {friend,level:friendLevel(friend),mainLevel:mainPetLevel(),wall:roomState().wall,floor:roomState().floor||'none',items:[...state().placements],equipped:{...(friend==='main'?game():game().friends[friend]).equipped},avatar:{...avatarState()},avatarStage:avatarGrowthStage(),date:todayKey()};}
 function remember(id,title,icon,friend){const l=state();if(l.album.some(m=>m.id===id))return false;const photo=snapshot(friend);l.album.push({id,title,icon,photo});return true;}
 function sync(persist=true){
- const before=JSON.stringify(game());const l=state();syncFriendKeepsakes();
+ const before=JSON.stringify(game());const l=state();syncFriendKeepsakes(false);
  remember('hello','にわっちとの まいにち','🌱');
  for(const f of FRIENDS.slice(1))if(mainPetLevel()>=f.at)remember('friend-'+f.id,f.name+'が なかまに！',f.icon,f.id);
  if(l.placements.filter(x=>x!=='none').length>=3)remember('room','はじめての おへやづくり','🏡');
@@ -111,6 +111,7 @@ petNiwatchi=function(){if(view==='pet')react('stroke')};
 function act(action,value,token){
  if(view!=='pet'||renderProfile!==person()||token!==renderToken)return;
  const l=state(),g=game();let message='';
+ const prior=JSON.stringify(g),ingredientsBefore=chosen.slice();
  if(action==='tab'){if(!tabs.some(t=>t[0]===value))return;tab=value;render();const content=app.querySelector('.nl-content');if(content)content.scrollTop=0;return}
  if(action==='play'){react(value);return}
  if(action==='slot'){const n=Number(value);if(!Number.isInteger(n)||n<0||n>=capacity())return;slot=n}
@@ -178,7 +179,11 @@ function act(action,value,token){
  else if(action==='storyFinish'){const s=stories.find(s=>s.id===value&&l.story?.id===value);if(!s||l.story.step!==2)return;if(!l.completed.includes(value))l.completed.push(value);remember('story-'+value,s.name,s.icon,s.friend);l.story=null;message='おはなしの おもいでが アルバムに ふえたよ！'}
  else if(action==='storyPause'){tab='play';message='おはなしの つづきは「おはなし」で また あそぼう。'}
  else return;
- save();render(message);
+ if(!save()){
+  person().game=JSON.parse(prior);chosen=ingredientsBefore;
+  render('ほぞん できなかったよ。おうちの ひとと たしかめてね。');return;
+ }
+ render(message);
  // Read the authored scene only. The album and the child's data stay on screen.
  if(action==='serve')GardenSpeech.reaction('meal');
  else if(action==='tripStart'||action==='tripChoice'||action==='storyStart'||action==='storyChoice'){

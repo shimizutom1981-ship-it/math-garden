@@ -884,10 +884,23 @@ function railPick(key,id){
  save();railRoom();
 }
 function railBuy(id){
- const g=game(),r=railState();
- if(id==='car'){if(r.cars>=8||g.coins<10)return;g.coins-=10;r.cars++}
- else{if(!RAIL_STATIONS[id])return;if(!r.owned.includes(id)){const cost=RAIL_STATIONS[id][2];if(g.coins<cost)return;g.coins-=cost;r.owned.push(id)}r.station=id}
- save();railRoom('かざったよ！');
+ const r=railState();
+ const ok=FlowerStore.commit(g=>{
+  if(id==='car'){
+   if(r.cars>=8||g.coins<10)return false;
+   g.coins-=10;r.cars++;
+  }else{
+   if(!Object.hasOwn(RAIL_STATIONS,id))return false;
+   if(!r.owned.includes(id)){
+    const cost=RAIL_STATIONS[id][2];
+    if(g.coins<cost)return false;
+    g.coins-=cost;r.owned.push(id);
+   }
+   r.station=id;
+  }
+  return true;
+ });
+ if(ok)railRoom('かざったよ！');
 }
 function railPassenger(id){
  const r=railState();if(!FRIENDS.some(f=>f.id===id&&mainPetLevel()>=f.at))return;

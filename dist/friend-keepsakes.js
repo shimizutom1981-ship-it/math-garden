@@ -7,7 +7,7 @@ const FRIEND_KEEPSAKES = [
  id:friend+'-'+level,friend,name,level,title:titles[i],icon:i===2?'🚩':icon,kind:i===1?'しょうごう':'かざり'
 })));
 
-function syncFriendKeepsakes(){
+function syncFriendKeepsakes(persist=true){
  const g=game(),old=g.friendKeepsakes;
  const existing=new Set(Array.isArray(old?.earned)?old.earned:[]);
  const earned=FRIEND_KEEPSAKES.filter(r=>existing.has(r.id)||(
@@ -15,7 +15,7 @@ function syncFriendKeepsakes(){
  )).map(r=>r.id);
  const added=earned.filter(id=>!existing.has(id));
  const next={version:1,earned};
- if(JSON.stringify(old)!==JSON.stringify(next)){g.friendKeepsakes=next;save()}
+ if(JSON.stringify(old)!==JSON.stringify(next)){g.friendKeepsakes=next;if(persist)save()}
  return added;
 }
 function friendKeepsakeShelf(){
