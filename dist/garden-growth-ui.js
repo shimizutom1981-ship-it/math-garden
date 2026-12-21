@@ -20,7 +20,7 @@
       const count=x.log.filter(q=>q.ok).length;
       const next=x.log.find(q=>!q.ok);
       openPage('<article class="mb-lesson gro-result"><div class="gro-star">'+ico.e+'</div>'+
-        title('ぼうけん かんりょう！')+'<p class="mb-gift"><span>ごほうび</span><span>🪙 ＋2</span></p>'+
+        title('ぼうけん かんりょう！')+'<p class="mb-gift"><span>ごほうび</span><span>🪙 ＋'+FlowerSettings.practice.exam+'</span></p>'+
         '<p>'+(count?'じぶんで '+count+'もん できたよ！':'さいごまで すすんだね！')+'</p>'+
         (next?'<p class="gro-caption">つぎは「'+esc(T[next.id].title)+'」を<br>いっしょに やろう。</p>':'<p>ぜんぶ できたね！</p>')+
         act('discard','にわへ もどる','mb-main')+'</article>');
@@ -215,8 +215,20 @@
         save();home();return;
       }
       if(a==='next'){
+        const snapshot=x.type==='exam'?JSON.stringify(b):null;
         if(!H.next(b,todayKey()))return;
-        if(x.type==='exam'&&x.phase==='result')game().coins+=2;
+        if(x.type==='exam'&&x.phase==='result'){
+          const g=game(),before=g.coins;
+          g.coins+=FlowerSettings.practice.exam;
+          if(!Number.isSafeInteger(g.coins)||!save()){
+            g.coins=before;
+            trip(person().learningPath=JSON.parse(snapshot));
+            app.querySelector('.gro-trip').insertAdjacentHTML('afterbegin',
+              '<p role="alert">ほぞん できなかったよ。おうちの ひとと たしかめてね。</p>');
+            return;
+          }
+          trip(b);GardenSpeech.reaction('adventure');return;
+        }
       }else if(a==='answer'||a==='skip'||a==='check'){
         const value=a==='check'?el.closest('.gro-trip').querySelector('#path-answer').value:a==='skip'?null:Number(el.dataset.i);
         if(!H.answer(b,value,clock()-shown>=450))return;

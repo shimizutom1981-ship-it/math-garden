@@ -56,7 +56,13 @@ run(async({p,act,tap,resize,shot,profile,state,child})=>{
     el.addEventListener('pointerdown',e=>qaPointers.push(e.pointerType));
   });
   const point=x=>({x:area.x+x*area.width,y:area.y+x*.84*area.height});
-  const drag=async (type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[point(x)]:[]});
+  const drag=async (type,x)=>{
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[point(x)]:[]});
+    // Model a stroke over several frames. A burst of moves within a
+    // millisecond can be classified as a fling by Chromium, consuming
+    // the next tap even when the intervening pen stroke is omitted.
+    await p.waitForTimeout(50);
+  };
   const lines=async()=>(await state()).ink.pages.math.lines.length;
   const base=await lines();
   await drag('touchStart',.15);await drag('touchMove',.42);await drag('touchCancel');
@@ -71,7 +77,19 @@ run(async({p,act,tap,resize,shot,profile,state,child})=>{
   assert.equal(await lines(),base+2);
   await cdp.detach();
   assert.equal(await profile(),baseline);
-  await tap('pick-page');await tap('hub');await tap('home');
+  // Require the first real tap after the pen to generate a native
+  // click on the return button. No second tap or scripted activation.
+  await p.locator('[data-lab=pick-page]').evaluate(el=>{
+    window.qaReturn=[];
+    for(const type of ['pointerdown','pointerup','click']){
+      el.addEventListener(type,e=>qaReturn.push([e.type,e.pointerType,e.isTrusted]));
+    }
+  });
+  await tap('pick-page');
+  assert.deepEqual(await p.evaluate(()=>window.qaReturn),[
+    ['pointerdown','touch',true],['pointerup','touch',true],['click','touch',true]
+  ]);
+  await tap('hub');await tap('home');
   await act('start');await act('next');await act('next');
   const before=await profile();await act('studio');await draw(20,30,75,65);
   await tap('lesson');assert.equal(await profile(),before);

@@ -115,7 +115,9 @@ console.log('PASS all legacy cuts, hair and footwear combinations, mixed setting
 
 level(5);wear('form','auto');
 run("game().growth=26;game().coins=50;game().activeFriend='main';petRoom();feedPet('apple')");
-assert.equal(run('mainPetLevel()'),10);assert.equal(run('game().coins'),40);
+assert.equal(run('mainPetLevel()'),9);assert.equal(run('game().growth'),26);assert.equal(run('game().coins'),40);
+run("const f=game().bloom;f.xp=FlowerRewards.legacyXP(26);FlowerRewards.begin(game(),0);FlowerRewards.settle(game(),{visit:0,slot:0,subjects:'m',c:{kind:'m',n:3,asked:3,max:4,reviews:[],phase:'right'},done:true});petRoom(ForestArt.unlock(9,mainPetLevel()))");
+assert.equal(run('mainPetLevel()'),10);assert.equal(run('game().coins'),140);
 assert.match(app.innerHTML,/data-spirit="bloom"/);assert.match(app.innerHTML,/はなかんむり/);
 wear('form','1');
 const previous=snapshot();
@@ -135,5 +137,5 @@ for(const k of ['pair','form','socks','shoes','__proto__']){
 }
 valid(run('RainbowArt.meadow(false,false,true)'));
 assert.deepEqual(Array.from(sheets).sort(),fs.readdirSync('dist/art').filter(n=>n.endsWith('.webp')).map(n=>'./art/'+n).sort());
-console.log('PASS growth after feeding, frozen seasonal photo, selected friend, invalid settings and '+sheets.size+' WebP assets');
+console.log('PASS growth after studying, snack without growth, frozen seasonal photo, selected friend, invalid settings and '+sheets.size+' WebP assets');
 `)(require);

@@ -57,6 +57,9 @@ function mockDevice(){
     const countAudio=()=>p.evaluate(()=>audioQA.audio.length);
     const example=(id,n)=>p.evaluate(({id,n})=>{
       const M=LearningPath,{k,g}=M.byId[id];
+      // Each example replaces the synthetic book, sometimes with the very
+      // same visit and question. Give the replacement its own payment cursor.
+      delete game().bloom.run;
       const b=person().learningPath=M.create({[k]:g,mode:'five'});
       b.visits=k==='j'?0:k==='g'?3:1;b.session=M.schedule(b.visits,true);b.slot=b.session.indexOf(k);
       for(const key of M.scope(b,k)){

@@ -6,7 +6,7 @@
   const sizeLimit=8*1024*1024;
   const obj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
   let dbPromise,latest,queued=0,writing=Promise.resolve(),lastWrite=0;
-  let original=null,blocked=false,unavailable=false,conflict=false,missing=false;
+  let original=null,preUpgrade=null,blocked=false,unavailable=false,conflict=false,missing=false;
   // Save can run during startup, before the game's calendar helper is loaded.
   function localDay(){
     if(typeof todayKey==='function')return todayKey();
@@ -23,7 +23,10 @@
       if(original==null){missing=true;return}
       const value=JSON.parse(original,safeProperty);
       if(!value||value.version!==1||!Array.isArray(value.profiles)||!value.profiles.length||
-        !value.profiles.every(p=>obj(p)&&typeof p.name==='string'&&obj(p.stats)))throw Error();
+        !value.profiles.every(p=>obj(p)&&typeof p.name==='string'&&obj(p.stats)&&FlowerRewards.valid(p.game)))throw Error();
+      // Keep the exact pre-upgrade text, before any legacy normalizers run.
+      // A new family has no earlier record to keep.
+      preUpgrade=value.profiles.some(p=>obj(p.game)&&p.game.bloom===undefined)?original:null;
       return value;
     }catch{
       blocked=true;
@@ -43,6 +46,10 @@
       if(raw!==original){
         localStorage.setItem(key,raw);
         original=raw;
+        if(preUpgrade&&'indexedDB' in root){
+          checkpoint(preUpgrade,true,true).catch(()=>{});
+          preUpgrade=null;
+        }
         schedule(raw);
       }
       blocked=false;
@@ -73,7 +80,7 @@
       tx.onabort=tx.onerror=()=>reject(Error('端末内の控えを利用できません。'));
     });
   }
-  function checkpoint(raw,before=false){
+  function checkpoint(raw,before=false,upgrade=false){
     const time=Date.now(),day=localDay(),prefix=before?'before:':'day:';
     const id=prefix+(before?time:day);
     // If only localStorage disappeared, a fresh empty profile must not
@@ -98,7 +105,7 @@
           }
         };
       }
-      store.put({id,time,raw,before});
+      store.put({id,time,raw,before,upgrade});
       trim(prefix,before?3:7);
     }));
     writing=job.catch(()=>{unavailable=true});
@@ -144,6 +151,7 @@
         if(!/^\d+$/.test(k)||+k>=TOPICS.length||!obj(s)||
            !['ok','total','streak'].every(x=>Number.isSafeInteger(s[x])&&s[x]>=0)||s.ok>s.total||typeof s.mastered!=='boolean')throw Error();
       }
+      if(!FlowerRewards.valid(p.game))throw Error();
       if(p.studio!=null&&!root.GardenStudio.valid(p.studio))throw Error();
       if(p.learningPath){
         const b=p.learningPath;
@@ -196,6 +204,10 @@
         return names[k]+' '+(b.levels[k]?'小'+b.levels[k]:'入門')+'　'+ids.filter(id=>LearningPath.mastered(b,id)).length+' / '+ids.length;
       }):[];
       const n=Number.isSafeInteger(p.game?.coins)?p.game.coins:0;
+      const f=p.game?.bloom;
+      const collection=f?'<p>にわっち Lv.'+FlowerRewards.status(f.xp).level+' ・ '+f.xp+' XP ・ お花ガチャ券 '+f.tickets+
+        '枚 ・ 花びら '+f.petals+'枚<br>図鑑 '+FlowerCatalog.items.filter(i=>f.seen.includes(i.id)).length+'点 ・ もどす箱 '+
+        Object.keys(f.box).length+'点'+(f.pending?' ・ 未確認の抽選結果あり':'')+'</p>':'';
       const recent=b?.recent?.slice(-3).filter(l=>l&&Object.hasOwn(PathTopics,l.id))||[];
       const counts=b?GardenGrowth.planted(b,Object.keys(b.memory)):null;
       const plants=counts?'<p>学びの庭　おはな '+counts[3]+' ・ みのり '+counts[4]+'</p>':'';
@@ -204,7 +216,7 @@
         .map(id=>esc(PathTopics[id].title)+'　'+esc(GardenReview.notes[b.memory[id].issue.key])):[];
       const exam=b?.exam?'<p>前回の冒険試験　自力で '+b.exam.log.filter(q=>q.ok).length+' / 5問</p>':'';
       return '<article><b>'+esc(p.name||'こども '+(i+1))+'</b><p>花 '+p.flowers+'本 ・ '+n+'コイン'+(b?' ・ 学習 '+b.visits+'回':'')+'</p>'+
-        (b?root.GardenWeek.html(b,anchor):'')+root.GardenStudio.report(p)+plants+exam+(review.length?'<p>一緒に確認するところ<br>'+review.join('<br>')+'</p>':'')+(b?'<p>確認したテーマ<br>'+rows.join('<br>')+'</p>':'')+
+        collection+(b?root.GardenWeek.html(b,anchor):'')+root.GardenStudio.report(p)+plants+exam+(review.length?'<p>一緒に確認するところ<br>'+review.join('<br>')+'</p>':'')+(b?'<p>確認したテーマ<br>'+rows.join('<br>')+'</p>':'')+
         (recent.length?'<p>最近の学習<br>'+recent.map(l=>esc(String(l.date||'').slice(0,10))+'　'+esc(PathTopics[l.id].title)).join('<br>')+'</p>':'')+'</article>';
     }).join('');
   }
@@ -235,6 +247,7 @@
     }else if(!confirm('自動の控えが使えません。今の記録を別に保存しましたか？'))return false;
     if(data.profiles[data.current]!==who||JSON.stringify(data)!==old||view!==initialView||
        marker?.isConnected===false||!['parent','home'].includes(view))throw Error();
+    for(const p of next.profiles)if(p.game&&!p.game.bloom)initGame(p);
     if(!write(JSON.stringify(next),true))throw Error();
     data=next;
     try{

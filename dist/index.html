@@ -15,7 +15,11 @@
   margin-inline: auto;
 }
 </style><div class="wrap"><header><div class="brand">🌱 かずのにわ<small>LEARN AT YOUR OWN PACE</small></div><div class="tools"><select id="profile" aria-label="つかうひと"></select><button id="listeningMode" data-listening-mode onclick="setNoListening(!data.noListening)" aria-pressed="false">🔊 リスニングあり</button><button id="sound" aria-label="読み上げ切替">🔊 おと ON</button><button id="parent">おうちの方へ</button></div></header><div id="storageWarning" class="notice" role="alert"></div><main id="app"></main><footer>くらべなくて、だいじょうぶ。きみのペースで、ひとつずつ。</footer></div>
-<script src="./garden-files.js?v=5"></script>
+<script src="./flower-settings.js?v=3"></script>
+<script src="./flower-rewards.js?v=1"></script>
+<script src="./flower-catalog.js?v=3"></script>
+<script src="./flower-store.js?v=3"></script>
+<script src="./garden-files.js?v=7"></script>
 <script src="./voice-ja.js?v=1"></script>
 <script src="./voice-lines.js?v=1"></script>
 <script src="./garden-voice.js?v=2"></script>
@@ -131,7 +135,7 @@ function advance(){
  }
  nextQuestion();
 }
-function finish(){person().flowers++;save();view='result';app.innerHTML=`<section class="panel center result-panel"><div class="eyebrow">きょうの 5もん、おつかれさま</div><div class="big">🌷</div><h1>おはなが ひとつ<br>さきました！</h1><p>さいごまで かんがえられたね。<br>ヒントで わかったことも、たいせつな いっぽ。</p><div class="actions"><button class="sub result-secondary" onclick="home()">にわに もどる →</button></div></section>`;GardenSpeech.reaction('finish',Niwatchi.courseGrade(q))}
+function finish(credited=false){if(!credited){person().flowers++;save()}view='result';app.innerHTML=`<section class="panel center result-panel"><div class="eyebrow">きょうの 5もん、おつかれさま</div><div class="big">🌷</div><h1>おはなが ひとつ<br>さきました！</h1><p>さいごまで かんがえられたね。<br>ヒントで わかったことも、たいせつな いっぽ。</p><div class="actions"><button class="sub result-secondary" onclick="home()">にわに もどる →</button></div></section>`;GardenSpeech.reaction('finish',Niwatchi.courseGrade(q))}
 function parents(){view='parent';session=null;app.innerHTML=`<section class="panel"><button class="sub" onclick="home()">← にわへ</button><h1 style="font-size:30px">おうちの方へ</h1><p>学年や速さで比べず、理解できたところから。すべてのコースを自由に選べます。</p><label>表示する名前 <input id="name" maxlength="20" value="${esc(person().name)}"></label><button class="sub" onclick="rename()">名前を保存</button><h2>学習のきろく</h2><p class="muted">おはな ${person().flowers}こ ／ 5問を終えると1つ増えます。</p>${TOPICS.map((t,i)=>{let s=stats(i);return `<div class="row"><span>${t[0]} ${t[1]}</span><span class="muted">${s.ok} / ${s.total}問 自力正解 ${s.mastered?'・達成':''}</span></div>`}).join('')}<h2>出題のしくみ</h2><p>技能ごとに、最初の回答とヒントの利用から出題を調整します。詳しくは下の「じぶんに合う練習」をご覧ください。選択式・読み上げ・5問ごとの報酬はそのままです。</p><p>読み上げは端末の日本語音声を使います。音が出ない場合はAndroidの音声・音量設定を確認してください。</p><p class="muted">AndroidではBraveやChromeで開き、メニューからホーム画面に追加すると便利です。インターネット接続が必要です。</p></section>`}
 function rename(){let n=document.querySelector('#name').value.trim();if(n){person().name=n;save();refresh();parents()}}function backup(){GardenFiles.exportFile()}
 async function restore(e){
@@ -139,7 +143,18 @@ async function restore(e){
   catch{document.querySelector('#importStatus').textContent='読み込めませんでした。かずのにわのバックアップを選んでください。'}
 }
 document.querySelector('#profile').onchange=e=>{data.current=Number(e.target.value);save();home()};document.querySelector('#sound').onclick=()=>{if(data.noListening)return;data.sound=!data.sound;save();refresh();if(!data.sound)GardenSpeech.stop();else if(view!=='month')speak('音が出るよ。')};document.querySelector('#parent').onclick=parents;home();
-</script><script src="./practice.js?v=8"></script><script src="./niwatchi-life-data.js?v=1"></script><script src="./forest-art.js?v=2"></script><script src="./game.js?v=26"></script><script src="./practice-ui.js?v=39"></script><script src="./vocabulary.js?v=1"></script><script src="./japanese-expansion.js?v=1"></script><script src="./math-expansion.js?v=2"></script><script src="./english-expansion.js?v=1"></script><script src="./curriculum.js?v=4"></script><script src="./friend-keepsakes.js?v=1"></script><script src="./written-hints.js?v=3"></script><script src="./garden-questions.js?v=1"></script><script src="./garden-questions-ui.js?v=1"></script><script src="./language-depth.js?v=1"></script><script src="./conversation-depth.js?v=1"></script><script src="./language-depth-ui.js?v=2"></script><script src="./junior-english.js?v=1"></script><script src="./junior-lexicon.js?v=1"></script><script src="./junior-texts.js?v=1"></script><script src="./junior-english-ui.js?v=2"></script><script src="./junior-breadth-data.js?v=1"></script><script src="./junior-sounds.js?v=1"></script><script src="./junior-spelling-patterns.js?v=1"></script><script src="./junior-breadth-ui.js?v=1"></script><script src="./practice-foundations.js?v=6"></script><script src="./lower-grade-content.js?v=1"></script><script src="./lower-grade-content-ui.js?v=1"></script><script src="./picture-position-expansion.js?v=1"></script><script src="./reading-expansion.js?v=1"></script><script src="./language-expansion.js?v=1"></script><script src="./kanji-expansion.js?v=1"></script><script src="./math-life-expansion.js?v=2"></script><script src="./fraction-variety.js?v=2"></script><script src="./math-variety-ui.js?v=4"></script><script src="./length-expansion.js?v=2"></script><script src="./shape-expansion.js?v=1"></script><script src="./learning-expansion.js?v=2"></script><script src="./early-practice.js?v=2"></script><script src="./garden-activities.js?v=2"></script><script src="./thinking-content.js?v=5"></script><script src="./thinking-activities.js?v=4"></script><script src="./practice-presets.js?v=9"></script><script src="./practice-lower-limits.js?v=1"></script><script src="./learning-cycle.js?v=5"></script><script src="./quiet-practice.js?v=2"></script><script src="./everyday-english.js?v=1"></script><script src="./english-word-practice.js?v=1"></script><script src="./learning-expansion-ui.js?v=5"></script><script src="./step-bridges.js?v=1"></script><script src="./thinking-ui.js?v=3"></script><script src="./english-steps.js?v=5"></script><link rel="stylesheet" href="./niwatchi-life.css?v=2"><script src="./niwatchi-life.js?v=5"></script><link rel="stylesheet" href="./garden-workshop.css?v=5"><script src="./garden-workshop.js?v=5"></script>
+</script><script src="./practice.js?v=8"></script>
+<script src="./flower-art.js?v=2"></script>
+<script src="./flower-headwear.js?v=2"></script>
+<script src="./flower-pendants.js?v=2"></script>
+<script src="./flower-clothes.js?v=3"></script>
+<script src="./flower-suits.js?v=3"></script>
+<script src="./flower-wings.js?v=3"></script>
+<script src="./flower-hands.js?v=3"></script>
+<script src="./flower-decor.js?v=2"></script>
+<script src="./flower-interiors.js?v=2"></script>
+<script src="./flower-outfit.js?v=4"></script>
+<script src="./niwatchi-life-data.js?v=3"></script><script src="./forest-art.js?v=3"></script><script src="./game.js?v=32"></script><script src="./practice-ui.js?v=40"></script><script src="./vocabulary.js?v=1"></script><script src="./japanese-expansion.js?v=1"></script><script src="./math-expansion.js?v=2"></script><script src="./english-expansion.js?v=1"></script><script src="./curriculum.js?v=4"></script><script src="./friend-keepsakes.js?v=2"></script><script src="./written-hints.js?v=3"></script><script src="./garden-questions.js?v=1"></script><script src="./garden-questions-ui.js?v=1"></script><script src="./language-depth.js?v=1"></script><script src="./conversation-depth.js?v=1"></script><script src="./language-depth-ui.js?v=2"></script><script src="./junior-english.js?v=1"></script><script src="./junior-lexicon.js?v=1"></script><script src="./junior-texts.js?v=1"></script><script src="./junior-english-ui.js?v=2"></script><script src="./junior-breadth-data.js?v=1"></script><script src="./junior-sounds.js?v=1"></script><script src="./junior-spelling-patterns.js?v=1"></script><script src="./junior-breadth-ui.js?v=1"></script><script src="./practice-foundations.js?v=6"></script><script src="./lower-grade-content.js?v=1"></script><script src="./lower-grade-content-ui.js?v=1"></script><script src="./picture-position-expansion.js?v=1"></script><script src="./reading-expansion.js?v=1"></script><script src="./language-expansion.js?v=1"></script><script src="./kanji-expansion.js?v=1"></script><script src="./math-life-expansion.js?v=2"></script><script src="./fraction-variety.js?v=2"></script><script src="./math-variety-ui.js?v=4"></script><script src="./length-expansion.js?v=2"></script><script src="./shape-expansion.js?v=1"></script><script src="./learning-expansion.js?v=2"></script><script src="./early-practice.js?v=2"></script><script src="./garden-activities.js?v=2"></script><script src="./thinking-content.js?v=5"></script><script src="./thinking-activities.js?v=4"></script><script src="./practice-presets.js?v=9"></script><script src="./practice-lower-limits.js?v=1"></script><script src="./learning-cycle.js?v=5"></script><script src="./quiet-practice.js?v=2"></script><script src="./everyday-english.js?v=1"></script><script src="./english-word-practice.js?v=1"></script><script src="./learning-expansion-ui.js?v=5"></script><script src="./step-bridges.js?v=1"></script><script src="./thinking-ui.js?v=3"></script><script src="./english-steps.js?v=5"></script><link rel="stylesheet" href="./niwatchi-life.css?v=2"><script src="./niwatchi-life.js?v=11"></script><link rel="stylesheet" href="./garden-workshop.css?v=5"><script src="./garden-workshop.js?v=5"></script>
 <link rel="stylesheet" href="./rainbow-kitchen.css?v=1">
 <link rel="stylesheet" href="./rainbow-town.css?v=1">
 <link rel="stylesheet" href="./rainbow-ui.css?v=1">
@@ -151,7 +166,7 @@ document.querySelector('#profile').onchange=e=>{data.current=Number(e.target.val
 <script src="./rainbow-play.js?v=2"></script>
 <script src="./forest-walk.js?v=2"></script>
 <script src="./rainbow-ui.js?v=4"></script>
-<link rel="stylesheet" href="./path.css?v=6">
+<link rel="stylesheet" href="./path.css?v=7">
 <script src="./path-topics.js?v=1"></script>
 <script src="./path-math.js?v=1"></script>
 <script src="./path-language.js?v=1"></script>
@@ -182,8 +197,8 @@ document.querySelector('#profile').onchange=e=>{data.current=Number(e.target.val
 <link rel="stylesheet" href="./garden-week.css?v=1">
 <script src="./garden-week.js?v=2"></script>
 <script src="./unit-catalog.js?v=1"></script>
-<script src="./garden-files-ui.js?v=3"></script>
-<script src="./garden-growth-ui.js?v=3"></script>
+<script src="./garden-files-ui.js?v=4"></script>
+<script src="./garden-growth-ui.js?v=5"></script>
 <link rel="stylesheet" href="./garden-class.css?v=2">
 <script src="./garden-class.js?v=3"></script>
 <script src="./garden-class-ui.js?v=4"></script>
@@ -216,7 +231,20 @@ document.querySelector('#profile').onchange=e=>{data.current=Number(e.target.val
 <script src="./garden-town-art.js?v=1"></script>
 <script src="./garden-atlas-ui.js?v=2"></script>
 <script src="./garden-town-ui.js?v=2"></script>
-<script src="./path-ui.js?v=10"></script>
+<link rel="stylesheet" href="./flower-trail.css?v=3">
+<script src="./flower-trail.js?v=1"></script>
+<link rel="stylesheet" href="./flower-shop.css?v=3">
+<script src="./flower-shop.js?v=4"></script>
+<script src="./flower-room.js?v=3"></script>
+<link rel="stylesheet" href="./flower-bloom.css?v=1">
+<script src="./flower-lottery.js?v=2"></script>
+<script src="./flower-bloom.js?v=2"></script>
+<script src="./flower-draw.js?v=1"></script>
+<link rel="stylesheet" href="./flower-collection.css?v=1">
+<script src="./flower-festival.js?v=1"></script>
+<script src="./flower-collection.js?v=1"></script>
+<script src="./garden-offline.js?v=1"></script>
+<script src="./path-ui.js?v=14"></script>
 </html>
 
 

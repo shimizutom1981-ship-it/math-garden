@@ -1,21 +1,7 @@
 // Catalog loads before game initialization so saved inventory survives reload.
 (function(){
-const furniture=[
- ['bookshelf','ほんだな','📚',6,12,'forest'],['rug','はっぱの ラグ','🍃',9,10,'forest'],
- ['candywall','おかしの おへや','🍬',20,20,'candy','#f9e4da'],['forestwall','もりの おへや','🌳',9,15,'forest','#dcebd7'],
- ['cookiechair','クッキーの いす','🍪',20,12,'candy'],['aquarium','すいそう','🐠',30,20,'sea'],
- ['starlamp','ほしの ランプ','🌟',60,20,'star'],['shellsofa','かいがら ソファ','🐚',75,25,'sea'],
- ['aurorawall','オーロラの おへや','🌌',80,25,'star','#e5ddf1'],['skyterrace','そらの テラス','🌤️',90,25,'sky','#dfedf5'],
- ['starrug','せいざの ラグ','✨',95,20,'star']
-].map(([id,name,icon,level,cost,theme,color])=>({id,name,icon,level,cost,theme,color:color||'',slot:color?'wall':'furniture'}));
-const clothes=[
- ['bluebow','あおい リボン','🎀','bow',4,10,'#6babe0'],['sailorhat','セーラーぼう','⚓','hat',15,15],
- ['starnecklace','ほしの ネックレス','⭐','badge',35,15],['berryhat','いちごの かざり','🍓','hat',45,15],
- ['basket','ピクニックかご','🧺','hand',55,15],['wand','まほうの ステッキ','🪄','hand',85,20],
- ['rainbowcrown','にじの かんむり','👑','hat',100,30],['mintbow','ミントの リボン','🎀','bow',25,12,'#77bbaa'],
- ['shellnecklace','かいがら ネックレス','🐚','badge',30,15],['flowerhand','はなたば','💐','hand',10,10],
- ['snowhat','ゆきの ぼうし','🧶','hat',40,15],['starhand','ほしの ランタン','🏮','hand',70,20]
-].map(([id,name,emoji,slot,level,cost,color])=>({id,name,emoji,slot,level,cost,color}));
+const furniture=FlowerCatalog.items.filter(i=>i.room);
+const clothes=FlowerCatalog.items.filter(i=>!i.room);
 const foods=[
  {id:'sandwich',name:'サンドイッチ',emoji:'🥪',level:5,reaction:'ぱくっ！ ピクニック みたい！',motion:'pet-hop'},
  {id:'pudding',name:'プリン',emoji:'🍮',level:8,reaction:'ぷるぷる！ ほっぺが おちそう！',motion:'pet-dance'},
@@ -48,8 +34,12 @@ const stories=[
  ['hoshi',5,'wish','ながれぼしの よる','🌠','ながれぼしを まとう。どこに すわる？','ふかふかの くさ','あたたかい ベンチ','くさの おふとん、きもちいいね。','ベンチで ほしっちと ならんだよ。','ながれぼし！ なにを おもう？','また みんなで あそぼう','すてきな にわに しよう','きらり！ ほしっちも にっこり うなずいたよ。']
 ].map(([friend,level,key,name,icon,intro,a,b,ra,rb,event,c,d,end])=>({id:friend+'-'+key,friend,level,name,icon,intro,choices:[a,b],results:[ra,rb],event,options:[c,d],end}));
 const rewards=[
- [1,'なでなで と おはなし'],[2,'こちょこちょ・いちご'],[3,'おはなばたけへ おでかけ'],[4,'あおい リボン'],[5,'サンドイッチ'],[6,'ほんだな'],[7,'ボールあそび'],[8,'ふたつの ざいりょうで おりょうり'],[9,'もりの おへや と ラグ'],[10,'ももっち・はなたば'],
- [15,'うみの えき・セーラーぼう'],[20,'おかしの おへや・かぐを 4つ'],[25,'そらっち・ミントの リボン'],[30,'すいそう・かいがら ネックレス'],[35,'ほしの ネックレス'],[40,'ゆきの まち・ゆきの ぼうし'],[45,'いちごの かざり・いちごサンド'],[50,'ほしっち・かぐを 5つ'],[55,'ピクニックかご'],[60,'ほしの ランプ'],[65,'おいわい ケーキづくり'],[70,'ほしの おか・ランタン'],[75,'かいがら ソファ'],[80,'オーロラの おへや'],[85,'まほうの ステッキ'],[90,'そらの テラス'],[95,'せいざの ラグ'],[100,'にじの かんむり']
+ [1,'なでなで と おはなし'],[2,'こちょこちょ・いちご'],[3,'おはなばたけへ おでかけ・ハイタッチ'],
+ [4,'ジャンプ'],[5,'なかよし ダンス・サンドイッチ'],[6,'にわの シロツメクサ'],[7,'ボールあそび'],[8,'おりょうり'],[9,'にわの タンポポ'],[10,'ももっち・はなかんむり'],
+ [15,'うみの えき・そらを とぶ'],[20,'もりの すがた・かぐを 4つ'],[25,'そらっち'],[30,'でんしゃの ふみきり'],
+ [35,'でんしゃ 4りょう'],[40,'ゆきの まち・そらの すがた'],[45,'いちごサンド'],[50,'ほしっち・かぐを 5つ'],
+ [55,'にわの ユリ'],[60,'きせつの せいれい'],[65,'おいわい ケーキづくり'],[70,'ほしの おか'],[75,'ピンクの でんしゃ'],
+ [80,'ひかりの まもりて'],[85,'にわの アヤメ'],[90,'にわの コスモス'],[95,'にわの ほしばな'],[100,'でんせつの にじの せいれい・じょうききかんしゃ']
 ].map(([level,name])=>({level,name}));
 const tabs=[['play','💗','ふれあい'],['room','🏡','おへや'],['dress','🎀','きせかえ'],['food','🍽️','ごはん'],['trip','🚂','おでかけ'],['story','📖','おはなし'],['album','📷','アルバム']];
 const gifts=trips.map(t=>({id:t.gift,name:t.giftName,icon:t.giftIcon,slot:'furniture',cost:0,color:'',level:t.level,theme:t.id==='flowers'?'forest':t.id==='sea'?'sea':'star'}));

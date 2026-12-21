@@ -208,6 +208,10 @@ assert.equal(run('friendKeepsakeProgress().includes("つぎは Lv.3")'),true);
 const coinsBeforeFeed=run('game().coins');
 run("feedPet('apple')");
 assert.equal(run('game().coins'),coinsBeforeFeed-10);
+assert.equal(run('game().friends.hoshi.growth'),5);
+run('growFriends();petRoom()');
+assert.equal(run('game().friends.hoshi.growth'),6);
+assert.equal(run('game().coins'),coinsBeforeFeed-10);
 assert.equal(run('game().friendKeepsakes.earned.filter(x=>x==="hoshi-3").length'),1);
 const earnedSave=run('JSON.stringify(data)');
 run('data=JSON.parse(localStorage.getItem(KEY));home()');
@@ -218,7 +222,7 @@ assert.equal(run('game().owned.includes("crown")'),true);
 run("game().friends.hoshi.growth=0;game().activeFriend='main';home()");
 assert.equal(run('game().friendKeepsakes.earned.length'),6);
 assert.equal(run('syncFriendKeepsakes().length'),0);
-console.log('PASS friend milestones: retroactive grants once, repeated renders, feeding threshold, reload, independent profiles, permanent collection and purchased inventory');
+console.log('PASS friend milestones: retroactive grants once, repeated renders, free lesson threshold, reload, independent profiles, permanent collection and purchased inventory');
 
 // Enter via the real welcome handler; removing the modal alone leaves .wrap inert.
 const wrap=node();wrap.inert=true;
@@ -288,7 +292,7 @@ assert.equal(run('JSON.stringify({game:game(),stats:person().stats,flowers:perso
 run("data.current=1;setAvatar('hair','short');data.current=0;avatarRoom()");assert.equal(run('JSON.stringify(person().avatar)'),selectedAvatar);
 console.log('PASS all unlocked avatar choices preview and save; reopen/reload/profile isolation preserve coins, purchases and learning records');
 
-// Wardrobe levels are enforced in both UI and handlers; old saves stay compatible.
+// Retain the historic unlock thresholds as migration evidence. Clothes are now free at every level.
 const wardrobeSnapshot=run('JSON.stringify(data)');
 const wardrobeStored=storage.get('kazunoniwa-v1');
 const extras=run("[['outfit',AVATAR_EXTRA_OUTFITS],['accessory',AVATAR_EXTRA_ACCESSORIES]]");
@@ -297,8 +301,12 @@ for(const [key,rows] of extras){
  assert.equal(new Set(run(`AVATAR_OPTIONS.${key}.map(o=>o[0])`)).size,38);
  for(const row of rows){
   run(`data.current=0;game().growth=${Math.max(0,row.level-2)*3};person().avatar={hair:'bob',face:'smile',color:'brown',skin:'light',outfit:'everyday',accessory:'none'}`);
-  const saved=run('JSON.stringify(data)');
-  if(row.level>1){run(`setAvatar('${key}','${row.id}')`);assert.equal(run('JSON.stringify(data)'),saved)}
+  const saved=run('JSON.stringify(person().game)');
+  if(row.level>1){
+    run(`setAvatar('${key}','${row.id}')`);
+    assert.equal(run(`avatarState().${key}`),row.id);
+    assert.equal(run('JSON.stringify(person().game)'),saved);
+  }
   run(`game().growth=${(row.level-1)*3};setAvatar('${key}','${row.id}')`);
   assert.equal(run(`avatarState().${key}`),row.id);
   assert.doesNotMatch(run('avatarArt()'),/undefined|NaN/);
@@ -314,11 +322,11 @@ assert.equal(run("AVATAR_OPTIONS.accessory.find(o=>o[0]==='bowblue')[2]"),10);
 assert.equal(run("AVATAR_OPTIONS.outfit.find(o=>o[0]==='star')[2]"),1);
 run('data=JSON.parse(localStorage.getItem(KEY));avatarRoom()');
 assert.equal(run('avatarState().accessory'),'bowblue');
-assert.match(app.innerHTML,/つぎは <b>Lv.15/);
+assert.match(app.innerHTML,/すべての きせかえ/);
 run('game().growth=297;avatarRoom()');assert.match(app.innerHTML,/すべての きせかえ/);
-run('game().growth=0;avatarRoom()');assert.match(app.innerHTML,/つぎは <b>Lv.2/);
+run('game().growth=0;avatarRoom()');assert.match(app.innerHTML,/すべての きせかえ/);assert.doesNotMatch(app.innerHTML,/🔒 Lv/);
 run(`data=JSON.parse(${JSON.stringify(wardrobeSnapshot)})`);storage.set('kazunoniwa-v1',wardrobeStored);run('GardenFiles.read()');
-console.log('PASS 48 wardrobe additions: every unlock boundary, blocked early use, save/reload, blue SVG ribbon, legacy levels and next reward');
+console.log('PASS 48 wardrobe additions: every legacy threshold, free early use, save/reload, blue SVG ribbon and unlocked wardrobe');
 
 // New content registration and actual routes, using synthetic profiles only.
 const oldSkills=run('Practice.defs.filter(d=>!d.id.startsWith("life")).map(d=>({id:d.id,courses:d.courses.slice()}))');

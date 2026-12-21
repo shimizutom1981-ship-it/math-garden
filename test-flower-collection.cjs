@@ -1,0 +1,71 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const run=new Function('require',fs.readFileSync('test-foundations.cjs','utf8').split('if(process.argv')[0]+'\nreturn run')(require);
+const [C,S,R,F,B]=run('[FlowerCatalog,FlowerStore,FlowerRewards,FlowerFestival,FlowerCollection]');
+const plain=v=>JSON.parse(JSON.stringify(v));
+const g={growth:300,owned:[],coins:0,equipped:{}};
+S.init(g);
+for(const id of Object.keys(C.groups)){
+  assert.ok(Object.hasOwn(F.scenes,id));
+  const n=g.bloom.series.length;
+  const group=C.groups[id];
+  for(const item of group.slice(0,-1))assert.ok(S.grant(g,item));
+  assert.equal(g.bloom.series.length,n);
+  const last=group.at(-1);
+  assert.ok(S.grant(g,last));
+  assert.equal(g.bloom.series.length,n+1);
+  assert.equal(g.bloom.celebrations.at(-1),id);
+  const start=g.coins;
+  assert.ok(S.sell(g,last));
+  assert.ok(S.recover(g,last));
+  assert.equal(g.coins,start);
+  assert.equal(g.bloom.series.length,n+1);
+  assert.equal(g.bloom.celebrations.length,n+1);
+}
+assert.ok(R.valid(g));
+assert.equal(g.bloom.series.length,12);
+console.log('PASS all 12 completion rewards survive resale and do not grant a second reward');
+assert.equal(S.keepLook(g,g,'main',{},'empty'),false);
+const all=C.items.filter(i=>i.slot==='hat');
+for(let n=0;n<S.lookLimit;n++){
+  S.wear(g,g,all[n]);
+  S.wear(g,g,C.get('rainDress'));
+  assert.ok(S.keepLook(g,g,'main',{form:'auto',pair:'none'},n===0?'':(' look '+n)));
+  assert.equal(g.bloom.looks[n].equipped.hat,all[n].id);
+  assert.ok(R.valid(g));
+}
+assert.ok(S.lookLimit>=10);assert.equal(S.keepLook(g,g,'main',{},'one more'),false);
+assert.equal(g.bloom.looks[0].name,'コーデ 1');
+assert.equal(S.inLooks(g,all[0]).length,1);
+assert.equal(S.inLooks(g,C.get('rainDress')).length,S.lookLimit);
+assert.ok(S.sell(g,all[0]));
+const friend={equipped:{},growth:0};
+g.friends={sora:friend};
+assert.equal(S.applyLook(g,friend,0),false);
+assert.deepEqual(friend.equipped,{});
+assert.equal(S.missing(g,g.bloom.looks[0])[0],all[0].id);
+assert.ok(S.recover(g,all[0]));assert.ok(S.applyLook(g,friend,0));
+assert.equal(S.sell(g,all[0]),false);
+assert.equal(friend.equipped.hat,all[0].id);
+assert.ok(S.wear(g,friend,all[1]));
+assert.equal(g.bloom.looks[0].equipped.hat,all[0].id);
+assert.ok(S.keepLook(g,friend,'sora',{},'変更',0));
+assert.equal(g.bloom.looks[0].equipped.hat,all[1].id);
+assert.equal(S.dropLook(g,30),false);assert.equal(S.dropLook(g,-1),false);
+assert.ok(S.dropLook(g,0));assert.equal(g.bloom.looks.length,S.lookLimit-1);
+const loaded=plain(g);
+S.init(loaded);
+assert.deepEqual(plain(g),plain(loaded));assert.ok(R.valid(loaded));
+loaded.bloom.looks[0].equipped.hat='rainDress';
+assert.equal(R.valid(loaded),false);
+console.log('PASS 12 independent thumbnails, names, replace, delete, linked sold item, recovery and one-touch application');
+run('NiwatchiLife.state()');
+function place(arr,id,index){
+  return plain(run('(()=>{const a='+JSON.stringify(arr)+';FlowerRoom.placeIn(a,"'+id+'",'+index+');return a})()'));
+}
+assert.deepEqual(place(['plant','bed','none'],'plant',1),['bed','plant','none']);
+assert.deepEqual(place(['plant','bed','none'],'plant',2),['none','bed','plant']);
+assert.deepEqual(place(['plant','bed','none'],'bookshelf',0),['bookshelf','bed','none']);
+assert.deepEqual(place(['plant','bed','none'],'bed',1),['plant','bed','none']);
+assert.equal(B.count(C.items).total,288);
+assert.equal(B.count(C.extras).total,5);
+console.log('PASS placement, swapping, moving, stowing and separate gift counts');
