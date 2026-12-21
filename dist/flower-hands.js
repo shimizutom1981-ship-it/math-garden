@@ -17,6 +17,29 @@
     return l('M50 12L65 111Q69 127 78 116',edge,9)+l('M50 12L65 111Q69 127 78 116','#ffdf93',5)+fan+pearl(50,13,6);
   };
   register('hand',100,130,{
+    acornPipe:()=>p('M19 51Q-4 82 40 95Q73 109 83 84L95 52L79 44L59 56Z',wood)+
+      l('M23 56Q34 24 62 34',green,9)+leaf(45,43,26,36)+
+      p('M8 55Q21 22 61 49L66 63L12 69Z',cocoa)+l('M22 46L42 65M35 40L52 60M19 64L39 44M36 63L50 48',wood,2)+
+      repeat(3,n=>dot(32+n*18,77-n*4,5,edge))+box(76,43,20,10,4,honey),
+    waffle:()=>box(53,66,14,55,6,wood)+box(19,16,67,68,15,cocoa)+box(15,10,68,67,12,cream)+
+      box(10,6,70,66,10,honey)+repeat(4,i=>repeat(4,j=>box(17+i*15,12+j*15,11,10,2,wood,'#c28239',1.5)))+
+      p('M9 48L9 15Q13 3 26 5H58Q60 24 43 21Q14 12 33 39Q28 52 9 48Z',berry)+pearl(23,17,5),
+    chime:()=>handle(wood)+at(60,45,ring(0,-26,11,gold,5)+
+      p('M-32 30Q-21 14-20-5Q0-31 20-5Q22 14 32 30Z',prism)+e(0,28,31,9,honey)+pearl(0,31,8,cream)+
+      star(0,5,12,cream))+bow(60,33,74,rose,-9)+l('M8 21L15 25M5 39H13M90 11L86 19',brass,3),
+    victoryFlag:()=>l('M58 13L61 123',edge,9)+l('M58 13L61 123',wood,6)+
+      p('M56 17Q27 33 4 14L11 41L4 60Q25 74 56 61Z',ruby)+star(32,43,17,gold)+
+      gem(58,13,9,honey)+bow(59,58,31,cream)+l('M57 46L79 56L77 45L95 48',gold,4),
+    dango:()=>l('M57 13L61 122',edge,8)+l('M57 13L61 122',wood,5)+
+      repeat(3,i=>at(57+i,20+i*25,dot(0,0,15,[rose,cream,green][i],edge,2)+l('M-10-4L-4-9',white,3)))+
+      leaf(51,79,32,-50),
+    cosmicBot:()=>box(25,39,59,73,11,silver)+l('M69 39V11',ink,6)+
+      dot(69,10,7,mint,edge,2)+box(32,47,43,33,7,ink)+l('M40 60V69M51 53V71M62 58V66',mint,4)+
+      l('M49 10Q29 21 46 35M36 5Q13 17 27 36',blue,4)+repeat(3,i=>pearl(38+16*i,94,5,[ruby,honey,blue][i])),
+    sprig:()=>l('M65 119Q60 20 49 19Q18 2 14 40',edge,7)+l('M65 119Q60 20 49 19Q18 2 14 40',green,4)+
+      leaf(60,85,60,47)+leaf(62,102,41,-52)+
+      repeat(3,i=>at(16+i*16,44+i*9,l('M0 0Q-2-24 8-24','#497b4b',3)+
+        p('M-12 12Q-12-10 0-9Q12-9 12 12L5 9L0 14L-6 9Z',cream)+pearl(0,13,4),.9-i*.1,i*7)),
     basket:()=>loop(49,71,27,29)+bucket(wood)+p('M12 76L32 64L58 80L85 68L91 81L51 94L19 88Z',ruby)+
       l('M19 95L81 99M21 106L80 110M29 88L32 119M47 92V121M68 90L65 120','#ffcf87',3)+bow(49,77,28,cream),
     wand:()=>handle(violet)+ring(60,40,24,gold,5)+star(60,38,33)+gem(60,39,13,ruby)+

@@ -51,7 +51,8 @@
     if(eq.eyes)front+=g(move(ex,ey,eyeScale,eyeScale,tilt,84,40),piece(eq.eyes));
     if(eq.hand&&!pose){
       const [x,y]=eq.dress||eq.suit?[cx-68,cy+height*.47]:paws[key];
-      const grip=move(x,y+3,1.60,1.60,-25,60,88);
+      const long=['trident','cosmicBot','dango','chime','victoryFlag'].includes(eq.hand);
+      const grip=move(x,y+3,1.60,1.60,long?-35:-25,60,88);
       const glove=e(4,1,22,17,mitt[key]||'url(#fl-cream)','#b48364',2.4)+
         l('M-13-3Q-10-11-1-11','#fff5de',3)+l('M-8 11L-5 6M1 15L3 9','#d4a27a',2.5);
       front+=g(grip,piece(eq.hand))+at(x+8,y+3,glove,1.35,-20);

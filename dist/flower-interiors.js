@@ -19,6 +19,42 @@
   const bunting=()=>l('M0 10Q180 95 360 10',edge,2.5)+repeat(12,i=>at(16+i*30,11+41*(1-((i-5.5)/6)**2),
     p('M-13 0H13L0 25Z',[rose,mint,cream,honey,violet][i%5]),1,(5.5-i)*4.1));
   register('wall',360,200,{
+    library:()=>fill('#58486d')+windowFrame(ink)+moon(144,60,21)+stars+pair(
+      box(3,4,84,185,7,wood)+repeat(4,j=>at(10,12+j*44,
+        box(0,0,69,39,3,cocoa)+repeat(5,i=>at(3+i*13,0,
+          box(0,4+i*j%9,11,34-i*j%9,2,[green,berry,coral,navy,violet][(i+j)%5],edge,1)+
+          l('M2 18H9M2 31H9',gold,1.8)+spark(6,23,3))))))+
+      baseboard()+bunting()+repeat(4,i=>star(101+i*51,125-i%2*28,10,opal)),
+    burrow:()=>fill('#ffd799')+hills+pair(p('M0 3H62Q128 102 57 192L0 199Z',wood)+
+      l('M25 27Q98 113 26 182M16 59Q54 94 29 139M59 21Q125 106 52 191','#986244',6)+
+      dot(50,97,18,cocoa)+e(47,96,8,13,wood)+leaf(69,133,62,53)+leaf(72,133,40,15,mint))+
+      p('M0 0H360V40Q333 55 269 31Q202 56 140 29Q66 60 0 39Z',green)+
+      repeat(5,n=>at(43+n*68,32,e(0,11,9,14,honey)+e(0,1,12,6,cocoa)+l('M0-3L5-10',edge,3)))+baseboard(),
+    coralPalace:()=>fill('#3475ad')+
+      repeat(7,i=>at(i*62,2,p('M0 0L-75 200H13L20 0Z','#b6fffa40','none')))+
+      repeat(26,i=>at(9+i*57%344,14+i*77%171,dot(0,0,4+i%7,'#c7fcff58','#bcffff',1)+spark(-2,-2,2)))+
+      pair(box(12,16,29,176,12,opal,brass,2.6)+box(5,171,46,21,6,gold)+box(4,20,47,18,4,gold)+
+        l('M27 176V43M15 71H38M15 143H38',white,3)+gem(27,93,13,blue)+
+        at(70,105,p('M23 1Q-5-17-26-5Q-19 12 6 14L26 25Z',coral)+p('M25 3L36-9L40 5L36 26L24 16Z',honey)+
+          dot(-17,0,3,edge)+l('M-4-7Q-10 0-2 10M10-4L13 17',white,4))+
+        l('M75 191Q42 153 62 128M57 153L35 135M71 178L94 153M80 172L78 141',coral,9)+
+        shell(112,175,21,opal)+leaf(49,190,46,51,mint))+
+      p('M0 0H360Q262 13 180 56Q98 13 0 0Z',mint,brass,3)+shell(180,33,34,opal)+pearl(180,47,11)+
+      repeat(16,i=>pearl(14+22*i,187+5*Math.sin(i),7,i%3?cream:opal)),
+    shoji:()=>fill('#36385e')+moon(203,47,31)+
+      p('M0 125Q70 138 148 62Q216 138 360 126V180H0Z',ink,'none')+
+      p('M111 92L148 62L182 95L162 87L147 98L136 83Z',cream,'none')+
+      baseboard()+pair(box(0,0,85,189,0,cream)+repeat(3,i=>l('M'+(5+i*38)+' 0V188',wood,8))+
+        repeat(6,j=>l('M0 '+(j*35)+'H85',wood,5))+box(63,74,11,32,5,cocoa)+
+        at(111,41,l('M0-41V8',edge,3)+e(0,14,17,27,ruby)+repeat(4,i=>l('M-13 '+(2+i*8)+'h26','#fcb07c',2))+
+          box(-10,-15,20,5,2,gold)+box(-10,37,20,6,2,gold)))+
+      posts(wood)+box(0,0,360,12,0,cocoa),
+    winterGarden:()=>fill('#b1e6dc')+hills+cloud(78,61,92)+cloud(244,41,81)+
+      repeat(6,n=>l('M'+n*72+' 167V49L180 0','#477c6e',5))+
+      l('M0 164V52H360V164M0 107H360',white,5)+
+      pair(l('M52 0V73M25 4V34',edge,2)+at(52,74,p('M-24 0H24L14 29H-14Z',coral)+
+        leaf(-10,2,32,-33)+leaf(5,1,32,60)+flower(2,-7,15,cream)+flower(-19,0,11,rose)))+
+      baseboard()+repeat(10,i=>at(18+i*36,179,leaf(-2,4,28,-61)+leaf(1,3,28,58,mint)+flower(0,-9-i%3*8,13,[rose,cream,honey][i%3]))),
     garden:()=>fill('#cdeef4')+cloud(67,49,95)+cloud(291,67,105)+hills+posts(cream)+
       repeat(13,i=>leaf(12+i*28,194,18,i%2?32:-35)+flower(12+i*28,174+i*11%19,9+i%4,[honey,rose,cream][i%3])),
     pinkroom:()=>fill('#fee2df')+repeat(12,i=>box(i*30,0,12,200,0,'#f7c6cf','none'))+
@@ -48,6 +84,19 @@
   const lines=(n,d,f='#f9e6cb')=>repeat(n,i=>l(d(i),f,2));
   const tiles=(color,decor=()=>'')=>repeat(4,j=>repeat(6,i=>at(i*60,j*50,box(0,0,60,50,2,color(i,j),'#fff8de',1.6)+decor(i,j))));
   register('floor',360,200,{
+    pawFloor:()=>fill('#efd4ad')+box(12,12,336,176,21,'#f0b780','#a56b4e',3)+
+      l('M22 28H338V172H22Z',cream,5,'4 7')+
+      repeat(12,i=>at(36+i*26,110+48*Math.sin(i*.64)+(i%2?13:-13),paw(0,0,16,i%2?cream:cocoa),1,45+i%3*15)),
+    milkyWay:()=>fill('#353365')+p('M0 123Q80-8 213 96T360 30V139Q290 232 175 128T0 200Z',violet,'none')+
+      stars+repeat(6,n=>at(26+n*60,86+45*Math.sin(n*1.13-1.64),star(0,0,16,opal)+spark(9,-13,7)))+
+      l('M7 118Q68 24 176 109T351 81','#fff1d1',3,'2 10')+moon(301,42,25),
+    castleFloor:()=>fill('#a4abc4')+
+      repeat(6,j=>repeat(6,i=>box(i*69-j%2*35,j*34,66,31,6,(i+j)%2?'#dcdae3':'#c7cad6','#7e8094',1.6)))+
+      p('M130 0H230L266 200H94Z',berry,brass,2)+l('M141 0L108 200M219 0L252 200',gold,5)+
+      repeat(5,i=>gem(180,22+i*39,15,gold)),
+    petalFloor:()=>fill('#afd28d')+p('M114 0Q18 61 153 101Q273 131 173 200H281Q366 112 228 82Q108 61 206 0Z','#f6d9ad','none')+
+      repeat(20,i=>at(11+i*151%340,16+i*47%173,p('M-8 0Q-9-13 0-8Q10-10 6-1L-3 10Z',rose,'#b66b59',1.3),.9,i*81))+
+      pair(repeat(5,j=>at(21+j%2*32,23+j*38,leaf(5,5,28,72)+flower(0,0,17,j%2?rose:ruby)))),
     marble:()=>tiles((i,j)=>(i+j)%2?'#e4eff4':'#f8fcfb',(i,j)=>(i+j)%2?
       l('M5 36L21 29L28 21L53 9M27 22L25 11','#c1d4e2',1.5):l('M5 13L15 19L26 18L46 38','#dee6f1',2))+
       repeat(3,j=>repeat(5,i=>star(60+i*60,50+j*50,12,gold,4))),

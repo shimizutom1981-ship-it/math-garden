@@ -119,7 +119,8 @@ function petCompany(){
 
 
 const ROOM_COLORS={garden:'#edf5df',pinkroom:'#fbe1e9',skyroom:'#dcedfa',nightroom:'#e4ddf5',
- candywall:'#f9e4da',forestwall:'#dcebd7',aurorawall:'#e5ddf1',skyterrace:'#dfedf5'};
+ candywall:'#f9e4da',forestwall:'#dcebd7',aurorawall:'#e5ddf1',skyterrace:'#dfedf5',library:'#e3d9ef',
+ burrow:'#f8e5b8',coralPalace:'#c9edf5',shoji:'#e8dcd8',winterGarden:'#d4f1e4'};
 const ROOM_THEMES={garden:'forest',pinkroom:'candy',skyroom:'sky',nightroom:'star',candywall:'candy',
  forestwall:'forest',aurorawall:'star',skyterrace:'sky',bookshelf:'forest',rug:'forest',cookiechair:'candy',
  aquarium:'sea',starlamp:'star',shellsofa:'sea',starrug:'star',pressedflower:'forest',shelljar:'sea',

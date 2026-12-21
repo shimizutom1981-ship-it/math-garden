@@ -10,6 +10,17 @@
   const crest=p('M21 69L10 25L39 45L60 14L81 45L110 25L99 69Q60 77 21 69Z',gold,brass,3);
   const wool=(x,y,r,f)=>at(x,y,radial(0,0,9,dot(0,-6,5,f,edge,1.2))+dot(0,0,8,f),r/11);
   register('hat',120,90,{
+    rainVisor:()=>p('M15 61V42Q53 20 108 38L111 62Q50 53 15 61Z',mint)+
+      p('M24 41Q45 17 100 27L110 37L89 44L47 39Z',cream)+
+      p('M15 49Q82 36 112 56L105 74Q57 59 8 82L2 72Z',prism)+
+      l('M11 66Q50 49 97 61',white,3)+cloud(86,37,41)+gem(96,49,9,blue),
+    saucer:()=>p('M31 62Q13 49 9 62L3 78L18 80L42 67Z',navy)+
+      e(61,60,48,20,ink)+e(61,45,54,17,silver)+p('M27 38Q60-21 94 38L93 42Q62 50 26 41Z',blue)+
+      l('M38 32Q47 16 67 19',white,5)+e(61,54,54,14,ink)+
+      repeat(6,i=>pearl(14+i*18.4,53+10*Math.sin(i*Math.PI/5),4.8,i%2?mint:gold))+spark(96,18,10,gold),
+    poppy:()=>p('M11 77Q60 45 107 75Q70 91 11 77Z',green)+
+      repeat(5,n=>at(60,54,p('M0 13Q-35-9-23-33Q0-47 23-33Q38-7 0 13Z',n%2?ruby:coral),.9,-65+n*32))+
+      e(60,54,19,14,cocoa)+repeat(6,i=>pearl(46+i*5.5,52+i%2*6,2.8,gold))+leaf(79,23,19,44),
     cap:()=>p('M18 68Q14 18 65 17Q105 15 106 65L92 74Z',green)+
       l('M61 20Q35 30 43 65M63 20Q85 29 86 66','#436e53',2)+e(62,17,8,4,cream)+
       p('M94 67Q52 50 9 65Q-4 75 22 81Q60 87 94 67Z',mint)+l('M13 72Q47 80 74 69',white,2,'3 4')+leaf(64,55,25,20,cream),
@@ -106,6 +117,13 @@
   const feather=(x,y,a,f)=>at(x,y,p('M0 0Q-29-36-1-68Q13-41 8-30L3-26L9-25L7-17L2-13L6-13Z',f)+
     l('M-2 7L-2-52M-2-34L-9-43M-2-19L-11-30M-2-26L5-39',white,2),1,a);
   register('bow',100,84,{
+    northStar:()=>at(50,40,star(0,0,34,blue,8)+star(0,0,27,gold,4)+gem(0,0,12,opal),1,8)+
+      mirror(50,l('M30 51L18 66',brass,2)+pearl(16,68,6)+spark(12,25,7,gold)),
+    droplet:()=>box(7,35,86,12,6,blue)+repeat(3,i=>at(22+28*i,39,
+      p('M0-24Q-29 11 0 18Q28 11 0-24Z',[mint,blue,violet][i])+l('M-5-5L-7 3',white,3),1-i%2*.22,(i-1)*19)),
+    compassPin:()=>l('M22 25L79 60M26 56L70 18',cocoa,9)+ring(50,42,31,gold,7)+
+      dot(50,42,27,cream)+rays(50,42,25,12)+at(50,42,
+        p('M0-25L8 0H-8Z',ruby)+p('M0 25L8 0H-8Z',navy)+pearl(0,0,6),1,33),
     ribbon:()=>bow(50,36,96,ruby,-7)+pearl(50,37,6,cream),
     bluebow:()=>mirror(50,p('M49 47L12 70L27 71L24 80L52 51Z',navy)+p('M48 40L26 13Q7 3 9 32Q5 61 49 47Z',blue)+
       l('M19 21L18 43M25 25L23 45',white,2))+ring(50,42,10,cream,5)+l('M50 31V54M42 40H58M40 47Q50 63 60 47',brass,2.4),
@@ -171,6 +189,11 @@
   const round='M-29 0A29 29 0 1 1 29 0A29 29 0 1 1-29 0Z';
   const square='M-28-24H24Q30-24 30-16L27 16Q26 25 15 25H-17Q-30 25-30 12V-16Q-30-24-28-24Z';
   register('eyes',168,82,{
+    moonGlasses:()=>glasses('M-26-12Q-8-34 23-16Q39 18 13 23Q-29 28-26-12Z','#b57831',
+      moon(17,19,14)+star(31,6,5,gold)+spark(18,52,6,gold)),
+    gravityLens:()=>glasses('M-30-8L-18-25H14L29-10V12L15 26H-15L-29 13Z','#6273c8',
+      box(6,28,14,25,5,navy)+pearl(12,39,5,mint)+l('M26 12L41 5H66L75 18',mint,4)+
+      l('M41 73L24 61',violet,3)+star(68,64,7,opal)),
     heartLens:()=>glasses('M0 30C-62-8-20-43 0-20C20-43 62-8 0 30Z','#ed6284',spark(19,14,8,gold)),
     monocle:()=>ring(118,39,31,gold,4)+l('M147 40Q176 65 145 75',brass,2.5)+
       pearl(143,75,5,blue)+l('M101 22L111 16',white,3),

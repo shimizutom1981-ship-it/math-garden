@@ -274,14 +274,67 @@
       ['moonRock','つきの じめん','space','R',2]
     ]
   };
+  // Fill gaps in the twelve sets after measuring collection time with the
+  // original 240. The stable IDs above keep their original tier and price.
+  const additions=[
+    ['wall','library','ふしぎな としょかん','magic','SR',10],
+    ['furniture','magicOrrery','まほうの てんきゅうぎ','magic','UR',9],
+    ['furniture','podCradle','さやの ゆりかご','fairy','R',9],
+    ['hand','acornPipe','どんぐりの オカリナ','fairy','N',7],
+    ['wall','burrow','きのうろの おうち','animals','R',7],
+    ['floor','pawFloor','あしあとの じゅうたん','animals','N',6],
+    ['suit','firefly','ほたる','stars','SSR',9],
+    ['floor','milkyWay','あまのがわ','stars','SR',8],
+    ['furniture','starScope','おつきみ ぼうえんきょう','stars','SSR',8],
+    ['back','crescentWing','みかづきの つばさ','stars','SR',8],
+    ['eyes','moonGlasses','つきの めがね','stars','R',10],
+    ['bow','northStar','ほっきょくせいの かざり','stars','N',8],
+    ['glow','bonbonAura','キャンディシャワー','candy','SR',9],
+    ['suit','honeyBee','みつばち','candy','R',10],
+    ['furniture','donutSofa','ドーナツの いす','candy','N',10],
+    ['hand','waffle','ワッフルサンド','candy','N',5],
+    ['wall','coralPalace','りゅうぐうの ひろま','sea','UR',10],
+    ['badge','rainScarf','しずくの えり','rainbow','N',10],
+    ['furniture','cloudSeat','くもの ブランコ','rainbow','R',8],
+    ['suit','peacock','くじゃく','rainbow','SSR',10],
+    ['bow','droplet','あめつぶの ピン','rainbow','N',7],
+    ['hand','chime','にじの ベル','rainbow','R',6],
+    ['hat','rainVisor','ひかりの サンバイザー','rainbow','SR',7],
+    ['back','cloudBow','わたぐもの はね','rainbow','SR',10],
+    ['floor','castleFloor','おしろの いしだたみ','hero','N',8],
+    ['hand','victoryFlag','しょうりの はた','hero','R',7],
+    ['suit','lion','らいおん','hero','SR',9],
+    ['furniture','stoneHearth','いしの だんろ','hero','SSR',9],
+    ['bow','compassPin','ほういじしゃくの バッジ','hero','N',10],
+    ['wall','shoji','しょうじと つきみだい','japan','SR',8],
+    ['glow','fireworks','よぞらの はなび','japan','UR',8],
+    ['furniture','taiko','おまつりの たいこ','japan','R',7],
+    ['hand','dango','さんしょく だんご','japan','N',6],
+    ['badge','mizuhiki','みずひきの くびかざり','japan','N',7],
+    ['back','windsock','こいのぼりの はごろも','japan','SSR',8],
+    ['furniture','observatory','うちゅうの てんもんだい','space','UR',10],
+    ['hat','saucer','ユーフォーの ぼうし','space','SR',7],
+    ['badge','shooting','いんせきの ペンダント','space','N',8],
+    ['hand','cosmicBot','ほしの つうしんき','space','R',9],
+    ['dress','saturnSash','わくせいの ワンピース','space','R',10],
+    ['furniture','capsule','カプセル ポッド','space','N',10],
+    ['eyes','gravityLens','ワープ ゴーグル','space','SSR',8],
+    ['wall','winterGarden','はなの おんしつ','flowers','R',9],
+    ['floor','petalFloor','バラの こみち','flowers','N',8],
+    ['dress','lotus','はすの ドレス','flowers','SR',10],
+    ['hat','poppy','ひなげしの ぼうし','flowers','N',8],
+    ['hand','sprig','すずらんの すてっき','flowers','R',7],
+    ['furniture','teaTable','おはなみ テーブル','flowers','N',10]
+  ];
   const roomSlots=['furniture','wall','floor'];
   const wearSlots=Object.keys(categories).filter(slot=>!roomSlots.includes(slot));
   const exclude={suit:['hat','dress'],hat:['suit'],dress:['suit']};
-  const items=Object.entries(rows).flatMap(([slot,group])=>group.map(([id,name,series,rarity,tier])=>{
+  const initial=Object.entries(rows).flatMap(([slot,group])=>group.map(row=>[slot,...row]));
+  const items=[...initial,...additions].map(([slot,id,name,series,rarity,tier])=>{
     const {min,max}=root.FlowerSettings.rarity[rarity];
     const cost=min+2*Math.round((max-min)*tier/20);
     return {id,name,slot,series,rarity,cost,room:roomSlots.includes(slot)};
-  }));
+  });
   const extras=[
     ['garden','おにわ','wall','さいしょの おへや'],
     ['pressedflower','おしばなの がく','furniture','おはなばたけの おみやげ'],
@@ -309,5 +362,5 @@
     if(result.suit){delete result.hat;delete result.dress}
     return result;
   }
-  root.FlowerCatalog={items,all,extras,get,series,categories,roomSlots,wearSlots,groups,pools,wear,clean};
+  root.FlowerCatalog={initialCount:initial.length,items,all,extras,get,series,categories,roomSlots,wearSlots,groups,pools,wear,clean};
 })(globalThis);

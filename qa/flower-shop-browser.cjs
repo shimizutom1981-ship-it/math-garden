@@ -58,7 +58,7 @@ async function run(browser,width){
     const after=await state();
     assert.equal(after.coins,50);assert.ok(after.bloom.seen.includes('flower'));
     assert.equal(after.bloom.box.flower,50);
-    await tap('tab','book');assert.match(await p.locator('.fc-head').innerText(),/1 \/ 240/);
+    await tap('tab','book');assert.match(await p.locator('.fc-head').innerText(),/1 \/ 288/);
     await tap('tab','wear');await tap('book-looks');await check('book-apply',0);
     await tap('try','flower');await confirm('recover','flower');await tap('back');await tap('book-apply',0);
     assert.equal((await state()).equipped.hat,'flower');

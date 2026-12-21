@@ -21,7 +21,57 @@
     box(46,57,15,47,5,cream);
   const dome=()=>dot(70,55,50,'#a7e2f68c','#4f85a8',3)+l('M32 43Q41 21 60 17',white,5);
   const base=f=>box(34,96,72,15,5,f)+box(23,105,94,16,6,f);
+  const sparkleOrbit=()=>repeat(8,i=>at(70,55,g('rotate('+(i*45)+')',spark(0,-36,6,i%2?cream:gold))));
+  const domeRoof=()=>p('M16 63A54 54 0 0 1 124 63Z',ink)+
+    p('M55 63Q56 23 82 11L103 21Q80 30 79 63Z',navy,brass,3)+
+    l('M33 42Q39 28 58 22',silver,4)+star(42,51,9,opal)+spark(56,35,5);
   register('furniture',140,130,{
+    magicOrrery:()=>stand(wood)+box(25,106,90,12,4,berry)+
+      ring(70,55,46,gold,5)+at(70,55,e(0,0,59,17,'none',brass,5)+e(0,0,59,17,'none',gold,3),1,-28)+
+      at(70,54,e(0,0,53,29,'none',mint,3),1,58)+dot(70,55,23,ink,brass,2)+
+      moon(70,55,13)+star(78,50,7,opal)+pearl(26,82,10,rose)+pearl(114,15,8,blue)+
+      sparkleOrbit()+star(70,10,10)+repeat(5,i=>gem(42+i*14,113,5,i%2?mint:opal)),
+    podCradle:()=>pair(p('M18 64Q12 12 54 28Q35 45 18 64Z',mint)+l('M18 66Q23 38 43 31','#438757',3))+
+      l('M12 100Q67 142 128 100',edge,13)+l('M12 100Q67 142 128 100',wood,9)+
+      pair(l('M32 84L44 113',wood,8))+e(70,70,59,28,green)+cushion(52,60,cream,-8)+
+      p('M7 56Q68 98 133 56Q124 111 70 106Q23 107 7 56Z',green)+
+      repeat(4,i=>pearl(39+20*i,87-Math.abs(i-1.5)*4,7,mint))+flower(111,51,13,rose),
+    starScope:()=>l('M68 50L28 117M68 50L110 117M68 50V116',edge,12)+
+      l('M68 50L28 117M68 50L110 117M68 50V116',gold,7)+
+      pair(box(16,113,25,10,4,ink))+at(70,48,box(-62,-8,35,16,5,navy)+
+        box(-42,-17,88,35,6,ink)+box(-42,-17,9,35,2,gold)+box(29,-21,17,43,3,gold)+
+        e(45,0,9,21,blue)+l('M43-15Q39-5 42 4',white,3)+moon(-16,0,10)+star(10,0,10),1,-29)+
+      ring(70,60,10,gold)+gem(70,60,6,violet)+star(24,19,11)+spark(39,32,8),
+    donutSofa:()=>legs(24,91,29)+e(70,55,49,45,wood)+e(70,53,46,42,rose)+
+      repeat(12,i=>at(70,53,g('rotate('+30*i+')',box(0,-38,4,10,2,[honey,mint,cream,cocoa][i%4],'none')),1,0))+
+      e(70,53,17,14,cream)+e(70,90,56,21,wood)+e(70,84,53,15,cream)+pair(dot(22,80,14,berry,edge,2)),
+    cloudSeat:()=>pair(l('M28 12V96','#855d45',6)+l('M28 12V96',gold,3,'4 5')+bow(28,35,34,rose))+
+      l('M11 12H129',wood,10)+rainbow(70,90,41,5)+cloud(70,94,125,cream)+
+      e(70,105,47,13,blue)+pair(pearl(30,90,6,opal))+gem(70,107,8),
+    stoneHearth:()=>box(13,32,114,86,5,silver)+box(34,56,72,60,19,cocoa)+
+      pair(repeat(4,j=>box(9,37+j*20,24,19,4,j%2?cream:wood)))+
+      repeat(4,n=>box(34+18*n,38,18,18,2,cream))+box(5,25,130,14,3,wood)+
+      pair(box(25,10,11,15,3,cream)+p('M31 11Q24 9 31 0Q39 9 31 11Z',honey))+
+      at(70,26,p('M-15-10H15V9L0 22L-15 9Z',ruby)+star(0,3,9))+
+      l('M46 103L94 108M46 109L94 101',wood,9)+at(7,2,flames,.89)+board(114,silver),
+    taiko:()=>pair(l('M20 118L110 78',wood,12)+box(12,112,27,11,3,cocoa))+
+      box(25,25,90,78,23,ruby)+e(88,62,31,40,wood)+e(91,62,30,39,cream)+
+      repeat(12,n=>{const a=n*Math.PI/6;return dot(91+25*Math.sin(a),62+33*Math.cos(a),2,cocoa)})+
+      radial(91,62,3,p('M0 0Q11-25 17-7Q18 2 0 0Z',ink,'none'))+
+      l('M27 30V94M51 30V95',gold,5)+l('M12 17L56 50M57 8L17 58',edge,10)+l('M12 17L56 50M57 8L17 58',wood,6),
+    observatory:()=>box(13,65,114,54,6,cream)+domeRoof()+
+      at(81,39,box(0,-10,45,24,4,navy)+box(36,-15,17,34,3,gold)+e(53,2,5,16,mint),1,-31)+
+      board(63,gold)+p('M58 119V95A13 13 0 0 1 84 95V119Z',ink)+l('M71 91V117',gold,3)+
+      pair(ring(33,94,11,gold,3)+dot(33,94,8,blue)+spark(31,91,6))+
+      star(15,23,11)+moon(121,46,13)+board(117,silver),
+    capsule:()=>box(12,29,116,80,40,silver)+e(93,69,32,35,navy)+e(93,69,25,28,blue)+
+      l('M79 66Q82 51 98 51',white,5)+l('M32 55V86M47 52V88','#68639f',6)+
+      pair(box(23,103,24,15,5,ink))+box(42,17,50,11,5,gold)+dot(66,22,6,ruby),
+    teaTable:()=>legs(24,81,39)+board(82,cocoa)+e(70,75,60,21,wood)+
+      p('M15 74Q70 55 123 74L79 108L49 108Z',rose)+flower(65,88,11,cream)+
+      ring(92,48,13,cream,5)+p('M57 42L24 29Q26 54 58 58Z',cream)+
+      e(68,48,25,22,cream)+e(68,31,20,8,mint)+pearl(68,20,6)+flower(70,50,9,rose)+
+      pair(box(21,60,18,14,5,mint)+e(30,61,9,4,wood)),
     sofa:()=>seat(rose,berry)+repeat(4,i=>pearl(39+i*20,52,4,gold))+cushion(49,71,cream,-11)+cushion(91,71,rose,9)+heart(91,70,8,ruby),
     bed:()=>legsBed+box(6,33,19,72,7,navy)+pearl(15,31,9,gold)+bedding(blue)+moon(85,81,14)+star(104,72,8)+star(118,90,7),
     plant:()=>l('M69 97Q34 45 30 28M70 84V26M76 84Q112 62 106 35','#508749',5)+

@@ -131,8 +131,8 @@ function act(action,value,token){
    }
    const r=roomState();
    if(action==='theme'){
-    const theme=ROOM_THEMES[r.wall];
-    const items=ROOM_ITEMS.filter(i=>i.slot==='furniture'&&i.theme===theme&&r.owned.includes(i.id));
+    const theme=ROOM_THEMES[r.wall],series=C.get(r.wall)?.series;
+    const items=ROOM_ITEMS.filter(i=>i.slot==='furniture'&&r.owned.includes(i.id)&&(theme&&i.theme===theme||series&&i.series===series));
     if(!items.length){message='この テーマの かぐが まだ ないよ。';return false}
     l.placements=Array.from({length:5},(_,n)=>n<capacity()?items[n]?.id||'none':l.placements[n]);
     r.furniture=l.placements[0];message='テーマを そろえて かざったよ！';

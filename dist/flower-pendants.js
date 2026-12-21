@@ -11,6 +11,14 @@
   });
   const collar=(f,trim)=>p('M5 6Q60 40 115 6L110 24Q60 56 10 24Z',f)+l('M10 18Q60 50 110 18',trim,2,'3 4');
   register('badge',120,72,{
+    rainScarf:()=>collar(prism,white)+cloud(60,35,50,cream)+
+      repeat(3,i=>at(40+i*20,53+i%2*5,p('M0-9Q-12 6 0 9Q12 6 0-9Z',[blue,violet,mint][i]))),
+    mizuhiki:()=>chain('#b73449',3,57)+chain('#db9630',3,43)+
+      repeat(5,n=>at(60,37,e(0,-11,12,15,'none',n%2?'#eec045':'#bc4654',4),1,n*72))+
+      mirror(60,l('M44 49L23 63M44 46L20 53','#b63f43',3))+pearl(60,37,8,cream),
+    shooting:()=>chain('#6273a0',4,58)+mirror(60,pearl(24,20,6,violet)+star(37,24,6))+
+      at(60,45,p('M-19-5L-8-18L14-15L22 6L8 21L-15 14Z',ink)+p('M-8-18L-3 4L14-15Z',blue)+
+        p('M-19-5L-3 4L-15 14Z',silver)+gem(6,7,7,violet)),
     star:()=>mirror(60,p('M55 28Q23 23 11 8Q12 34 45 41L21 44Q35 59 55 50Z',honey))+
       star(60,36,29)+gem(60,36,10,ruby),
     butterfly:()=>butterfly(60,36,38,mint,violet)+mirror(60,pearl(14,38,5,rose)+spark(9,24,7,gold)),

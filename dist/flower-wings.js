@@ -13,6 +13,16 @@
   const cord=pair(l('M26 117Q61 111 115 133','#ffdf8b',4,'5 6')+pearl(33,111,5));
   const pack=(f,t)=>box(85,40,60,77,10,f)+box(96,48,38,18,6,t)+repeat(3,i=>l('M99 '+(74+i*10)+'h32',edge,4));
   register('back',230,145,{
+    crescentWing:()=>pair(p('M108 83Q48 79 32 6Q-34 82 92 122Q49 92 108 83Z',gold)+
+      p('M83 91Q31 82 23 43Q13 84 73 106Z',violet)+l('M54 90V120M75 100V123',brass,2)+
+      star(54,119,12,opal)+gem(75,125,10,blue)+star(56,39,16)+spark(78,58,11)),
+    cloudBow:()=>pair(rainbow(60,84,52,6)+cloud(57,83,104,cream)+
+      l('M25 90V110M58 90V126M83 87V105','#527dac',2)+
+      pearl(25,111,8,rose)+gem(58,127,11,blue)+star(83,105,12,gold)+spark(27,23,9,cream)),
+    windsock:()=>pair(at(109,81,g('rotate(26)',p('M2-16Q-17-38-77-19L-103-30L-94-2L-104 21L-79 15Q-14 42 2 16Z',ruby)+
+      repeat(3,i=>at(-52-i*11,0,l('M0-18Q-16-11-2-2Q-16 6-1 16',gold,3)))+
+      e(-24,-5,11,12,cream)+dot(-24,-5,7,ink)+pearl(-22,-8,3)+e(0,0,6,17,wood)))+
+      p('M107 90L29 122L48 125L44 137L111 103Z',blue)+flower(86,101,9,cream)),
     swan:()=>pair(flight(cream,'#e5b883')+plume(silver)+l('M32 48Q91 59 107 88',white,4)+pearl(76,73,7)+pearl(90,81,5)),
     velvet:()=>cape(berry)+folds('#d16475')+cord+pair(p('M97 32Q64 31 44 64Q63 84 113 51Z',cream)+l('M54 62L103 42','#cc9d54',3))+gem(115,53,14,ruby),
     wizard:()=>p('M91 34Q33 0 17 37Q39 64 2 126L43 114L52 142L86 123L115 145L144 123L178 142L187 114L228 126Q191 64 213 37Q197 0 139 34Z',ink)+
@@ -58,6 +68,14 @@
   const meteor=(x,y,scale)=>at(x,y,p('M0 0L40-29L35-15L11 6Z',blue,brass,1)+star(0,0,13)+spark(35,-25,8,gold),scale);
   const lights=(n,color)=>ringOf(n,i=>spark(0,0,i%2?6:10,color));
   register('glow',200,200,{
+    bonbonAura:()=>repeat(9,i=>at(100,100,g('rotate('+40*i+') translate(0 -79)',
+      mirror(0,p('M-4 0L-17-9L-17 9Z',mint))+dot(0,0,10,i%2?rose:honey,edge,1.5)+
+      l('M-3-7Q-7-5 1 0T2 7',white,3)+star(20,8,5,gold)))),
+    fireworks:()=>[[39,45,rose],[149,39,mint],[161,134,gold],[33,145,opal]].map(([x,y,f],i)=>
+      at(x,y,dot(0,0,35,'#534b9718')+radial(0,0,13,
+        l('M0-9Q2-19 1-25','#793f83',4.2)+l('M0-9Q2-19 1-25',f,3)+dot(0,-33,2.6,gold,brass,.8))+
+        radial(0,0,6,star(0,-18,4,i%2?gold:cream))+spark(0,0,9,white),.82+i%2*.17,i*14)).join('')+
+      repeat(13,n=>spark(13+n*83%168,20+n*67%168,4+n%5,n%2?white:gold)),
     heartAura:()=>ringOf(10,i=>heart(0,0,i%2?9:14,i%3?rose:ruby))+mirror(100,spark(65,35,9,gold)+spark(30,148,12,gold)),
     glyphAura:()=>ring(100,100,91,gold,3)+dot(100,100,78,'none','#7b5dc0',2.5)+
       p('M100 12L176 144H24ZM100 188L24 56H176Z','#b395ee22','#9964bb',2)+rays(100,100,87,36,'#c78844')+

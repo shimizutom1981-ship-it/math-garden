@@ -58,7 +58,7 @@ for(let n=0;n<350;n++){
   assert.ok(L.dismiss(saved,r.number));
 }
 assert.equal(L.draw(saved,random),false);
-assert.equal(Object.keys(f.box).length,240);
+assert.equal(Object.keys(f.box).length,288);
 for(const i of C.items){
   const t=fresh(0),cost=rates[i.rarity].exchange;
   t.bloom.petals=cost-1;
@@ -71,7 +71,7 @@ for(const i of C.items){
   assert.equal(L.trade(t,i),false);
   assert.equal(t.bloom.petals,cost*10);
 }
-const half=C.pools.N.slice(0,48).map(i=>i.id);
+const half=C.pools.N.slice(0,C.pools.N.length/2).map(i=>i.id);
 const partial=L.groups(half);
 let unseen=0;
 for(let n=0;n<50000;n++){
@@ -84,6 +84,6 @@ for(let n=0;n<50000;n++){
   if(!half.includes(item.id))unseen++;
 }
 assert.ok(Math.abs(unseen/50000-2/3)<.01);
-console.log('PASS sold items remain discovered, all 240 exchanges, compensation only after completion, same-tier new-item preference');
+console.log('PASS sold items remain discovered, all 288 exchanges, compensation only after completion, same-tier new-item preference');
 assert.equal(run('(()=>{const g=game(),old=save;g.bloom.tickets=1;const before=JSON.stringify(g);save=()=>false;const ok=FlowerStore.commit(g=>FlowerLottery.draw(g));save=old;return !ok&&JSON.stringify(game())===before})()'),true);
 console.log('PASS failed save consumes no ticket, adds no item and publishes no result');

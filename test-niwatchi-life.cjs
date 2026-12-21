@@ -27,7 +27,7 @@ for(const item of life.furniture){
 }
 fresh(1);assert.equal(life.capacity(),3);level(20);assert.equal(life.capacity(),4);level(50);assert.equal(life.capacity(),5);
 fresh(100,0);act('dress','basket');act('furniture','bookshelf');assert.equal(run('game().coins'),0);assert.equal(run('game().owned.length'),0);
-console.log('PASS all 240 cosmetics at level 1, capacity, costs and insufficient funds');
+console.log('PASS all 288 cosmetics at level 1, capacity, costs and insufficient funds');
 fresh(100,20000);act('tab','room');for(const [n,id] of ['bookshelf','aquarium','rug','starlamp','bear'].entries()){act('slot',String(n));act('furniture',id)}
 assert.deepEqual(Array.from(life.state().placements),['bookshelf','aquarium','rug','starlamp','bear']);assert.equal(life.state().album.filter(m=>m.id==='room').length,1);
 const savedPhoto=JSON.stringify(life.state().album.find(m=>m.id==='room'));act('wall','aurorawall');assert.equal(JSON.stringify(life.state().album.find(m=>m.id==='room')),savedPhoto);

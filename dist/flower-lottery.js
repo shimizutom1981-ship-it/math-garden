@@ -32,8 +32,8 @@
     const {fresh,found}=stock[r];
     const weight=config.unseenWeight,range=fresh.length*weight;
     const duplicateCount=guarantee&&fresh.length?0:found.length;
-    const n=Math.floor(random()*(range+duplicateCount));
-    return n<range?fresh[Math.floor(n/weight)]:found[n-range];
+    const n=random()*(range+duplicateCount);
+    return n<range?fresh[Math.floor(n/weight)]:found[Math.floor(n-range)];
   }
   function recycle(item){
     const {coins,petals}=rarity[item.rarity];

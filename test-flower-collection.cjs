@@ -66,6 +66,6 @@ assert.deepEqual(place(['plant','bed','none'],'plant',1),['bed','plant','none'])
 assert.deepEqual(place(['plant','bed','none'],'plant',2),['none','bed','plant']);
 assert.deepEqual(place(['plant','bed','none'],'bookshelf',0),['bookshelf','bed','none']);
 assert.deepEqual(place(['plant','bed','none'],'bed',1),['plant','bed','none']);
-assert.equal(B.count(C.items).total,240);
+assert.equal(B.count(C.items).total,288);
 assert.equal(B.count(C.extras).total,5);
 console.log('PASS placement, swapping, moving, stowing and separate gift counts');

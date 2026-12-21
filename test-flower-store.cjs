@@ -8,13 +8,22 @@ const fresh=(coins=1e6)=>{
   S.init(g);
   return g;
 };
-const slots={hat:30,bow:25,eyes:15,badge:20,dress:40,suit:15,back:20,hand:25,glow:10,furniture:25,wall:7,floor:8};
-assert.equal(C.items.length,240);
+const initial={hat:30,bow:25,eyes:15,badge:20,dress:40,suit:15,back:20,hand:25,glow:10,furniture:25,wall:7,floor:8};
+const slots={hat:33,bow:28,eyes:17,badge:23,dress:42,suit:19,back:23,hand:32,glow:12,furniture:35,wall:12,floor:12};
+assert.equal(C.initialCount,240);
+assert.equal(C.items.length,288);
+const base=C.items.slice(0,C.initialCount);
+for(const [slot,n] of Object.entries(initial))assert.equal(base.filter(i=>i.slot===slot).length,n);
+for(const [r,n] of Object.entries({N:96,R:72,SR:42,SSR:22,UR:8}))assert.equal(base.filter(i=>i.rarity===r).length,n);
+for(const items of Object.values(C.groups)){
+  assert.equal(items.length,24);
+  for(const slot of Object.keys(slots))assert.ok(items.some(i=>i.slot===slot));
+}
 assert.equal(C.extras.length,5);
 assert.equal(new Set(C.all.map(x=>x.id)).size,C.all.length);
 assert.equal(new Set(C.all.map(x=>x.name)).size,C.all.length);
 for(const [slot,n] of Object.entries(slots))assert.equal(C.items.filter(x=>x.slot===slot).length,n);
-for(const [r,n] of Object.entries({N:96,R:72,SR:42,SSR:22,UR:8}))assert.equal(C.pools[r].length,n);
+for(const [r,n] of Object.entries({N:112,R:84,SR:52,SSR:28,UR:12}))assert.equal(C.pools[r].length,n);
 assert.equal(Object.keys(C.groups).length,12);
 const drawings=new Set();
 for(const item of C.all){
@@ -35,7 +44,7 @@ for(const item of C.all){
     assert.ok(item.cost>=min&&item.cost<=max&&item.cost%2===0);
   }else assert.equal(item.cost,0);
 }
-console.log('PASS 245 separate SVG drawings excluding changes of paint, 240 even prices, all slots, rarities and collections');
+console.log('PASS 293 separate SVG drawings excluding changes of paint, 288 even prices, all slots, rarities and collections');
 const g=fresh(),start=g.coins;
 for(const i of C.items){
   const n=g.coins;
@@ -86,7 +95,7 @@ assert.equal(S.inBox(t,'flower'),true);
 assert.ok(R.valid(t));
 const bad=copy(t);bad.owned.push('flower');
 assert.equal(R.valid(bad),false);
-console.log('PASS 3600 complete sell and recover cycles, locks on every friend and slot, no alternate purchase, wishes, underfunding');
+console.log('PASS 4320 complete sell and recover cycles, locks on every friend and slot, no alternate purchase, wishes, underfunding');
 const e={};
 for(const id of ['cap','rainDress','wand','roundLens','rainWing','unicorn'])C.wear(e,C.get(id));
 assert.deepEqual(e,{hand:'wand',eyes:'roundLens',back:'rainWing',suit:'unicorn'});

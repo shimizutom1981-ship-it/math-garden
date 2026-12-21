@@ -27,6 +27,24 @@
     return l('M-60 96C-60 44 60 44 60 96M-57 110Q-41 138 0 138T57 110',f,3.8,'4 5');
   }
   register('suit',180,220,{
+    firefly:()=>suit(ink,mint,both(l('M63 33Q55 5 33 14',navy,8)+dot(33,15,10,gold,brass,2)),
+      eyes(54,45)+gem(90,42,14,gold)+both(star(28,60,10,mint)),
+      bib(honey)+e(90,173,22,24,gold,'#fff5a4',3)+spark(90,171,20)+
+      both(l('M48 134Q68 161 46 190',mint,6)),
+      both(p('M43 177Q-18 127 28 132Q56 131 71 172Z',opal))),
+    honeyBee:()=>suit(honey,cocoa,both(l('M69 31L54 12',edge,6)+heart(54,11,9,berry)),
+      eyes(63,46)+both(l('M35 39L58 24M21 58L48 58',cocoa,6))+flower(90,42,12,cream),
+      p('M46 151Q90 174 134 151L136 165Q90 189 44 165Z',cocoa)+
+      p('M47 180Q90 199 133 180L128 192Q90 211 52 192Z',cocoa)+
+      both(at(33,154,e(0,0,14,24,opal),1,-38))),
+    peacock:()=>suit(navy,mint,repeat(3,i=>at(90,41,g('rotate('+(32*i-32)+')',
+      l('M0-4V-30',gold,4)+e(0,-28,7,10,mint)+gem(0,-29,5,blue)))),
+      eyes()+beak+both(leaf(37,54,27,-64,mint)),
+      bib(mint)+gem(90,174,20,opal)+both(pearl(50,159,5,gold)),
+      both(repeat(3,i=>at(51,180,g('rotate('+(-63+i*23)+')',e(0,-20,15,34,mint)+e(0,-38,10,13,gold)+dot(0,-38,7,ink)))))),
+    lion:()=>suit(honey,cream,arc(90,94,71,13,e(0,0,17,19,wood),-112,112)+round(honey,rose),
+      eyes(60,44)+snout(cream)+both(l('M49 32L64 37',edge,4))+star(90,29,9,gold),
+      bib()+both(l('M64 142L90 175',brass,4))+star(90,178,17,ruby)),
     kitten:()=>suit(honey,cream,point(honey,rose),eyes()+snout()+
       l('M76 25L80 34M90 23V32M104 25L100 34',brass,5)+both(l('M31 55L9 48M30 60L6 62',edge,3)),bib()+paw(90,173,20,coral)),
     rabbit:()=>suit(cream,rose,both(at(48,39,e(0,-6,18,35,cream)+e(0,-8,8,22,rose),1,-19)),

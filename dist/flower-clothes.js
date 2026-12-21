@@ -28,6 +28,13 @@
   const piping=both(l('M42 13L24 66M37 95Q56 98 76 97','#ffedb8',3));
   const lapel=(f,t)=>p('M42 7L103 44L116 33L55 4Z',f)+p('M108 4L43 42L56 53L119 11Z',t);
   register('dress',160,110,{
+    saturnSash:()=>sleeves(ink,blue)+bodice(navy)+skirt(ink)+
+      p('M19 71Q94 92 135 26L146 43Q113 94 15 88Z',opal)+
+      repeat(7,i=>star(30+i*16,71-2*i*i+i*6,5,i%2?gold:cream))+
+      at(76,48,dot(0,0,17,blue,brass,1.8)+e(0,0,30,7,'none',gold,4),1,-19),
+    lotus:()=>puff(mint,cream)+bodice(rose)+skirt(mint)+
+      repeat(5,i=>at(80,50,g('rotate('+((i-2)*27)+')',p('M0-5Q-25 19 0 57Q25 19 0-5Z',i%2?cream:rose)+
+        l('M0 9V47',white,2))))+belt(gold,40,79)+flower(80,47,15,opal,8)+both(pearl(21,76,6)),
     ballGown:()=>puff(rose,gold)+bodice(rose)+both(l('M48 17Q64 19 67 37','#fff7cd',5))+
       skirt(berry)+pleats('#f9989f')+trim(cream,98)+gems(gold)+frill(rose)+belt(gold,37,81)+
       both(flower(42,44,12,ruby)+flower(28,55,8,rose)+spark(40,86,8)+spark(17,76,7,gold))+
