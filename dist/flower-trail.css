@@ -113,3 +113,13 @@
  .mb-end .mb-celebrate .mb-teacher{width:37px}
  .mb-end .mb-celebrate+h1{font-size:16px;min-height:38px}
 }
+
+@media(min-width:600px) and (max-height:850px){
+ .mb-end .ft-decide{max-width:530px;grid-template-columns:1fr 1fr;gap:12px;margin-block:12px}
+ .mb-end .ft-decide .mb-main{grid-column:1/-1;justify-self:center;width:100%}
+ .mb-end .mb-celebrate .mb-teacher,.mb-end .mb-celebrate .mb-medal{width:82px}
+ .mb-end .mb-celebrate{padding-top:0}
+ .mb-end .mb-gift,.mb-end .ft-praise,.mb-end h1{margin-block:7px}
+ .mb-end .mb-bouquet{padding:4px 6px;max-width:310px}
+ .mb-end .path-bunch{margin-block:4px}
+}
