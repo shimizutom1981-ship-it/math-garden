@@ -20,7 +20,9 @@
     "baseline": "node scripts/baseline.mjs",
     "cycles": "node scripts/cycles.mjs",
     "format": "prettier --write \"src/*.js\" \"qa/*.js\" \"scripts/*.mjs\" index.html qa/studio.html styles.css",
-    "test:engine": "node scripts/engine.mjs"
+    "test:engine": "node scripts/engine.mjs",
+    "viewer-shot": "node scripts/viewer-shot.mjs",
+    "geometry": "node scripts/geometry.mjs"
   },
   "dependencies": {
     "@fontsource/zen-maru-gothic": "5.3.2",

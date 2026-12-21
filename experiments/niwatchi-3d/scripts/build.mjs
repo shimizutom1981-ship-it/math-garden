@@ -37,11 +37,15 @@ await session(async (page) => {
       maxIssues: 60,
     });
     await writeFile('.work/validator-' + id + '.json', JSON.stringify(validation, null, 2));
-    const { numErrors, numWarnings, numInfos, messages } = validation.issues;
+    const { numErrors, numWarnings, numInfos, numHints, messages } = validation.issues;
     if (messages.length) console.log(messages.slice(0, 4));
     console.log(file, bytes.length, 'bytes', model.stats);
-    assert.equal(numErrors, 0, 'Khronos validator');
-    results[id] = { ...model.stats, bytes: bytes.length, validation: { numErrors, numWarnings, numInfos } };
+    assert.equal(numErrors + numWarnings, 0, 'Khronos validator');
+    results[id] = {
+      ...model.stats,
+      bytes: bytes.length,
+      validation: { version: validation.validatorVersion, numErrors, numWarnings, numInfos, numHints },
+    };
     if (!process.env.SKIP_COMPARE) {
       results[id].reload = await page.evaluate(async (id) => {
         const { compare } = await import('/qa/roundtrip.js');

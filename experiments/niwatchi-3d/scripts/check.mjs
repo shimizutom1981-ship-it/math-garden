@@ -108,6 +108,12 @@ async function touch(page) {
   await page.tap('#reset');
   assert.equal(await page.innerText('#percent'), '100%');
 }
+function disableWebGL() {
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...options) {
+    return kind === 'webgl2' ? null : get.call(this, kind, ...options);
+  };
+}
 await session(async (page, url, browser) => {
   if (process.argv[2]) {
     const local = await browser.newPage({ reducedMotion: 'reduce', offline: true });
@@ -128,7 +134,30 @@ await session(async (page, url, browser) => {
     assert.deepEqual(files, []);
     assert.deepEqual(errors, []);
     await local.close();
-    console.log('Offline document passed with no additional files. A/B/C downloads matched.');
+    const still = await browser.newPage({ offline: true });
+    watch(still);
+    still.on('request', (r) => {
+      if (!/^(data|blob):/.test(r.url())) files.push(r.url());
+    });
+    await still.evaluate(disableWebGL);
+    await still.setContent(html);
+    await still.waitForSelector('.archive');
+    await still.click('[data-design=B]');
+    await still.click('.archive summary');
+    const sizes = await still.evaluate(async () => {
+      const images = [...document.querySelectorAll('.archive img')];
+      await Promise.all(images.map((i) => i.decode()));
+      return images.map((i) => [i.naturalWidth, i.naturalHeight]);
+    });
+    assert.deepEqual(sizes, [
+      [1920, 1140],
+      [1530, 1584],
+    ]);
+    await save(still, 'B');
+    assert.deepEqual(files, []);
+    assert.deepEqual(errors, []);
+    await still.close();
+    console.log('Offline document and fallback passed with no additional files. A/B/C downloads matched.');
     return;
   }
   watch(page);
@@ -175,7 +204,7 @@ await session(async (page, url, browser) => {
   await page.waitForSelector('[data-model=C]');
   await click('#compare');
   await state('#compare', true);
-  assert(await page.locator('figure').isVisible());
+  assert(await page.locator('figure#original').isVisible());
   await shot(page, 'compare');
   await click('#compare');
   await click('#expand');
@@ -263,12 +292,7 @@ await session(async (page, url, browser) => {
   console.log('390 × 844 touch emulation at DPR 2 passed swipe, pinch and taps');
   const fallback = await browser.newPage();
   watch(fallback);
-  await fallback.addInitScript(() => {
-    const get = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (kind, ...options) {
-      return kind === 'webgl2' ? null : get.call(this, kind, ...options);
-    };
-  });
+  await fallback.addInitScript(disableWebGL);
   await fallback.goto(url);
   await fallback.waitForSelector('canvas[hidden]', { state: 'attached' });
   await fallback.click('[data-design=A]');

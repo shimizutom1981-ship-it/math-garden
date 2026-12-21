@@ -1,0 +1,161 @@
+{
+  "A": {
+    "vertices": 103382,
+    "triangles": 145792,
+    "unusedVertices": 0,
+    "zeroArea": 0,
+    "boundaryEdges": 46828,
+    "inconsistentWinding": 0,
+    "sharedByMoreThanTwo": 0,
+    "opposingNormals": {
+      "Cowlick": {
+        "faces": 730,
+        "total": 2640
+      },
+      "LidR": {
+        "faces": 2,
+        "total": 1056
+      },
+      "LidL": {
+        "faces": 1,
+        "total": 1056
+      },
+      "Tongue": {
+        "faces": 7,
+        "total": 2392
+      },
+      "SproutRBlade": {
+        "faces": 3,
+        "total": 760
+      },
+      "SproutLBlade": {
+        "faces": 3,
+        "total": 760
+      }
+    },
+    "detailCost": {
+      "other": {
+        "vertices": 54005,
+        "triangles": 101948
+      },
+      "tufts": {
+        "vertices": 33300,
+        "triangles": 19980
+      },
+      "earVeins": {
+        "vertices": 7332,
+        "triangles": 11664
+      },
+      "stitches": {
+        "vertices": 8745,
+        "triangles": 12200
+      }
+    }
+  },
+  "B": {
+    "vertices": 103877,
+    "triangles": 146089,
+    "unusedVertices": 0,
+    "zeroArea": 0,
+    "boundaryEdges": 47323,
+    "inconsistentWinding": 0,
+    "sharedByMoreThanTwo": 0,
+    "opposingNormals": {
+      "Cowlick": {
+        "faces": 721,
+        "total": 2640
+      },
+      "LidR": {
+        "faces": 2,
+        "total": 1056
+      },
+      "LidL": {
+        "faces": 1,
+        "total": 1056
+      },
+      "Tongue": {
+        "faces": 7,
+        "total": 2392
+      },
+      "SproutRBlade": {
+        "faces": 3,
+        "total": 760
+      },
+      "SproutLBlade": {
+        "faces": 3,
+        "total": 760
+      }
+    },
+    "detailCost": {
+      "other": {
+        "vertices": 54005,
+        "triangles": 101948
+      },
+      "tufts": {
+        "vertices": 33795,
+        "triangles": 20277
+      },
+      "earVeins": {
+        "vertices": 7332,
+        "triangles": 11664
+      },
+      "stitches": {
+        "vertices": 8745,
+        "triangles": 12200
+      }
+    }
+  },
+  "C": {
+    "vertices": 116442,
+    "triangles": 153628,
+    "unusedVertices": 0,
+    "zeroArea": 0,
+    "boundaryEdges": 59888,
+    "inconsistentWinding": 0,
+    "sharedByMoreThanTwo": 0,
+    "opposingNormals": {
+      "Cowlick": {
+        "faces": 723,
+        "total": 2640
+      },
+      "LidR": {
+        "faces": 2,
+        "total": 1056
+      },
+      "LidL": {
+        "faces": 1,
+        "total": 1056
+      },
+      "Tongue": {
+        "faces": 7,
+        "total": 2392
+      },
+      "SproutRBlade": {
+        "faces": 3,
+        "total": 760
+      },
+      "SproutLBlade": {
+        "faces": 3,
+        "total": 760
+      }
+    },
+    "detailCost": {
+      "other": {
+        "vertices": 54005,
+        "triangles": 101948
+      },
+      "tufts": {
+        "vertices": 46360,
+        "triangles": 27816
+      },
+      "earVeins": {
+        "vertices": 7332,
+        "triangles": 11664
+      },
+      "stitches": {
+        "vertices": 8745,
+        "triangles": 12200
+      }
+    }
+  }
+}
