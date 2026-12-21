@@ -175,9 +175,85 @@ async function run(browser,width,height){
     console.log('PASS',width,'retry, hints, double tap, progress, 1/2/3+, rest, profile, month, midnight carryover and expiry');
   }finally{await p.close()}
 }
+// Start with the shipped empty profile. Neither the balance nor the draw is
+// seeded. All progress, equipment and purchases come from actual finger taps.
+async function firstDay(browser){
+  const context=await browser.newContext({isMobile:mobile,hasTouch:true,viewport:{width:360,height:640},timezoneId:'Asia/Tokyo'});
+  try{
+    const page=await context.newPage(),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(7600);
+    const tap=s=>page.locator(s).first().tap();
+    const m=a=>tap('[data-month="'+a+'"]');
+    const h=(a,id)=>tap('[data-fl="'+a+'"]'+(id?'[data-id="'+id+'"]':''));
+    const raw=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kazunoniwa-v1')).profiles[0]);
+    // Keep the two visits to the garden on the same JST day, even on a midnight run.
+    await page.clock.setFixedTime(new Date('2027-01-08T03:00:00Z'));
+    await page.goto('http://127.0.0.1:4173/',{timeout:20000});
+    const open=async()=>{await tap('.profile-button');await page.locator('.mb-entry').waitFor()};
+    await open();
+    const initial=(await raw()).game;
+    assert.deepEqual([initial.coins,initial.bloom.xp,initial.bloom.tickets],[0,0,0]);
+    await m('start');
+    let seen=0,last=0;
+    for(let i=0;i<52;i++){
+      const step=await page.evaluate(()=>{
+        if(document.querySelector('.mb-end'))return 'end';
+        if(document.querySelector('.mb-between'))return 'start';
+        const b=person().learningPath,c=b.current;
+        if(c.phase!=='ask')return 'next';
+        const task=LearningPath.question(b);
+        return {index:task.choices.indexOf(task.answer),input:c.q.input&&!c.q.help};
+      });
+      if(step==='end')break;
+      if(typeof step==='string'){await m(step);continue}
+      if(seen===0||step.input)await m('hint');
+      await tap('[data-i="'+step.index+'"]');seen++;
+      const partial=await raw();
+      assert.ok(partial.game.coins>last);
+      last=partial.game.coins;
+    }
+    assert.ok(seen>0);
+    const result=await raw();
+    assert.deepEqual([result.learningPath.visits,result.game.coins,result.game.bloom.xp,result.game.bloom.tickets],[1,100,200,1]);
+    await h('open','draw');await h('draw-start');
+    await page.locator('.fd-theatre').waitFor();
+    const receipt=(await raw()).game.bloom.pending;
+    assert.ok(receipt.id&&!receipt.duplicate);
+    await page.locator('.fd-result').waitFor();
+    await h('draw-use');
+    const descriptor=await page.evaluate(id=>FlowerCatalog.get(id),receipt.id);
+    if(descriptor.room){await page.locator('.fl-note').waitFor();await h('home')}
+    await page.locator('.mb-entry').waitFor();
+    const after=(await raw()).game;
+    assert.equal(after.bloom.tickets,0);assert.ok(!after.bloom.pending);assert.equal(after.coins,100);
+    if(descriptor.room)assert.ok(descriptor.slot==='furniture'?after.life.placements.includes(receipt.id):after.room[descriptor.slot]===receipt.id);
+    else assert.equal(after.equipped[descriptor.slot],receipt.id);
+    // The first purchase must be compatible with the randomly rolled piece.
+    const wanted=['hat','suit'].includes(descriptor.slot)?'ribbon':'cap';
+    await h('open','shop');
+    if(wanted==='ribbon')await page.locator('[data-fl-select=category]').selectOption('bow');
+    await h('try',wanted);await h('ask','buy');
+    assert.equal((await raw()).game.coins,100);
+    await h('confirm',wanted);await h('use',wanted);await h('favorite',wanted);
+    await page.locator('[data-fl=favorite][aria-pressed=true]').waitFor();
+    await h('back');await h('home');
+    await page.reload();await open();
+    const saved=await raw(),g=saved.game;
+    assert.deepEqual([g.coins,g.bloom.xp,g.bloom.draws,g.bloom.tickets,saved.learningPath.visits],[0,200,1,0,1]);
+    assert.ok(g.bloom.favorites.includes(wanted)&&g.bloom.seen.includes(wanted)&&g.bloom.seen.includes(receipt.id));
+    assert.ok(Object.values(g.equipped).includes(wanted));
+    if(descriptor.room)assert.ok(descriptor.slot==='furniture'?g.life.placements.includes(receipt.id):g.room[descriptor.slot]===receipt.id);
+    else assert.equal(g.equipped[descriptor.slot],receipt.id);
+    assert.equal(await page.locator('.ft-mult').innerText(),'×2');
+    assert.deepEqual(errors,[]);
+    console.log('PASS','no seeded balances, real taps',seen,'answers, draw',receipt.id,'then buy',wanted,'and reload. Balance 0, 200 XP and ×2');
+  }finally{await context.close()}
+}
 (async()=>{
   const browser=await launch();
   try{
+    await firstDay(browser);
     for(const [w,h] of [[360,640],[390,844],[820,920],[1366,768]])await run(browser,w,h);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
