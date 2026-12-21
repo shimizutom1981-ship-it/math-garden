@@ -64,7 +64,7 @@ function cuticle(c,s,random) {
   for(let i=0;i<9500;i++) {
     const x=random()*s,y=random()*s;
     ellipse(c,x,y,.36+random()*1.2,.42+random()*2,
-      random()>.38?'#fffde635':'#3d680f2b',.2*Math.sin(y));
+      random()>.43?'#fffde668':'#6883221f',.2*Math.sin(y));
   }
 }
 
@@ -107,8 +107,8 @@ function mouth(c,s) {
   ellipse(c,.57*s,.97*s,.55*s,.565*s,'#761b1d');
   ellipse(c,.57*s,.98*s,.55*s,.55*s,gradient(c.createLinearGradient(0,.42*s,0,s),
     [[0,'#ca513a'],[.5,'#ff8064'],[1,'#ffab90']]));
-  ellipse(c,.38*s,.84*s,.074*s,.026*s,'#ffdbbdad',-.38);
-  ellipse(c,.28*s,.8*s,.026*s,.017*s,'#ffe1c6a0');
+  ellipse(c,.36*s,.76*s,.056*s,.022*s,'#ffdbbdad',-.38);
+  ellipse(c,.28*s,.8*s,.023*s,.016*s,'#ffe1c6a0');
 }
 
 export function paints() {

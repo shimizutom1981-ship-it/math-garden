@@ -5,7 +5,7 @@ import { angle, bell, clamp, contour, filament, group, mesh, mix, patch, rgb, sm
 function blade(parent,m,d,sign,sprout) {
   const bladeParts=[], details=[];
   const name = (sprout?'Sprout':'Ear')+(sign>0?'L':'R');
-  const node=group(parent,name, sprout ? 0:sign*73, sprout ? 49:52, sprout ? 0:-14);
+  const node=group(parent,name, sprout ? 0:sign*76, 49, sprout ? 0:-14);
   const outline = sprout ?
     [[0,-4,0,1],[6,7,2,10],[21,17,4,18],[35,21,3,17],[48,21,-1,11],[53,21,-4,.15]]:
     [[0,0,0,27],[18,19,-2,52],[33,46,-8,66],[44,76,-16,67],
@@ -15,7 +15,7 @@ function blade(parent,m,d,sign,sprout) {
     if (sprout) {
       return vec(sign*(x-a*w*.52), y+a*w*.88, z+f*w*.42-3.1*Math.abs(a));
     }
-    const curve = 34*t*t + sign*5*Math.sin(t*Math.PI);
+    const curve = 38*t*t + sign*5*Math.sin(t*Math.PI);
     const size=d.ears, width=w*d.blade;
     const curl = d.earBend;
     const dx = (sign*x+curve)*size + sign*a*width*.94;
@@ -54,12 +54,12 @@ function blade(parent,m,d,sign,sprout) {
           const h=mix(start,end,t*(.64+.36*t))+.025*Math.sin(6*t);
           return point(a,h,side);
         };
-        vein(path,t=>.16+(1.96-i*.16)*(1-t)**.78, '#ffed9b');
+        vein(path,t=>.20+(1.92-i*.16)*(1-t)**.82, '#ffed9b');
         if (side>0 && i<3) vein(t=>{
           const j=.52+.36*t, a=way*(.985*j**.92+.076*Math.sin(Math.PI*j)-.2*t);
           const h=mix(start,end,j*(.64+.36*j))+.025*Math.sin(6*j)+.11*t;
           return point(a,h,side);
-        },t=>.16+1.1*(1-t),'#f9e58b',11,5);
+        },t=>.19+1.1*(1-t),'#f9e58b',11,5);
         if (side>0 && i<3) vein(t=>{
           const j=.38+.44*t, a=way*(.985*j**.92+.076*Math.sin(Math.PI*j)+.09*t);
           const h=mix(start,end,j*(.64+.36*j))+.025*Math.sin(6*j)-.066*t;

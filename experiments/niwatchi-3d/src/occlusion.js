@@ -37,9 +37,9 @@ export function bake(root, samples=30) {
   root.updateMatrixWorld(true);
   root.traverse(o=>{
     if(!o.isMesh) return;
-    if (!['Silk tips','Cocoa','Leaf piping'].includes(o.material.name)
+    if (o.name!=='Cowlick' && !o.name.endsWith('Pads') && !['Silk tips','Cocoa','Leaf piping'].includes(o.material.name)
         && !o.name.startsWith('Iris') && !o.name.endsWith('Seams')) solid.push(o);
-    if (!o.name.startsWith('Iris') && !o.name.startsWith('Lid') &&
+    if (o.name!=='Cowlick' && !o.name.endsWith('Pads') && !o.name.startsWith('Iris') && !o.name.startsWith('Lid') &&
       !o.name.endsWith('Ribs') && !o.name.endsWith('Seams') && !o.name.endsWith('Stitch')) recipients.push(o);
   });
   const tree=joined(solid);

@@ -24,6 +24,7 @@ function pocket(bag,m) {
   pillow(60,47,0,-3,19,hide);
   pillow(56,42,-2,13,7,'#c77d48');
   pillow(55,21,25,14,7.5,'#a14b23');
+  pillow(51.7,13,36,4,18,'#ae542d');
   for (const z of [-16,11]) {
     edges.push(filament(t=>perimeter(t,58,45,0,z),1.6,border,76));
     edges.push(filament(t=>perimeter(t,58,45,0,z+1.1),.89,trim,76));

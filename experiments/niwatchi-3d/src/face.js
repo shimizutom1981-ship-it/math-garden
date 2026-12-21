@@ -19,7 +19,7 @@ export function face(head, m, d) {
   function relief(x, y) {
     const a=Math.abs(x),t=x/(22*smile);
     const inside=Math.min(topLip(t)-y,y-bottomLip(t),22*smile-a);
-    const lip=4.2*bell(x/28,(y+48)/11)-4.3*smooth(-3,5,inside);
+    const lip=4.2*bell(x/28,(y+48)/11)-3.1*smooth(-4,7,inside);
     return lip+14*bell(x/48,(y+6)/30) + 7.5*muzzle(x,y) + 3.1*bell(x/13,(y-4)/10)
       + 10*bell((a-78)/41,(y+24)/28) - 8.7*bell((a-spacing)/30,(y-14)/24)
       + 3*bell(x/40,(y+38)/27);
@@ -44,6 +44,7 @@ export function face(head, m, d) {
       tint.lerp(rgb('#c57645'), .54*bell((a-spacing)/35,(y-18)/25));
       tint.lerp(rgb('#fff6e6'),.96*muzzle(x,y));
       tint.lerp(rgb('#ff665c'), d.blush*bell((a-74)/31,(y+21)/17));
+      tint.lerp(rgb('#86442d'),.92*smooth(-1.15,1,Math.min(topLip(x/(22*smile))-y,y-bottomLip(x/(22*smile)),22*smile-a)));
       tint.lerp(rgb('#fa8f64'),.26*bell((a-17)/24,(y+30)/17));
     }
     return [vec(x,y,z),tint, q*6/(Math.PI*2) + .14*Math.sin(q*2)*Math.sin(v*4.5), (1-v)*2.55+.21*Math.cos(q*2)*Math.cos(b)];
@@ -64,23 +65,32 @@ export function face(head, m, d) {
     const sections=frames(Array.from({length:13},(_,i)=>vec(...contour(path,i/12))));
     const shape=patch(10,12,(u,v)=>{
       const {p,width,front}=sections[Math.round(v*12)];
-      const a=angle(u), taper=.008+(1-v**1.55)**1.28;
+      const a=angle(u), taper=.008+(1-v**1.28)**1.42;
       const pt=p.clone().addScaledVector(width,breadth*taper*Math.sin(a))
         .addScaledVector(front,depth*taper*Math.cos(a));
       return [pt,rgb(d.coat).lerp(rgb('#fff6ea'),v),u*.55,v*.61];
     },{wrap:true});
+    // Match the lighting at the root to the cheek, keeping just the curled tip distinct.
+    const normals=shape.attributes.normal, pos=shape.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const n=vec().fromBufferAttribute(normals,i);
+      const guide=vec().fromBufferAttribute(pos,i);
+      guide.x*=.62;
+      n.lerp(guide.normalize(),.84-.16*i/pos.count).normalize();
+      normals.setXYZ(i,n.x,n.y,n.z);
+    }
     locks.push(shape);
   }
   for(const side of [-1,1]){
     const x=side*w;
-    lock([[.72*x,27,18],[.9*x,26,18],[.99*x,27,12],[1.062*x,33,5]],12,14);
-    lock([[.74*x,17,38],[.91*x,8,34],[1.037*x,5,24],[1.119*x,9,12]],16,13);
-    lock([[.8*x,-10,40],[.98*x,-15,30],[1.062*x,-28,20],[1.118*x,-45,8]],17,17);
-    lock([[.66*x,-36,43],[.87*x,-53,38],[.94*x,-65,23],[.93*x,-78,16]],19,14);
-    lock([[.46*x,-54,32],[.59*x,-70,34],[.65*x,-81,28],[.65*x,-94,21]],16,13);
+    lock([[.7*x,25,26],[.89*x,30,19],[.95*x,30,11],[1.02*x,36,5]],10,11);
+    lock([[.76*x,18,43],[.88*x,16,41],[.97*x,13,24],[1.076*x,18,12]],13,13);
+    lock([[.79*x,12,43],[.95*x,4,34],[1.036*x,0,22],[1.097*x,3,14]],10,10);
+    lock([[.72*x,-12,42],[.98*x,-20,35],[1.04*x,-32,28],[1.093*x,-54,19]],15,14);
+    lock([[.56*x,-31,42],[.78*x,-51,33],[.88*x,-65,28],[.91*x,-76,19]],15,14);
   }
-  lock([[-21,h-19,19],[-8,h-8,11],[1,h+3,12],[-3,h+14,13]],13,9);
-  lock([[0,h-12,22],[12,h-5,19],[24,h+5,16],[26,h+10,18]],11,9);
+  lock([[-17,h-19,18],[-4,h-8,14],[9,h+7,14],[3,h+19,13]],10,8);
+  lock([[0,h-12,22],[12,h-1,19],[24,h+8,16],[27,h+15,18]],9,8);
   mesh(head,'Cowlick',locks,m.fur);
   const eyes=[], lines=[];
   for (const sign of [-1,1]) {
@@ -89,7 +99,7 @@ export function face(head, m, d) {
       const t=sign*-Math.cos(Math.PI*u), r=(t+1)*.5;
       const arch=Math.sqrt(Math.max(.00005,1-t*t));
       const x=sign*(spacing + 27.6*eye*t);
-      const line = 5+d.eyeY-3.6*t, top=line+36.9*eye*arch**.92;
+      const line = 5+d.eyeY-3.37*t, top=line+36.9*eye*arch**.92;
       const bot=line-10.1*eye*arch**.94;
       const shut=line-6*arch**1.7+(v-.5)*.24;
       const y=closed ? shut : mix(bot,top,v);
@@ -111,7 +121,7 @@ export function face(head, m, d) {
         const width=upper?(.49+3.38*f+.48*outer):(.19+.60*f);
         const off=width*(2*v-1);
         const x=center.x-off*dy, y=center.y+off*dx;
-        const raise=upper?(.14+1.26*Math.sin(v*Math.PI)):(.13+.25*Math.sin(v*Math.PI));
+        const raise=upper?(.14+1.25*Math.sin(v*Math.PI)):(.13+.25*Math.sin(v*Math.PI));
         const z=skin(x,y)+raise*(.36+.64*f)-.39*(2*v-1)**6;
         const shade=upper ? rgb('#46211c').lerp(rgb('#ae5f34'),.51*v*v) : rgb('#d99467');
         return [vec(x,y,z),shade];
@@ -125,7 +135,7 @@ export function face(head, m, d) {
     const top=topLip(t);
     const bottom=bottomLip(t);
     const y=mix(bottom,top,v);
-    return [vec(x,y,skin(x,y)+.71),'#ffffff',u,(-y-10)/(42*smile)];
+    return [vec(x,y,skin(x,y)+1.02),'#ffffff',u,(-y-10)/(42*smile)];
   };
   mesh(head,'Tongue',patch(46,26,smilePt),m.lip);
   const features=[];

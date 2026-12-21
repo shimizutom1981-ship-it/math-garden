@@ -11,10 +11,11 @@ export function newStage(canvas, capture=false) {
     light.position.set(x,y,z);
     scene.add(light);
   };
-  scene.add(new T.HemisphereLight(0xfffaff,0xffdeb9,1.66));
+  scene.add(new T.HemisphereLight(0xfffaff,0xffe3c6,1.72));
   sun(0xfff9f4,1.96,-2,5,5);
-  sun(0xfff7df,3.12,-4,3,-4);
+  sun(0xfff7df,3.42,-4,3,-4);
   sun(0xe3edff,.62,4,1,2);
+  sun(0xffeabf,1.28,3.7,2.8,-5.5);
   const shadowMap = document.createElement('canvas');
   shadowMap.width = shadowMap.height = 128;
   const ctx=shadowMap.getContext('2d');

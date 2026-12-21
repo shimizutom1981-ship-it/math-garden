@@ -84,11 +84,11 @@ function foot(base,sign,m,d) {
 
 function arm(body,sign,m,d) {
   const name='Paw'+(sign>0?'L':'R');
-  const pivot=group(body,name,sign*84*d.body,244,54*d.chest);
+  const pivot=group(body,name,sign*85*d.body,244,55*d.chest);
   // Longitudinal samples: half-width, half-height, reach, rise and wrist angle.
   // The palm pads use these same parametric coordinates in both morph shapes.
-  const curled=[[.5,.5,-22,-1,0],[25,25,-7,-12,0],[36,36,15,-20,.04],
-    [38,36,33,-12,.35],[34,32,52,3,.21],[32,28,69,9,-.15],
+  const curled=[[.5,.5,-22,-1,0],[25,25,-7,-12,0],[37,37,15,-18,.04],
+    [39,38,33,-10,.35],[35,33,52,3,.21],[32,28,69,9,-.15],
     [29,22,82,8,-.59],[23,16,90,2,-.86],[.45,.38,96,-6,-.95]];
   const open=[[.5,.5,-22,-1,0],[25,25,-7,-12,0],[34,32,16,-12,.15],
     [33,30,34,-9,.2],[31,27,53,-5,.17],[32,25,73,-2,.08],
@@ -98,7 +98,9 @@ function arm(body,sign,m,d) {
     const a=angle(u), x=w*Math.sin(a);
     const cleft=bell((Math.abs(x)-9.8)/3.1)*smooth(.58,.83,v);
     const under=h*Math.cos(a)*(1-.13*cleft);
-    return vec(x,y-under*Math.cos(pitch)+cleft*2,z+under*Math.sin(pitch)-4.52*cleft);
+    const knuckles=spread?0:bell((v-.76)/.18);
+    return vec(x,y-under*Math.cos(pitch)+cleft*2,
+      z+under*Math.sin(pitch)-5.6*cleft+knuckles*4.5);
   };
   const armSurface=(u,v,spread)=>{
     const p=section(u,v,spread);
@@ -116,7 +118,9 @@ function arm(body,sign,m,d) {
       const p=section(u,v,spread);
       const n=section(u+.001,v,spread).sub(section(u-.001,v,spread))
         .cross(section(u,v+.001,spread).sub(section(u,v-.001,spread))).normalize();
-      return [p.addScaledVector(n,depth*Math.sqrt(1-r*r)-.86),
+      // A tucked fist hides the beans behind the curled fingers.
+      const lift=spread ? depth*Math.sqrt(1-r*r)-.78 : -2.45;
+      return [p.addScaledVector(n,lift),
         rgb('#eb8b73').lerp(rgb('#ffad94'),t)];
     },{wrap:true,reverse:true});
     const beans=[pad(.5,.59,.071,.081,4.8)];
@@ -127,9 +131,9 @@ function arm(body,sign,m,d) {
   mesh(pivot,name+'Pads',morph(pads(false),pads(true),'Spread'),m.matte);
   fleece(pivot,name+'Fur',m.lock,armSurface,(p,u,v)=>{
     if(v>.31 || v<.13) return;
-    return [-.25*sign,-1,13*d.tuft,2.4,2.3];
+    return [-.25*sign,-1,12*d.tuft,1.75,2.3];
   },d.fuzz*.26,277);
-  pivot.rotation.set(-.17,-sign*.445,-sign*.56,'YXZ');
+  pivot.rotation.set(-.155,-sign*.436,-sign*.52,'YXZ');
   pivot.scale.setScalar(d.paw);
   return pivot;
 }
