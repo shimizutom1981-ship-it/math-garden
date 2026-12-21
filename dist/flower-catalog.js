@@ -331,8 +331,7 @@
   const exclude={suit:['hat','dress'],hat:['suit'],dress:['suit']};
   const initial=Object.entries(rows).flatMap(([slot,group])=>group.map(row=>[slot,...row]));
   const items=[...initial,...additions].map(([slot,id,name,series,rarity,tier])=>{
-    const {min,max}=root.FlowerSettings.rarity[rarity];
-    const cost=min+2*Math.round((max-min)*tier/20);
+    const cost=root.FlowerSettings.price(id,rarity,tier);
     return {id,name,slot,series,rarity,cost,room:roomSlots.includes(slot)};
   });
   const extras=[

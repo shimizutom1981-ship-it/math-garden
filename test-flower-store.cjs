@@ -8,6 +8,17 @@ const fresh=(coins=1e6)=>{
   S.init(g);
   return g;
 };
+// Tune a single price independently of the other IDs in its band.
+const settings=run('FlowerSettings');
+assert.ok(Object.values(settings.play).every(n=>n>0&&n%2===0));
+settings.prices.cap=122;
+assert.equal(settings.price('cap','N',0),122);
+for(const price of [123,99,202,NaN]){
+  settings.prices.cap=price;
+  assert.throws(()=>settings.price('cap','N',0),/price for cap/);
+}
+delete settings.prices.cap;
+assert.equal(settings.price('cap','N',0),100);
 const initial={hat:30,bow:25,eyes:15,badge:20,dress:40,suit:15,back:20,hand:25,glow:10,furniture:25,wall:7,floor:8};
 const slots={hat:33,bow:28,eyes:17,badge:23,dress:42,suit:19,back:23,hand:32,glow:12,furniture:35,wall:12,floor:12};
 assert.equal(C.initialCount,240);
