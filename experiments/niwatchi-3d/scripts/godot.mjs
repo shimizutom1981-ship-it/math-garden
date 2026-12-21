@@ -2,9 +2,11 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { referencePoses } from '../qa/poses.mjs';
-const dir = resolve('.work/godot');
+const life = process.argv.includes('--life');
+const metrics = life ? 'qa/life-model.json' : 'qa/models.json';
+const dir = resolve(life ? '.work/life-godot' : '.work/godot');
 await mkdir(dir, { recursive: true });
-await referencePoses(dir);
+await referencePoses(dir, metrics);
 await writeFile(dir + '/project.godot', 'config_version=5\n[application]\nconfig/name="Niwatchi GLB test"\n');
 function run(script, flags, args = []) {
   const out = spawnSync(
@@ -19,5 +21,5 @@ function run(script, flags, args = []) {
   if (out.status !== 0 || /(^|\n)\s*(SCRIPT )?ERROR:/m.test(out.stderr + out.stdout))
     throw Error('Godot ' + script + ' failed');
 }
-run('godot', ['--headless']);
-if (process.argv.includes('--render')) await (await import('./godot-views.mjs')).renderViews(run);
+run('godot', ['--headless'], [metrics, life ? 'life-godot' : 'godot']);
+if (process.argv.includes('--render')) await (await import('./godot-views.mjs')).renderViews(run, life);

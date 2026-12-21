@@ -1,0 +1,132 @@
+{
+  "C-life": {
+    "meshes": 24,
+    "vertices": 33290,
+    "triangles": 42867,
+    "materials": 9,
+    "textures": 6,
+    "targets": 23,
+    "sizeMetres": [
+      0.96591,
+      1.17722,
+      0.85558
+    ],
+    "minY": 0,
+    "clips": [
+      {
+        "name": "Idle",
+        "seconds": 6
+      },
+      {
+        "name": "Blink",
+        "seconds": 1.1
+      },
+      {
+        "name": "Wave",
+        "seconds": 2.6
+      },
+      {
+        "name": "Jump",
+        "seconds": 1.6
+      },
+      {
+        "name": "Tilt",
+        "seconds": 2.6
+      },
+      {
+        "name": "Think",
+        "seconds": 3.6
+      },
+      {
+        "name": "Walk",
+        "seconds": 1.2
+      },
+      {
+        "name": "Look",
+        "seconds": 2.9
+      },
+      {
+        "name": "Sad",
+        "seconds": 3.2
+      },
+      {
+        "name": "Pet",
+        "seconds": 2.933
+      },
+      {
+        "name": "FlickR",
+        "seconds": 2.1
+      },
+      {
+        "name": "FlickL",
+        "seconds": 2.1
+      },
+      {
+        "name": "WagTail",
+        "seconds": 2.8
+      },
+      {
+        "name": "HighFiveR",
+        "seconds": 2.433
+      },
+      {
+        "name": "HighFiveL",
+        "seconds": 2.433
+      },
+      {
+        "name": "Tickle",
+        "seconds": 2.733
+      },
+      {
+        "name": "Sprout",
+        "seconds": 2.433
+      },
+      {
+        "name": "WashFace",
+        "seconds": 4.133
+      },
+      {
+        "name": "Sit",
+        "seconds": 3.833
+      },
+      {
+        "name": "Yawn",
+        "seconds": 5.033
+      },
+      {
+        "name": "Nap",
+        "seconds": 8.433
+      },
+      {
+        "name": "Approach",
+        "seconds": 6
+      },
+      {
+        "name": "Butterfly",
+        "seconds": 5.633
+      },
+      {
+        "name": "Retry",
+        "seconds": 3.033
+      },
+      {
+        "name": "Bravo",
+        "seconds": 3.433
+      }
+    ],
+    "bytes": 2454728,
+    "sha256": "66fcfadcf7a4604ac960df2340a0fddfb8571445f5c166cbece591e3641d72a5",
+    "sourceSha256": "f9d3a5515cccc4fb19670f67973b497de74dbabcb9173216e33b370ed1f6f9d0",
+    "sampleHz": 30,
+    "newClips": 16,
+    "frames": 1801,
+    "maxError": 0.000048299099494109043,
+    "validation": {
+      "version": "2.0.0-dev.3.10",
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0
+    }
+  }
+}

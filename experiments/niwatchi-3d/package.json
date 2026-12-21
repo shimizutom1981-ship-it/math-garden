@@ -31,6 +31,9 @@
     "life:poses": "node scripts/life-poses.mjs",
     "life:observe": "node scripts/life-observe.mjs",
     "life:video": "node scripts/life-video.mjs",
+    "life:export": "node scripts/life-export.mjs",
+    "life:godot": "node scripts/godot.mjs --life",
+    "life:blender": "blender --background --factory-startup --python-exit-code 1 --python qa/blender.py -- --life",
     "portable:life": "node scripts/portable.mjs --life",
     "test:life": "npm run portable:life && node scripts/life-test.mjs"
   },

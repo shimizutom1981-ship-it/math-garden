@@ -49,7 +49,10 @@ func compare_poses(model, player, data, file):
                     cursor += 1
             frame_count += 1
         player.stop()
-    if cursor != values.size() or frame_count != 753:
+    var total = 0
+    for clip in data.samples:
+        total += int(data.samples[clip]) + 1
+    if cursor != values.size() or frame_count != total:
         push_error("Truncated reference")
         return {}
     return {"frames":frame_count,"nodes":parts.size(),"position_m":err[0],"basis":err[1],"morph":err[2]}
@@ -57,7 +60,7 @@ func compare_poses(model, player, data, file):
 func run_checks():
     var report = {}
     var base = OS.get_cmdline_user_args()[0]
-    var metrics = JSON.parse_string(FileAccess.get_file_as_string(base.path_join("qa/models.json")))
+    var metrics = JSON.parse_string(FileAccess.get_file_as_string(base.path_join(OS.get_cmdline_user_args()[1])))
     var expected = JSON.parse_string(FileAccess.get_file_as_string("res://reference.json"))
     for design in metrics:
         var doc = GLTFDocument.new()
@@ -87,7 +90,7 @@ func run_checks():
         var bounce = model.find_child("Bounce",true,false)
         var iris = model.find_child("IrisR",true,false)
         var hand = model.find_child("PawRFingers",true,false)
-        if not (bounce and iris and hand) or clips.size()!=9 or meshes.size()!=int(metrics[design].meshes):
+        if not (bounce and iris and hand) or clips.size()!=metrics[design].clips.size() or meshes.size()!=int(metrics[design].meshes):
             push_error("Missing nodes, meshes or clips")
             quit(1)
             return
@@ -128,7 +131,7 @@ func run_checks():
             return
         root.remove_child(model)
         model.free()
-    var file = FileAccess.open(base.path_join(".work/godot.json"),FileAccess.WRITE)
+    var file = FileAccess.open(base.path_join(".work/"+OS.get_cmdline_user_args()[2]+".json"),FileAccess.WRITE)
     file.store_string(JSON.stringify(report,"  ")+"\n")
     print(JSON.stringify(report))
     quit(0)

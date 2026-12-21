@@ -1,6 +1,7 @@
 """Read the exported files in an empty Blender 4.3 scene. No .blend is saved."""
 import json
 import struct
+import sys
 from pathlib import Path
 
 import bpy
@@ -88,13 +89,13 @@ def check_clip(scene, nodes, meshes, clip):
     moved = np.ptp(matrices, axis=0).max(axis=(1, 2)) > 1e-6
     morphed = np.ptp(shapes, axis=0) > 1e-6
     assert delta < 0.1 and mm.min() > -0.1 and moved.any()
-    if clip == "Jump":
+    if clip in ("Jump", "Bravo"):
         assert 205 < mm.min(axis=1).max() < 215
     else:
         assert mm.min(axis=1).max() < 0.1
-    if clip == "Walk":
+    if clip in ("Walk", "Approach"):
         assert np.all(mm.max(axis=0) > 31)
-    if clip in ("Blink", "Wave", "Jump", "Sad"):
+    if clip in ("Blink", "Wave", "Jump", "Sad", "Pet", "Nap", "HighFiveR", "HighFiveL", "Bravo"):
         assert morphed.any()
     return {"frames": end + 1, "movingMeshes": int(moved.sum()), "movingShapes": int(morphed.sum()),
             "floorMinMm": round(float(mm.min()), 4), "bothOffFloorMm": round(float(mm.min(axis=1).max()), 4),
@@ -118,7 +119,8 @@ def verify(letter, expected):
     return result
 
 
-values = json.loads((ROOT / "qa/models.json").read_text())
+life = "--life" in sys.argv
+values = json.loads((ROOT / ("qa/life-model.json" if life else "qa/models.json")).read_text())
 report = {variant: verify(variant, values[variant]) for variant in values}
 (ROOT / ".work").mkdir(exist_ok=True)
-(ROOT / ".work/blender.json").write_text(json.dumps(report, indent=2) + "\n")
+(ROOT / (".work/life-blender.json" if life else ".work/blender.json")).write_text(json.dumps(report, indent=2) + "\n")
