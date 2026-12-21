@@ -34,8 +34,8 @@ answer=function(index,button){
 };
 
 const beforeCoinHint=showHint;
-showHint=function(){
- beforeCoinHint();
+showHint=function(event){
+ beforeCoinHint(event);
  if(view!=='quiz' || !session || session.done || q?.meta?.op!=='coinChange')return;
  const picture=document.querySelector('[data-coin-picture]');
  if(!picture)return;

@@ -73,7 +73,8 @@
       const msg={playing:'♪ きいてね',heard:'もういちど きいても いいよ。',model:'おてほんを きいたよ。',own:'じぶんの こえを きいたよ。',
         reply:'',error:'おとを だせなかったよ。もじでも できるよ。'}[event];
       if(status)status.textContent=msg||'';
-      if(event==='heard'){
+      // A new answer is allowed from actual audio start, including a long sentence.
+      if(event==='audible'||event==='heard'){
         heard=true;
         for(const e of box().querySelectorAll('[data-lab=choose],[data-lab=letter]')){
           e.disabled=r().pick!==-1||e.dataset.lab==='choose'&&r().wrong.includes(Number(e.dataset.v));
@@ -192,12 +193,13 @@
     }
 
     function answer(n){
-      const success=E.answer(s,n,heard);
+      const retry=r().tried,success=E.answer(s,n,heard);
       if(success===undefined)return;
       player.silence();invalid=!success;
       if(topic==='read'&&r().wrong.length>=2)r().help=true;
       commit();draw();
       if(success&&topic==='chat')player.play(topic,E.feedback(r()),false,'model');
+      else GardenSpeech.reaction(!success?'retry':retry?'recovered':'right',topic==='read'?4:2);
     }
     function input(v){
       E.input(r(),v);invalid=false;box().querySelector('.en-hint')?.remove();
@@ -225,12 +227,12 @@
       if(w.pick<0)return;
       if(a==='next'){
         const g=game();clean();
-        if(E.next(s)){commit(true,'en.'+g.id);return done(g)}
+        if(E.next(s)){commit(true,'en.'+g.id);done(g);return GardenSpeech.reaction('finish',3)}
         return beginCard();
       }
       if(a==='reply')return player.play(topic,card().replies[w.pick][2],false,'reply');
       if(a==='model')return player.play(topic,E.feedback(w),false,'model');
-      if(a==='open-mic'){player.silence();showRecorder=true;paintRecorder();box().querySelector('.en-compare')?.scrollIntoView({block:'nearest'});return}
+      if(a==='open-mic'){GardenSpeech.stop();player.silence();showRecorder=true;paintRecorder();box().querySelector('.en-compare')?.scrollIntoView({block:'nearest'});return}
       if(a==='close-mic')return closeMic();
       if(a==='record'){
         stopMusic();playedSelf=playedModel=false;

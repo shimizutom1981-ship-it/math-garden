@@ -51,7 +51,7 @@ for(const audible of [false,true]){
  const spoken=[];c.speechSynthesis={cancel(){},getVoices(){return[]},speak(u){spoken.push(u.text)}};c.SpeechSynthesisUtterance=function(text){this.text=text};
  run('data.sound='+audible+';data.noListening='+!audible);
  focus('letters',1,2);const names=run('q.names');assert.equal(app.innerHTML.includes('onclick="GardenWorkshop.say'),audible);
- if(audible){W.say(1,button());assert.equal(spoken.slice(-names[1].length).join(''),names[1]);assert.equal(run('session.done'),false)}
+ if(audible){const before=spoken.length;W.say(1,button());assert.deepEqual(spoken.slice(before),[names[1]]);assert.equal(run('session.done'),false)}
  focus('enWords',4,1);const e=run('englishSession');assert.equal(e.curriculumKind,'にわっちの おつかい');assert.ok(e.audioTarget.endsWith(', please!'));assert.equal(e.readingAlternative,!audible);
  if(audible)assert.equal(spoken.at(-1),e.audioTarget);
  run("practiceClock.start-=2000;englishAnswer(englishSession.choices.findIndex(x=>x[0]!==englishSession.word[0]),document.createElement('button'))");

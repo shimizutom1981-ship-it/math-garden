@@ -50,8 +50,7 @@
       const head=`<div class="at-progress"><b>${region}</b><small>${amount()}</small></div>`;
       const question=map?'「？」に はまるのは どれ？':p.question;
       const intro=map?'':ticket(p)+`<p class="at-fact">${p.text}</p>`;
-      const spoken=map?question+'。'+A.choices(id).map(n=>A.get(n).kana).join('。'):
-        p.kana+'。'+p.text+'。'+p.question+'。'+A.sort([0,1,2],id+area*2).map(v=>p.options[v]).join('。');
+      const spoken=NiwatchiScenes.atlas(p,map);
       const answers=map?A.choices(id).map(v=>
         B('match',M.shape(v)+'<span>'+name(A.get(v))+'</span>','at-match',v)).join(''):
         A.sort([0,1,2],id+area*2).map(v=>B('match',p.options[v],'option',v)).join('');
@@ -67,7 +66,7 @@
       if(correct==null)return;
       const p=A.get(id),map=k==='map',page=box();
       if(!correct){
-        el.disabled=true;
+        el.disabled=true;GardenSpeech.reaction('retry',4);
         const hint=page.querySelector('.at-hint');
         hint.innerHTML=tip(2,map?'形を くらべよう。「'+p.kana[0]+'」で はじまるよ。':'もういちど 旅の メモを よんでみよう。');
         hint.scrollIntoView({block:'nearest'});return;
@@ -82,6 +81,7 @@
         ${next?B('visit',map?'つぎの 場所へ →':'つぎの 旅へ →','main',next):B('areas',complete?'全国を 見る':'ほかの 地方へ →','main')}
         ${B('cross',map?'ここへ 旅する':'地図で さがす')}${B('city','町へ')}</div>`;
       page.querySelector('.at-progress small').textContent=amount();
+      if(complete||first)speak(message+gift);else GardenSpeech.reaction('right',4);
       result.scrollIntoView({block:'nearest'});
     }
     function click(a,v,el){

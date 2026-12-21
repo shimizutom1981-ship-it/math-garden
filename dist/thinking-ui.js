@@ -13,16 +13,16 @@
    const intro=q.thinkingKind==='hidden'
     ? 'いちごは、ぜんぶで '+q.meta.total+'こ。かごの そとを かぞえてね。'
     : q.passage?q.passage.join('。')+'。':'';
-   speak(intro+q.text);
+   speak(intro+q.text,{role:'question'});
    return;
   }
   return priorSpeech();
  };
  const priorEnglishHint=englishHint;
- englishHint=function(){
+ englishHint=function(event){
   const e=englishSession,item=e?.thinking;
-  if(view==='quiz'&&e&&!e.done&&item){e.help=true;document.querySelector('#englishFeedback').textContent=item.hint;speak(item.hint);return}
-  return priorEnglishHint();
+  if(view==='quiz'&&e&&!e.done&&item){e.help=true;document.querySelector('#englishFeedback').textContent=item.hint;Niwatchi.read({text:item.hint,role:'hint',grade:Niwatchi.courseGrade(e)},event||'hint');return}
+  return priorEnglishHint(event);
  };
  const priorConfigure=Practice.configure;
  Practice.configure=function(p,age,easy){

@@ -161,15 +161,12 @@ const GardenWorkshop = (() => {
   function say(i,button){
     if(!active('sounds') || !q.names[i])return;
     if(!data.sound || data.noListening || !('speechSynthesis' in window))return;
-    speechSynthesis.cancel();
     document.querySelectorAll('.gw-sounding,.gw-heard').forEach(el=>el.classList.remove('gw-sounding','gw-heard'));
     button.classList.add('gw-sounding');
     const beats=button.querySelectorAll('.gw-beat');
-    Array.from(q.names[i]).forEach((kana,k)=>{
-      const utterance=japaneseUtterance(kana);
-      utterance.onstart=()=>beats[k]?.classList.add('gw-heard');
-      speechSynthesis.speak(utterance);
-    });
+    const mark=i=>beats.forEach((beat,n)=>{if(n<=i)beat.classList.add('gw-heard')});
+    speak(q.names[i],{role:'question',start:()=>mark(0),boundary:e=>mark(e.charIndex),
+      done:ok=>{if(ok)mark(beats.length)}});
   }
   function pair(button){
     if(!active('acorns'))return;
@@ -194,8 +191,8 @@ const GardenWorkshop = (() => {
     button.setAttribute('aria-label',q.per+'ほん うえたよ');button.disabled=true;
   }
   const baseHint=showHint;
-  showHint=function(){
-    baseHint();
+  showHint=function(event){
+    baseHint(event);
     if(view!=='quiz' || !session || session.done || !q?.workshop)return;
     document.querySelector('.board')?.classList.add('gw-hinted');
     if(q.workshop==='seedlings'){

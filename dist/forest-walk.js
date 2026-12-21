@@ -7,7 +7,7 @@ const ForestWalk = (() => {
   const lines = {
     walk:'いち、に、いち、に。いっしょに あるこう！',
     hold:'ぎゅっ。ずっと いっしょだよ。',
-    rest:'すこし つかれたね。きかげで ひとやすみ。'
+    rest:'木かげで、ひと休みしようか。'
   };
   function scene(mode){
     const a=avatarState();
@@ -33,6 +33,7 @@ const ForestWalk = (() => {
     if(!panel)return;
     panel.querySelector('.fg-window').innerHTML=scene(mode);
     panel.querySelector('.fg-line').textContent=lines[mode];
+    speak(lines[mode]);
     for(const button of panel.querySelectorAll('nav [data-walk]')){
       button.setAttribute('aria-pressed',String(button.dataset.walk===mode));
     }
@@ -63,6 +64,8 @@ const ForestWalk = (() => {
       const action=button.dataset.walk;
       if(action!=='turn'){select(action);return}
       panel.querySelector('.fg-line').textContent=button.classList.contains('fg-child')?'くるん！ じょうずに まわれたよ。':'えへへ、だいすき！';
+      if(button.classList.contains('fg-child'))speak('くるん！');
+      else GardenSpeech.reaction('pet');
       if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
         button.firstElementChild.animate?.([
           {transform:'rotateY(0)'},{transform:'translateY(-9%) rotateY(175deg)'},{transform:'rotateY(360deg)'}

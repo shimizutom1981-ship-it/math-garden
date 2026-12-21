@@ -1,6 +1,6 @@
 let quizOwnsFullscreen=false;
 function enterQuizScreen(){document.body.classList.add('quiz-mode');window.scrollTo?.(0,0);if(!document.fullscreenElement&&document.documentElement?.requestFullscreen){document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{if(view==='quiz')quizOwnsFullscreen=true;else document.exitFullscreen?.().catch(()=>{})}).catch(()=>{})}}
-function leaveQuizScreen(){document.body.classList.remove('quiz-mode');if(quizOwnsFullscreen&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});quizOwnsFullscreen=false}
+function leaveQuizScreen(){GardenSpeech.stop();document.body.classList.remove('quiz-mode');if(quizOwnsFullscreen&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});quizOwnsFullscreen=false}
 // Learning rewards are local to each learner. No paid or random items.
 const SHOP=[['flower','おはな','🌸','hat',15],['cap','ぼうし','🧢','hat',20],['crown','おうかん','👑','hat',40],['ribbon','リボン','🎀','bow',15],['star','おほしさま','⭐','badge',20],['butterfly','ちょうちょ','🦋','badge',25]].map(([id,name,emoji,slot,cost])=>({id,name,emoji,slot,cost}));
 SHOP.push(...(window.NiwatchiContent?.clothes||[]));
@@ -58,9 +58,9 @@ function stopMusic(){musicGeneration++;if(musicTimer)clearInterval(musicTimer);m
 function musicPhrase(){if(data.noListening||!data.music||document.hidden||musicCtx?.state!=='running')return;musicNodes=[];let notes=[523,659,784,659,587,698,784,0,659,784,880,784,659,587,523,0,523,659,784,1047,880,784,659,0,587,659,698,587,523,0,523,0],t=musicCtx.currentTime+.05;notes.forEach((f,i)=>{if(!f)return;let o=musicCtx.createOscillator(),v=musicCtx.createGain(),at=t+i*.34;o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(.022,at+.02);v.gain.exponentialRampToValueAtTime(.0001,at+.28);o.connect(v);v.connect(musicCtx.destination);o.start(at);o.stop(at+.3);musicNodes.push(o)})}
 function startMusic(){if(data.noListening||!data.music||document.hidden)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!musicCtx){musicCtx=new C();musicCtx.onstatechange=()=>{refreshMusic();if(musicCtx.state==='running'&&!data.noListening&&data.music&&!document.hidden&&!musicTimer){musicPhrase();musicTimer=setInterval(musicPhrase,12000)}}}let gen=musicGeneration;musicCtx.resume().then(()=>{if(gen!==musicGeneration||data.noListening||!data.music||document.hidden)return;if(!musicTimer){musicPhrase();musicTimer=setInterval(musicPhrase,12000)}refreshMusic()}).catch(()=>refreshMusic());refreshMusic()}catch{refreshMusic()}}
 function musicControl(){if(data.noListening)return;if(data.music&&musicCtx?.state==='running'){data.music=false;stopMusic()}else{data.music=true;startMusic()}save();refreshMusic()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMusic();if('speechSynthesis'in window)speechSynthesis.cancel()}else startMusic()});
-function showWelcome(){leaveQuizScreen();session=null;view='welcome';if('speechSynthesis'in window)speechSynthesis.cancel();document.querySelector('#welcome')?.remove();let modal=document.createElement('div');modal.id='welcome';modal.className='welcome';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','welcomeTitle');modal.innerHTML=`<div class="welcome-box"><span class="mb-brand">🌱 かずのにわ</span><h1 id="welcomeTitle">だれの にわ？</h1><div class="profile-buttons">${data.profiles.map((p,i)=>`<button class="profile-button" onclick="chooseChild(${i})"><span>${i%2?'🐰':'🐱'}</span>${esc(gardenName(p,i))}</button>`).join('')}</div></div>`;document.body.appendChild(modal);document.querySelector('.wrap').inert=true;modal.addEventListener('keydown',e=>{if(e.key!=='Tab')return;let buttons=[...modal.querySelectorAll('button')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});modal.querySelector('button').focus();refreshMusic()}
-function chooseChild(i){if(!data.profiles[i])return;data.current=i;game();save();document.querySelector('#welcome')?.remove();document.querySelector('.wrap').inert=false;refresh();home();startMusic()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic();else startMusic()});
+function showWelcome(){leaveQuizScreen();session=null;view='welcome';document.querySelector('#welcome')?.remove();let modal=document.createElement('div');modal.id='welcome';modal.className='welcome';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','welcomeTitle');modal.innerHTML=`<div class="welcome-box"><span class="mb-brand">🌱 かずのにわ</span><h1 id="welcomeTitle">だれの にわ？</h1><div class="profile-buttons">${data.profiles.map((p,i)=>`<button class="profile-button" onclick="chooseChild(${i})"><span>${i%2?'🐰':'🐱'}</span>${esc(gardenName(p,i))}</button>`).join('')}</div></div>`;document.body.appendChild(modal);document.querySelector('.wrap').inert=true;modal.addEventListener('keydown',e=>{if(e.key!=='Tab')return;let buttons=[...modal.querySelectorAll('button')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});modal.querySelector('button').focus();refreshMusic()}
+function chooseChild(i){if(!data.profiles[i])return;data.current=i;game();save();document.querySelector('#welcome')?.remove();document.querySelector('.wrap').inert=false;refresh();home();startMusic();const b=person().learningPath;GardenSpeech.reaction('hello',b?.current?Niwatchi.grade(b.current.q?.id||b.current.id):b?.levels?.m)}
 function practiceFlow(){
  const p=person();if(!p.practiceFlow||typeof p.practiceFlow!=='object'||Array.isArray(p.practiceFlow))p.practiceFlow={};
  p.practiceFlow.freeChoice=p.practiceFlow.freeChoice===true;
@@ -196,6 +196,9 @@ function feedPet(id='apple'){
  petRoom(unlocked||(evolved?'🌈 おめでとう！ レベル100！':food.emoji+' '+food.reaction+(levelUp?' ✨ レベルアップ！':' せいちょうしたよ！')));
  const joined=FRIENDS.find(f=>f.id!=='main'&&oldMain<f.at&&mainPetLevel()>=f.at);
  if(joined){const status=app.querySelector('.game-status');if(status)status.textContent+=' '+joined.icon+joined.name+'が きたよ！'}
+ if(joined)speak(joined.name+'が遊びに来たよ！');
+ else if(unlocked)speak(unlocked);
+ else GardenSpeech.reaction('meal');
  playFeedSound(levelUp);petReaction(evolved?'pet-evolved':food.motion,evolved?'🌈 ✨ 🌈':levelUp?'✨ 🌸 ✨':'♥ '+food.emoji+' ♥');
 }
 const feedingStyle=document.createElement('style');
@@ -299,10 +302,8 @@ function englishProgress(){
  return e;
 }
 function englishSay(text){
- if(data.noListening||!data.sound||!('speechSynthesis'in window))return;
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.75;
- const voices=speechSynthesis.getVoices(),v=voices.find(v=>/^en-US$/i.test(v.lang))||voices.find(v=>/^en[-_]/i.test(v.lang));
- if(v)u.voice=v;speechSynthesis.speak(u);
+ if(englishSession?.done)cancelAutoNext();
+ GardenSpeech.play(text,{en:true});
 }
 function startEnglish(){
  subject='jp';session=null;view='quiz';
@@ -311,9 +312,10 @@ function startEnglish(){
  enterQuizScreen();englishNext();
 }
 function englishNext(){
+ GardenSpeech.stop();
  const e=englishSession;if(!e||e.rewarded)return;
  if(e.n>=5){englishFinish();return}
- e.help=false;e.done=false;e.selected=null;
+ e.help=false;e.wrong=false;e.done=false;e.selected=null;
  const item=practiceSelection('en');e.level=item.course;e.count=e.level%4<2?2:3;practiceBegin(item);
  e.curriculumKind=null;e.answerAudio=null;e.extensionQuestion=null;e.readingAlternative=false;
  if(typeof buildCurriculumEnglish==='function'&&buildCurriculumEnglish(e,item))return;
@@ -340,19 +342,24 @@ function englishNext(){
  }
 
 }
-function englishHint(){
+function englishHint(event){
  const e=englishSession;if(view!=='quiz'||!e||e.done)return;e.help=true;
- document.querySelector('#englishFeedback').textContent='「'+e.word[2]+'」を さがしてね。';speak(e.word[2]+'という いみだよ');
+ document.querySelector('#englishFeedback').textContent='「'+e.word[2]+'」を さがしてね。';
+ const clue=e.readingAlternative?'文と選択肢を、見比べてみよう。':e.word[3]?'何を聞かれているかな？':
+  e.curriculumKind?'聞こえた言葉が、どんな意味か考えてみよう。':'絵と、聞こえた言葉をくらべてみよう。';
+ Niwatchi.read({text:clue,role:'hint',grade:Niwatchi.courseGrade(e)},event||'hint');
 }
 function englishAnswer(i,button){
  const e=englishSession;if(view!=='quiz'||!e||e.done||!e.choices[i])return;
- if(e.choices[i][0]!==e.word[0]){button.disabled=true;englishHint();return}
+ if(e.choices[i][0]!==e.word[0]){button.disabled=true;e.wrong=true;englishHint('retry');return}
  e.done=true;if(!e.help)e.clean++;
  const p=englishProgress();p.total++;if(!e.help)p.correct++;save();
  document.querySelectorAll('.choice').forEach(b=>b.disabled=true);button.classList.add('correct');
  document.querySelector('#englishHint').disabled=true;document.querySelector('#englishNext').classList.remove('hidden');
  document.querySelector('#englishFeedback').textContent='✨ '+e.word[0]+' ＝ '+e.word[2]+'！';
- englishSay((e.answerAudio||e.word[0])+'. Great!');
+ const model=e.answerAudio||e.word[0];
+ if(model&&!/[ぁ-龯]/.test(model))englishSay(model);
+ else GardenSpeech.reaction(Niwatchi.right(e),Niwatchi.courseGrade(e));
 }
 function englishAdvance(){if(!englishSession?.done)return;englishSession.n++;englishNext()}
 function englishFinish(){
@@ -362,7 +369,7 @@ function englishFinish(){
  d['auto-en']=(Number.isSafeInteger(d['auto-en'])?d['auto-en']:0)+1;g.coins+=reward;person().flowers++;save();
  leaveQuizScreen();view='result';
  app.innerHTML=`<section class="panel center result-panel"><div class="big">🌷</div><h1>えいごで あそべたね！</h1><p>おはなが ひとつ さいたよ。</p><div class="reward"><strong>🪙 ${reward} コイン もらった！</strong></div><div class="actions"><button class="sub result-secondary" onclick="petRoom()">🌱 にわっちに あう</button><button class="sub result-secondary" onclick="home()">にわに もどる</button></div></section>`;
- speak('よく がんばったね。おはなが ひとつ さいたよ');
+ GardenSpeech.reaction('finish',Niwatchi.courseGrade(e));
 }
 
 const AVATAR_OPTIONS={
@@ -720,8 +727,8 @@ function scheduleAutoNext(english){
  const active=english?englishSession:session;
  if(document.hidden||view!=='quiz'||!active?.done||active.rewarded)return;
  const questionNumber=active.n,question=english?active.word:q,profile=person(),epoch=autoNextEpoch;
- const button=document.querySelector(english?'#englishNext':'#next');if(button)button.classList.add('hidden');
- // All completed answers advance after the same short feedback pause.
+ // Keep the visible Next button available even while the reaction plays.
+ // Manual advancement invalidates this timer via the question/session checks below.
  autoNextTimer=setTimeout(()=>{
   if(epoch!==autoNextEpoch)return;
   autoNextTimer=null;

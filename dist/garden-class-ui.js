@@ -17,13 +17,14 @@
       const step=x.work?.[hits];
       const tip=step?.tip||(x.parts?'つぎは「'+x.parts[hits]+'」だよ。':x.tip);
       return {caption:done?x.done:miss?tip:step?.prompt||x.prompt,art:x.draw?x.draw(hits):x.art,
-        voice:!done&&!miss?x.voice:'',spoken:!done&&!miss?x.spoken:'',done};
+        voice:!done&&!miss?x.voice:'',spoken:!done&&!miss?x.spoken:'',done,miss};
     }
     function read(){
       if(!live()||!voiceOn()||document.hidden)return;
-      const {voice,caption,spoken}=prompt();
-      if(voice)englishSay(voice);
-      else speak(spoken||caption);
+      const line=prompt();
+      const {id,at,miss,course}=room,trial=at===4&&!line.done;
+      if(trial&&miss&&course.exercise.parts)return GardenSpeech.reaction('retry',Niwatchi.grade(id));
+      Niwatchi.read(Niwatchi.classroom(id,line,trial),trial&&miss?'retry':null);
     }
     function stop(){
       if(!live())return;
@@ -93,7 +94,7 @@
       }
       openPage(`<article class="mb-lesson gc-room"><div class="gc-header">${btn('exit',fromGarden?'← にわへ':'← おてほん')}${title(esc(T[id].title))}</div>
         <div class="gc-scene"></div></article>`);
-      room={course,at:0,hits:0,tried:[],actor,box:app.querySelector('.gc-room'),play:!reduced(),fromGarden};
+      room={id,course,at:0,hits:0,tried:[],actor,box:app.querySelector('.gc-room'),play:!reduced(),fromGarden};
       draw();
     }
     function click(el){

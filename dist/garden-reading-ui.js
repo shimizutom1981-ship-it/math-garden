@@ -189,16 +189,23 @@
       if(a==='retry')return read(s.latest,null,true);
       if(a==='next'&&R.next(s)){commit();return run()}
       if(a==='answer'){
-        if(R.answer(s,Number(v))!==undefined){commit();run()}
+        const ok=R.answer(s,Number(v));
+        if(ok!==undefined){
+          commit();run();
+          const r=s.runs[s.latest];
+          if(!ok||r.ok)GardenSpeech.reaction(!ok?'retry':r.miss?'recovered':'right',[0,2,4][R.text(s,s.latest).level]);
+        }
         return;
       }
       if(a==='listen'&&voiceOn()){
         const b=R.text(s,s.latest),r=s.runs[b.id];
-        const prompt=r.phase===1?b.ask+'。'+R.options(b.id,1,s.daily?.day).map(i=>b.choices[i]).join('。'):
-          r.phase===2?b.clue+'。'+b.paragraphs.join('。'):
-          r.phase===3?'じゅんに おそう。'+R.options(b.id,3,s.daily?.day).map(i=>b.order[i]).join('。'):
-          b.title+'。'+b.paragraphs.join(' ');
-        return speak(prompt);
+        const prompt=NiwatchiScenes.book(b,r.phase,s.daily?.day);
+        // The daily article reflects the learner's actual history.
+        const localOnly=s.latest==='daily';
+        if(localOnly&&!GardenSpeech.choices().some(v=>v.localService)){
+          return speak('にわだよりは、画面を見ながら読んでみよう。');
+        }
+        return speak(prompt,{role:r.phase===0?'talk':'question',localOnly});
       }
       if(a==='compose'&&R.fields.includes(v)){
         key=v;edition=key==='retell_daily'?(s.draftSource||s.daily):null;
