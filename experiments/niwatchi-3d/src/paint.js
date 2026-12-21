@@ -72,14 +72,14 @@ function iris(c, s, random) {
   // A domed almond clips this UV square. Its inside corner is always at u=0.
   fill(c, s, gradient(c.createLinearGradient(0,0,0,s),
     [[0,'#aa7662'],[.25,'#f5d2bf'],[.61,'#fff9f2'],[1,'#ffe1cc']]));
-  const cx = s*.406, cy = s*.529, rx = s*.354, ry=s*.497;
+  const cx = s*.406, cy = s*.529, rx = s*.352, ry=s*.482;
   c.save();
   c.translate(cx,cy);
   c.scale(rx,ry);
   ellipse(c,0,0,1.025,1.03,gradient(c.createLinearGradient(0,-1,0,1),
     [[0,'#2b1616'],[.6,'#39250f'],[1,'#966422']]));
   ellipse(c,0,0,.947,.961,gradient(c.createLinearGradient(0,-1,0,1),
-    [[0,'#251722'],[.32,'#26221a'],[.57,'#3c6d22'],[.8,'#87b925'],[1,'#f1e25f']]));
+    [[0,'#251722'],[.32,'#192517'],[.57,'#3c6d22'],[.8,'#69921f'],[1,'#ced542']]));
   for (let i=0;i<390;i++) {
     const a=random()*TAU, r=.48+random()*.28, end=.78+random()*.135;
     c.strokeStyle=random()<.52 ? '#ffed6c36' : '#32481a38';
@@ -90,10 +90,10 @@ function iris(c, s, random) {
     c.stroke();
   }
   ellipse(c,-.045,-.085,.558,.59,gradient(c.createLinearGradient(0,-.68,0,.47),
-    [[0,'#201019'],[.6,'#1a2017'],[1,'#395621']]));
-  const glow=gradient(c.createRadialGradient(.05,.8,0,.05,.8,.57),[[0,'#ffff8ccd'],[1,'#e4fc3900']]);
+    [[0,'#201019'],[.6,'#1a2017'],[1,'#29421b']]));
+  const glow=gradient(c.createRadialGradient(.05,.8,0,.05,.8,.57),[[0,'#ffff9387'],[1,'#e4fc3900']]);
   ellipse(c,0,0,.94,.94,glow);
-  const sky=gradient(c.createLinearGradient(0,-.96,0,.07),[[0,'#40202c00'],[.69,'#76aad340'],[1,'#74b3de00']]);
+  const sky=gradient(c.createLinearGradient(0,-.96,0,.07),[[0,'#40202c00'],[.69,'#76aad330'],[1,'#74b3de00']]);
   ellipse(c,.03,-.475,.86,.465,sky);
   ellipse(c,-.36,-.57,.194,.152,'#fff9ec',-.36);
   ellipse(c,.52,-.33,.137,.188,'#a7e6ffb9',-.42);
@@ -136,7 +136,7 @@ export function paints() {
     matte: mat('Soft details'),
     lash: mat('Cocoa'),
     lip: mat('Smile', {map: paint('Peach',128,mouth)}),
-    eye: [left,right].map(map=> mat(map.name, {map, roughness:.46})),
+    eye: [left,right].map(map=> mat(map.name, {map, roughness:.53})),
     leaf: mat('Young leaves', {map:paint('Cuticle',256,cuticle,true),roughness:.67}),
     vein: mat('Leaf piping', {roughness:.64}),
     hide: mat('Chestnut leather',{side:T.DoubleSide,map:paint('Leather grain',256,pebble,true),roughness:.73}),

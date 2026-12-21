@@ -1,4 +1,5 @@
-import { angle, bell, clamp, contour, frames, group, mesh, oval, patch, power, rgb, smooth, vec } from './shape.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { angle, bell, clamp, contour, frames, group, mesh, morph, patch, power, rgb, smooth, vec } from './shape.js';
 import { fleece } from './fleece.js';
 
 function trunk(body,m,d) {
@@ -43,7 +44,7 @@ function plume(body,m,d) {
     const p=interp('p');
     const f=Math.cos(a), q=Math.sin(a);
     const ridges=1+.022*Math.cos(9*a+10*t)+.016*Math.sin(17*a-14*t);
-    const r=radius*ridges*(1-.19*smooth(.43,.85,t)*Math.max(0,-q));
+    const r=radius*ridges*(1-.225*smooth(.44,.86,t)*Math.max(0,-q));
     p.addScaledVector(interp('front'), f*r*(.9+.21*Math.sin(t*3))).addScaledVector(interp('width'), q*r);
     const band=.07*Math.sin(9*a+t*10)+.06*Math.sin(17*a-14*t);
     const c=rgb(d.shadow).lerp(rgb(d.coat), clamp(.08+t*.81+q*.19+band));
@@ -68,50 +69,67 @@ function foot(base,sign,m,d) {
     const r=Math.cos(b)**.79;
     const x=44*r*power(Math.sin(a),.88);
     const groove=bell((Math.abs(x)-12.8)/3.4)*smooth(.21,.94,Math.cos(a));
-    const y=23.4+23.34*power(cy,.86)*(1-.16*groove);
-    const z=7+47*r*power(Math.cos(a),.91)-7*groove+4*bell((y-15)/14);
-    const tint=rgb(d.coat).lerp(rgb(d.shadow), .28*(1-v)+.4*groove);
+    const plane=20.2+26.8*power(cy,.89)*(1-.115*groove);
+    const y=Math.max(0,plane);
+    const z=8+47*r*power(Math.cos(a),.91)-6*groove+4*bell((y-15)/14);
+    const tint=rgb(d.coat).lerp(rgb(d.shadow), .20*(1-v)+.39*groove);
+    const toe=bell((Math.abs(x)-21)/7,(z-24)/8)+bell(x/7,(z-29)/8);
+    if (plane<0) tint.lerp(rgb('#eaad96'),clamp(toe+bell(x/16,(z-6)/12)));
     return [vec(x,y,z),tint,u*2,v*.63];
   },{wrap:true});
   mesh(pivot,name+'Toes',footPatch,m.fur);
-  const beans=[];
-  beans.push(oval(vec(0,1.65,0),[17,1.64,14],'#edaa83',16,8));
-  for(let i=-1;i<=1;i++) beans.push(oval(vec(i*22,1.6,40-10*Math.abs(i)),[6.5,1.58,7.5],'#efb28c',12,7));
-  mesh(pivot,name+'Pads',beans,m.matte);
   pivot.scale.setScalar(d.paw);
   return pivot;
 }
 
 function arm(body,sign,m,d) {
   const name='Paw'+(sign>0?'L':'R');
-  const pivot=group(body,name,sign*84*d.body,241,54*d.chest);
-  const profile=[[2,1,-18,0],[27,29,-7,-7],[37,37,17,-11],[36,36,39,-9],
-    [34,34,58,-1],[30,28,74,4],[25,22,85,3],[17,15,90,1],[.5,.4,94,0]];
-  // In paw space +z leads to the toes, +y is the furry side, -y is the palm.
-  const armSurface=(u,v)=>{
-    const [w,h,z,bend]=contour(profile,v);
-    const a=angle(u);
-    const x=w*Math.sin(a);
-    const cleft=bell((Math.abs(x)-9.8)/3.4)*smooth(.54,.86,v);
-    const p=vec(x,bend-h*Math.cos(a)*(1-.105*cleft),z-5.1*cleft);
-    const tint=rgb(d.shadow).lerp(rgb(d.coat),.34+.66*v).multiplyScalar(1-.2*cleft);
+  const pivot=group(body,name,sign*84*d.body,244,54*d.chest);
+  // Longitudinal samples: half-width, half-height, reach, rise and wrist angle.
+  // The palm pads use these same parametric coordinates in both morph shapes.
+  const curled=[[.5,.5,-22,-1,0],[25,25,-7,-12,0],[36,36,15,-20,.04],
+    [38,36,33,-12,.35],[34,32,52,3,.21],[32,28,69,9,-.15],
+    [29,22,82,8,-.59],[23,16,90,2,-.86],[.45,.38,96,-6,-.95]];
+  const open=[[.5,.5,-22,-1,0],[25,25,-7,-12,0],[34,32,16,-12,.15],
+    [33,30,34,-9,.2],[31,27,53,-5,.17],[32,25,73,-2,.08],
+    [31,22,90,0,0],[24,17,102,0,0],[.46,.36,111,0,0]];
+  const section = (u,v,spread=false) => {
+    const [w,h,z,y,pitch]=contour(spread?open:curled,v);
+    const a=angle(u), x=w*Math.sin(a);
+    const cleft=bell((Math.abs(x)-9.8)/3.1)*smooth(.58,.83,v);
+    const under=h*Math.cos(a)*(1-.13*cleft);
+    return vec(x,y-under*Math.cos(pitch)+cleft*2,z+under*Math.sin(pitch)-4.52*cleft);
+  };
+  const armSurface=(u,v,spread)=>{
+    const p=section(u,v,spread);
+    const cleft=bell((Math.abs(p.x)-9.8)/3.5)*smooth(.54,.86,v);
+    const tint=rgb(d.shadow).lerp(rgb(d.coat),.42+.58*v).multiplyScalar(1-.22*cleft);
     return [p,tint,2*u,1-v];
   };
-  const hand=patch(58,34,armSurface,{wrap:true});
-  const pieces=[hand], pads=[];
-  for (let i=-1;i<=1;i++) {
-    const h=Math.abs(i);
-    pads.push(oval(vec(i*17.6,-20+3*h,81-4*h),[6.5,3.6,6.6],'#f6927d',15,9,p=>{p.y+=.46*p.z+i*p.x*.42;}));
+  function fingers(spread) {
+    return patch(60,36,(u,v)=>armSurface(u,v,spread),{wrap:true});
   }
-  pads.push(oval(vec(0,-35.5,56),[13.8,4.4,11.6],'#ed8c75',20,10,
-    p=>{p.z-=p.y*.39; p.y+=.45*p.z;}));
-  mesh(pivot,name+'Fingers',pieces,m.fur);
-  mesh(pivot,name+'Pads',pads,m.matte);
+  function pads(spread) {
+    const pad=(cu,cv,ru,rv,depth) => patch(19,6,(s,t)=>{
+      const r=1-t*.997, a=angle(s);
+      const u=cu+r*ru*Math.cos(a),v=cv-r*rv*Math.sin(a);
+      const p=section(u,v,spread);
+      const n=section(u+.001,v,spread).sub(section(u-.001,v,spread))
+        .cross(section(u,v+.001,spread).sub(section(u,v-.001,spread))).normalize();
+      return [p.addScaledVector(n,depth*Math.sqrt(1-r*r)-.86),
+        rgb('#eb8b73').lerp(rgb('#ffad94'),t)];
+    },{wrap:true,reverse:true});
+    const beans=[pad(.5,.59,.071,.081,4.8)];
+    for(let i=-1;i<=1;i++) beans.push(pad(.5+i*.103,.794-.022*Math.abs(i),.037,.047,3.2));
+    return mergeGeometries(beans);
+  }
+  mesh(pivot,name+'Fingers',morph(fingers(false),fingers(true),'Spread'),m.fur);
+  mesh(pivot,name+'Pads',morph(pads(false),pads(true),'Spread'),m.matte);
   fleece(pivot,name+'Fur',m.lock,armSurface,(p,u,v)=>{
-    if(v>.64 || v<.16) return;
+    if(v>.31 || v<.13) return;
     return [-.25*sign,-1,13*d.tuft,2.4,2.3];
   },d.fuzz*.26,277);
-  pivot.rotation.set(-.225,-sign*.47,-sign*.49,'YXZ');
+  pivot.rotation.set(-.17,-sign*.445,-sign*.56,'YXZ');
   pivot.scale.setScalar(d.paw);
   return pivot;
 }

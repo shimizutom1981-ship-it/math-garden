@@ -9,17 +9,17 @@ function blade(parent,m,d,sign,sprout) {
   const outline = sprout ?
     [[0,-4,0,1],[6,7,2,10],[21,17,4,18],[35,21,3,17],[48,21,-1,11],[53,21,-4,.15]]:
     [[0,0,0,27],[18,19,-2,52],[33,46,-8,66],[44,76,-16,67],
-      [55,109,-27,58],[62,141,-41,44],[65,165,-53,31],[59,188,-63,14],[63,204,-66,.28]];
+      [55,109,-27,58],[62,141,-41,44],[64,164,-52,31],[61,184,-61,16],[61,198,-64,6],[66,211,-66,.17]];
   function leaf(a,t,f) {
     const [x,y,z,w]=contour(outline,t);
     if (sprout) {
       return vec(sign*(x-a*w*.52), y+a*w*.88, z+f*w*.42-3.1*Math.abs(a));
     }
-    const curve = 36*t*t + sign*5*Math.sin(t*Math.PI);
+    const curve = 34*t*t + sign*5*Math.sin(t*Math.PI);
     const size=d.ears, width=w*d.blade;
     const curl = d.earBend;
     const dx = (sign*x+curve)*size + sign*a*width*.94;
-    const dy = size*(y - w*a*(.39-.15*t) - sign*t**3*5);
+    const dy = size*(y - w*a*(.39-.15*t) - sign*t**3*3.2);
     const dz = z*curl - w*a*(.22+.19*t) + w*(f*(.31+.09*curl)+a*a*.29+.058*Math.cos(6*a)*Math.sin(Math.PI*t)) +
       2.1*Math.sin(15*t+4*a)*a*a*Math.sin(Math.PI*t);
     return vec(dx,dy,dz);
@@ -59,7 +59,12 @@ function blade(parent,m,d,sign,sprout) {
           const j=.52+.36*t, a=way*(.985*j**.92+.076*Math.sin(Math.PI*j)-.2*t);
           const h=mix(start,end,j*(.64+.36*j))+.025*Math.sin(6*j)+.11*t;
           return point(a,h,side);
-        },t=>.14+.98*(1-t),'#f9e58b',10,4);
+        },t=>.16+1.1*(1-t),'#f9e58b',11,5);
+        if (side>0 && i<3) vein(t=>{
+          const j=.38+.44*t, a=way*(.985*j**.92+.076*Math.sin(Math.PI*j)+.09*t);
+          const h=mix(start,end,j*(.64+.36*j))+.025*Math.sin(6*j)-.066*t;
+          return point(a,h,side);
+        },t=>.15+.67*(1-t),'#f5e587',10,4);
       }
     }
   }
