@@ -8,6 +8,9 @@ for(const d of C.defs)for(const [stage,bank] of C.banks[d.id].entries()){
   items++;assert.ok(!ids.has(q.id));ids.add(q.id);
   if(q.choices){const keys=q.choices.map(x=>Array.isArray(x)?x[0]:x);assert.equal(new Set(keys).size,keys.length,q.id);assert.equal(keys.filter(x=>x===q.answer).length,1,q.id)}
   if(q.thinkingKind==='pattern'){
+   const group=q.visualHTML.match(/<span class="th-pattern-unit">(.*?)<\/span>/)[1];
+   const expected=q.meta.sequence.slice(0,q.meta.pattern.length).map(n=>C.tile(q.meta.kind,n)).join('');
+   assert.equal(group,expected);
    const {pattern,sequence}=q.meta;const offsets=pattern.map((_,offset)=>offset).filter(offset=>sequence.every((x,i)=>x===pattern[(i+offset)%pattern.length]));
    assert.ok(offsets.length);assert.ok(offsets.every(offset=>pattern[(sequence.length+offset)%pattern.length]===q.answer));
   }
@@ -46,6 +49,19 @@ for(const d of C.defs)for(const [stage,bank] of C.banks[d.id].entries()){
  }
 }
 console.log('PASS '+items+' new items: independent arithmetic, remainders, schedules, patterns, unique answers, kana and English');
+for(const [stage,bank] of C.banks.gardenDetective.entries()){
+ for(const [index,source] of bank.entries()){
+  const positions=new Set();
+  for(const roll of [0,0.4,0.9]){
+   const rolls=[(index+0.5)/bank.length,roll,roll,roll,roll];
+   const item=C.pick('gardenDetective',stage,[],()=>rolls.shift());
+   assert.equal(item.id,source.id);
+   assert.deepEqual([...item.corrections].sort(),[...source.corrections].sort());
+   positions.add(item.corrections.indexOf(item.meta.correct));
+  }
+  assert.equal(positions.size,3);
+ }
+}
 const setup=fs.readFileSync('test-foundations.cjs','utf8').split("if(process.argv.includes('--inspect'))")[0];
 new Function('require',setup+String.raw`
 const T=run('ThinkingActivities'),C=run('ThinkingContent'),def=id=>P.defs.find(d=>d.id===id),btn=()=>document.createElement('button');
@@ -68,6 +84,31 @@ function focus(id,stage,set=0,n=0){
  if(n)run(d.subject==='en'?'englishSession.n='+n+';englishNext()':'session.n='+n+';nextQuestion()');
  assert.equal(run('practiceItem.skill'),id);
 }
+for(const roll of [0,0.4,0.9])assert.equal(C.storyChoices(4,roll).indexOf(4),Math.floor(roll*3));
+focus('gardenRemainder',1);
+for(let n=0;n<4;n+=2){
+ const car=run('q');
+ assert.equal(car.meta.kind,'car');assert.match(car.visualHTML,/のこり/);
+ const toggle=btn();toggle.nextElementSibling={hidden:true};
+ T.exploreRest(toggle);assert.equal(toggle.nextElementSibling.hidden,false);
+ T.exploreRest(toggle);assert.equal(toggle.nextElementSibling.hidden,true);
+ run("practiceClock.start-=2000;answer(q.choices.indexOf(q.answer),document.createElement('button'));advance()");
+ const bag=run('q');assert.equal(bag.meta.kind,'bag');assert.equal(car.meta.total,bag.meta.total);
+ assert.equal(car.meta.each,bag.meta.each);assert.equal(car.meta.value,bag.meta.value+1);
+ assert.match(bag.visualHTML,/ひとふくろ/);
+ run("practiceClock.start-=2000;answer(q.choices.indexOf(q.answer),document.createElement('button'));advance()");
+}
+focus('mathQuotient',1);
+const division=run('q'),hintNode=btn(),oldQuery=document.querySelector;
+let check='';
+hintNode.insertAdjacentHTML=(_,html)=>check=html;
+document.querySelector=s=>s==='#hint'?hintNode:oldQuery(s);
+run('showHint()');assert.equal(check,'');
+run("answer(q.choices.findIndex(x=>x!==q.answer),document.createElement('button'))");
+const {a:dividend,b:divisor}=division.meta;
+assert.ok(check.includes(divisor+' × '+Math.floor(dividend/divisor)+' ＋ '+dividend%divisor+' ＝ '+dividend),check);
+assert.equal(check.split('●').length-1,dividend);
+document.querySelector=oldQuery;
 focus('number',0,2,2);assert.equal(run('q.thinkingKind'),'match');
 let q=run('q'),total=run('Practice.skill(person(),foundationById("number")).total');
 T.submit(btn());assert.equal(run('session.done'),false);assert.equal(run('Practice.skill(person(),foundationById("number")).total'),total+1);
@@ -83,17 +124,35 @@ for(const [id,stage,set,kind] of [['subtraction',0,1,'hidden'],['letters',1,1,'a
   else{
    assert.equal(q.requiredLength,2);assert.ok(q.tokens.length===2);
    const chosen=[];for(const ch of q.answer){const i=q.tokens.findIndex((x,k)=>x===ch&&!chosen.includes(k));chosen.push(i);T.token(i)}
-   T.token(chosen[0]);assert.equal(q.selectedTokens.length,1);T.token(chosen[0]);
-   q.selectedTokens=[];for(const i of chosen)T.token(i);T.submit(btn());assert.equal(run('session.done'),true);
+   T.token(chosen[0]);assert.equal(q.selectedTokens.length,0);
+   for(const i of chosen)T.token(i);T.submit(btn());assert.equal(run('session.done'),true);
   }
  }
 }
+focus('letters',2,1,2);
+Object.assign(run('q'),C.assemble('🍎','りんご','あ'));
+for(const i of [0,2,1])T.token(i);
+assert.equal(T.value(run('q')),'りごん');
+T.submit(btn());assert.equal(run('session.done'),false);
+T.token(2);assert.equal(T.value(run('q')),'り');
+T.submit(btn());assert.equal(run('session.done'),false);
+T.token(1);T.token(2);T.submit(btn());assert.equal(run('session.done'),true);
+focus('subtraction',0,1,2);
+const originalSpeak=c.speak,spoken=[];
+c.speak=text=>spoken.push(text);
+for(let count=2;count<=5;count++){
+ Object.assign(run('q'),C.hidden(count,1));run('speakQuestion()');
+ assert.equal(spoken.at(-1),'いちごは、ぜんぶで '+count+'こ。かごの そとを かぞえてね。かごの なかには、なんこ かくれている？');
+}
+c.speak=originalSpeak;
 console.log('PASS age limits, first-attempt accounting, one interactive early item per gentle set, reversible touch and kana cards');
 for(const id of ['gardenDetective','gardenEvidence']){
  focus(id,0,0,2);q=run('q');assert.ok(q.interactive);const s=P.skill(run('person()'),def(id)),before=s.total;
+ const initialOrder=q.corrections?.slice();
  T.select(q.responseChoices.findIndex(x=>x!==q.responseAnswer));T.submit(btn());assert.equal(q.phase,1);assert.equal(s.total,before);
  T.detail(0);T.submit(btn());assert.equal(s.total,before+1);assert.equal(run('session.done'),false);assert.equal(q.phase,0);
  T.select(q.responseChoices.indexOf(q.responseAnswer));T.submit(btn());T.back();assert.equal(q.phase,0);T.submit(btn());
+ assert.deepEqual(q.corrections,initialOrder);
  T.detail(id==='gardenEvidence'?q.evidence:q.corrections.indexOf(q.meta.correct));T.submit(btn());assert.equal(run('session.done'),true);T.submit(btn());assert.equal(s.total,before+1);assert.equal(s.stages[0].recent.at(-1).ok,0);
 }
 focus('gardenPattern',2,0,2);q=run('q');T.select(q.choices.indexOf(q.answer));T.submit(btn());assert.equal(run('session.done'),true);

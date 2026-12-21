@@ -1,0 +1,3 @@
+# Pages は main のルートから配信する。3D 実証のビューアー、GLB、検証資料は配信しない。
+exclude:
+  - experiments/niwatchi-3d

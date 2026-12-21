@@ -47,11 +47,11 @@ for (const [stage, [skill, index]] of levels.entries()) {
   assert.equal(grade(learner), stage);
   const svg = c.avatarArt(learner);
   assert.ok(svg.includes('data-avatar-stage="' + stage + '"'));
-  assert.match(svg, /viewBox="0 0 180 210"/);
-  const head = svg.match(/<g transform="translate\(90 ([\d.]+)\) scale\([^"]+\) translate\(-90 -120\)"/);
+  assert.match(svg, /viewBox="-315 -48 610 1070"/);
+  const head = svg.match(/<g transform="translate\(0 ([\d.]+)\) scale\([^"]+\) translate\(0 -222\)"/);
   assert.ok(head && Number(head[1]) < lastCollarY, 'the collar rises with every new grade');
   lastCollarY = Number(head[1]);
-  assert.match(svg, /<g transform="translate\(90 198\) scale\([^"]+\) translate\(-90 -198\)"/,
+  assert.match(svg, /<g transform="translate\(0 985\) scale\([^"]+\) translate\(0 -985\)"/,
     'the feet stay anchored at the same ground level');
 }
 

@@ -61,6 +61,12 @@ if(typeof document!=='undefined'){
   const stage=Math.min(2,(stages.get(q)||0)+1);stages.set(q,stage);
   const h=document.querySelector('#hint');h.classList.remove('hidden');
   h.innerHTML='<div class="written-hint"><strong>筆算のヒント '+stage+' / 2</strong><pre aria-label="答えを空欄にした筆算">'+esc(m.rows.join('\n'))+'</pre><p>'+esc(stage===1?m.instruction:m.detail)+'</p>'+(stage===2&&m.marks.length?'<ul>'+m.marks.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>';
+  if(session.wrong&&q.skill==='mathQuotient'&&q.stage===1){
+   const {a,b,remainder}=q.meta,count=Math.floor(a/b);
+   const check=b+' × '+count+' ＋ '+remainder+' ＝ '+a;
+   h.insertAdjacentHTML('beforeend','<div class="th-check"><strong>たしかめ算　'+check+'</strong><div class="th-groups" aria-hidden="true">'+
+    ('<span>'+'●'.repeat(b)+'</span>').repeat(count)+'<span class="th-left">'+ '●'.repeat(remainder)+'</span></div>あまりは '+remainder+' だよ。</div>');
+  }
   const button=document.querySelector('#hintButton');button.textContent=stage===1?'💡 計算の手がかり':'💡 ヒントをもう一度';
   // Never read the original hint here: older subtraction hints contain the answer.
   speak(stage===1?m.instruction:m.detail);

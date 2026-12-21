@@ -1,0 +1,83 @@
+{
+  "alphaThreshold": 128,
+  "edge": 512,
+  "height": 464,
+  "referenceBounds": [
+    101,
+    7,
+    574,
+    611
+  ],
+  "A": {
+    "initial": {
+      "sourceBounds": [
+        278,
+        60,
+        1221,
+        1247
+      ],
+      "shared": 103347,
+      "union": 122252,
+      "iou": 0.84536
+    },
+    "final": {
+      "sourceBounds": [
+        270,
+        94,
+        1200,
+        1247
+      ],
+      "shared": 106182,
+      "union": 123758,
+      "iou": 0.85798
+    }
+  },
+  "B": {
+    "initial": {
+      "sourceBounds": [
+        257,
+        94,
+        1267,
+        1248
+      ],
+      "shared": 102295,
+      "union": 135782,
+      "iou": 0.75338
+    },
+    "final": {
+      "sourceBounds": [
+        257,
+        122,
+        1209,
+        1248
+      ],
+      "shared": 104538,
+      "union": 132651,
+      "iou": 0.78807
+    }
+  },
+  "C": {
+    "initial": {
+      "sourceBounds": [
+        270,
+        61,
+        1255,
+        1247
+      ],
+      "shared": 102303,
+      "union": 129212,
+      "iou": 0.79175
+    },
+    "final": {
+      "sourceBounds": [
+        260,
+        91,
+        1219,
+        1247
+      ],
+      "shared": 105432,
+      "union": 127471,
+      "iou": 0.82711
+    }
+  }
+}

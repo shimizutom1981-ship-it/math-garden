@@ -49,7 +49,10 @@ test('save and restore, malformed values, disabling and easy restart are safe',(
 test('full application reload restores explicit lower placement for both profiles',()=>{
  const saved=JSON.parse(storage.get('kazunoniwa-v1'));saved.noListening=true;saved.sound=false;saved.music=false;
  for(const p of saved.profiles){R.apply(p,'elementary-two',P);L.apply(p,'elementary-two')}
- storage.set('kazunoniwa-v1',JSON.stringify(saved));const reloaded={...c};reloaded.window=reloaded;vm.createContext(reloaded);
+ // This simulates a different browser's saved file. Do not change the
+ // original tab's storage behind its back before the lower-limit UI test.
+ const disk=new Map(storage);disk.set('kazunoniwa-v1',JSON.stringify(saved));
+ const reloaded={...c,localStorage:{getItem:k=>disk.get(k),setItem:(k,v)=>disk.set(k,v)}};reloaded.window=reloaded;vm.createContext(reloaded);
  for(const m of fs.readFileSync('dist/index.html','utf8').matchAll(/<script(?:\\s+src="([^"]+)")?[^>]*>([\\s\\S]*?)<\\/script>/g))vm.runInContext(m[1]?fs.readFileSync('dist/'+m[1].split('?')[0].replace('./',''),'utf8'):m[2],reloaded);
  const values=vm.runInContext("data.profiles.map(p=>({lower:PracticeLowerLimits.selected(p),math:Practice.pick(p,'math').skill,en:Practice.pick(p,'en').index}))",reloaded);
  for(const v of values){assert.equal(v.lower,'elementary-two');assert.notEqual(v.math,'number');assert.equal(v.en,8)}

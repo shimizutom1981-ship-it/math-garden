@@ -1,0 +1,252 @@
+/* Forest characters share proportions and anchors across every scene. */
+.fg-pet.pet-scene,.portrait-pal>.fg-pet.pet-scene,.rw-land .rw-pet>.fg-pet.pet-scene{
+  display:block;position:relative;inset:auto;width:100%;height:auto;min-height:0;aspect-ratio:1;
+  transform:none;padding:0;margin:0;overflow:visible;background:none;isolation:isolate
+}
+.fg-pet.pet-scene>.pet-body,.nl-stage .pet-room-cast>.fg-pet.pet-scene>.pet-body{
+  width:100%;height:100%;display:block;border:0;scale:none;transform:none;background:none;
+  box-shadow:none;container-type:inline-size;transform-origin:50% 93%
+}
+.fg-fur{display:block;width:100%;height:100%;position:relative;transform-origin:50% 90%}
+.fg-fur>svg{display:block;width:100%;height:100%;overflow:visible}
+.fg-fur>span{position:absolute;line-height:1;display:grid;place-items:center;pointer-events:none}
+.fg-fur .pet-hat,.fg-fur .pet-hat.nl-hat{
+  width:38%;height:25%;font-size:26cqw;top:var(--hy);left:var(--hx);
+  transform:translate(-50%,-78%) rotate(9deg)
+}
+.fg-fur .pet-bow,.fg-fur .pet-bow.nl-bow{
+  width:27%;height:18%;font-size:18cqw;top:var(--cy);left:var(--cx);transform:translate(-50%,-6%)
+}
+.fg-fur .nl-necklace{width:43%;height:25%;top:var(--cy);left:var(--cx);transform:translateX(-50%)}
+.fg-pet .fg-fur .pet-badge{
+  width:20%;height:20%;font-size:14cqw;left:calc(var(--cx) + 10%);top:calc(var(--cy) + 14%);right:auto;bottom:auto
+}
+.fg-fur .nl-hand{font-size:23cqw;left:calc(var(--cx) - 32%);right:auto;top:calc(var(--cy) + 4%)}
+.fg-fur>span svg{width:100%;height:100%}
+.fg-fur,.fg-person{isolation:isolate}
+.fg-blink{opacity:0;pointer-events:none}
+.fg-head,.fg-locks{transform-origin:0 206px}
+.fg-clothes{transform-origin:0 222px}
+.avatar-art,.avatar-option-icon{overflow:visible}
+.avatar-art svg,.avatar-option-icon svg,.fg-fur svg svg{overflow:hidden}
+.avatar-option-icon .fg-blink{display:none}
+
+/* Home. Keep touch targets independent, including when an egg has hatched. */
+.rw-land{background:#d9f0cc}
+.rw-land>.fg-traveller{
+  width:27%;left:26%;height:93%;bottom:5%;border-radius:35%;display:grid;place-items:center
+}
+.rw-land .fg-traveller .avatar-art{width:100%;height:100%;margin:0;min-height:0}
+.rw-land .rw-hero{width:25%;left:49%;bottom:5%;height:auto;aspect-ratio:1}
+.rw-land .rw-patch{width:24%;inset:auto auto 5% 2%;height:44%}
+.rw-patch.empty>svg{margin:12% auto 0;width:50%}
+.rw-land .rw-egg{width:16%;bottom:5%;left:77%}
+.rw-land:has(.rw-pal) .rw-egg{width:14%;bottom:8%;left:71%}
+.rw-land .rw-pal{width:14%;bottom:4%;right:1%}
+.rw-land .rw-secret{width:9%;min-width:44px;top:4%;right:3%;font-size:clamp(20px,4.2cqw,34px)}
+.rw-land .fg-stroll{
+  font-size:clamp(13px,2.9cqw,19px);line-height:1;left:2.5%;top:5%;padding:.5em .8em;
+  color:#385236;background:#fffdf2eb;border:2px solid white;box-shadow:0 2px 5px #59371a26;
+  border-radius:18px;min-height:44px
+}
+.rw-land .rw-butterfly{left:16%}
+.rw-talk>.rw-pet .fg-pet.pet-scene{width:100%;transform:none;position:static}
+.rw-land button>svg,.rw-land button>.pet-scene{pointer-events:none}
+
+.garden-portrait{
+  background:#d6efc8 url(./art/meadow.webp) 35% center/cover no-repeat;
+  padding:0;display:grid;place-items:center
+}
+.garden-portrait .portrait-cast{zoom:1;width:100%;height:100%;justify-content:center;align-items:flex-end}
+.portrait-cast>.avatar-art{width:auto;height:96%;max-width:55%;margin:0 -3% 3% 0;flex:none}
+.portrait-cast .portrait-pal{width:auto;height:53%;aspect-ratio:1;margin:0 0 3% -2%;max-width:50%}
+.portrait-flower{display:none}
+.home-portrait-card .garden-portrait{height:112px;padding:0}
+.avatar-preview .garden-portrait{height:min(56dvh,28vw,520px);padding:0}
+.avatar-preview .portrait-cast{height:100%;min-height:0}
+.avatar-preview .portrait-pal{height:54%}
+.avatar-preview figcaption small{font-weight:600}
+.avatar-room .avatar-room-header .fg-care{margin-left:auto}
+.avatar-room .avatar-categories{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.avatar-room .avatar-categories button{min-width:0;line-height:1.15;padding:6px 1px;letter-spacing:0}
+.avatar-room .avatar-categories [aria-pressed=true]{background:#126551;color:white}
+.avatar-room .avatar-group>div{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
+.avatar-room .avatar-group button{gap:6px;line-height:1.3;padding:10px 4px;background:#fffefa;border-color:#e4dec8;font-size:14px}
+.avatar-room .avatar-group button[aria-pressed=true]{
+  background:linear-gradient(155deg,#fbfff1,#d2f0e4);box-shadow:inset 0 0 0 2px #609976;border-color:#609976
+}
+.avatar-options .avatar-group button:disabled{opacity:1;color:#746d5c}
+.avatar-group button:disabled .avatar-option-icon{opacity:.68;filter:saturate(.7)}
+.avatar-room .avatar-options .avatar-unlocks{margin:15px 0 0}
+.avatar-options .avatar-option-icon{width:100%;height:64px;max-width:100px;overflow:hidden}
+.avatar-options[data-group="form"] .avatar-group .avatar-option-icon{height:95px}
+.avatar-group .fg-set{display:flex;justify-content:center;align-items:flex-end;width:100%;height:127px;gap:0}
+.avatar-group .fg-set .avatar-option-icon:first-child{width:57%;height:100%;margin-right:-7%}
+.avatar-group .fg-set .avatar-option-icon+svg{width:50%;height:60%;margin-bottom:2%}
+.avatar-group .fg-set+span{min-height:2.6em;display:grid;place-items:center}
+.fg-hint{font-size:14px;line-height:1.5;margin:0 0 7px 0;color:#566b46}
+.avatar-options .fg-hint+.avatar-group legend{position:absolute;clip-path:inset(100%);height:1px}
+.avatar-options :focus-visible{outline:3px solid #936227;outline-offset:2px}
+.avatar-options .avatar-next-items svg{height:40px;width:56px}
+.avatar-room .avatar-room-header h1{font-size:clamp(17px,3vw,28px)}
+
+/* Other rooms, the train, and photographs keep the same artwork. */
+.nl-stage{container-type:size}
+.nl-stage .pet-room-cast>.fg-pet.pet-scene{width:min(94cqw,94cqh);height:auto;min-height:0}
+.nl-stage .fg-pet>.feed-hearts{
+  top:-2%;left:auto;right:1%;font-size:clamp(13px,10cqw,24px);white-space:nowrap;
+  text-shadow:0 1px white,0 0 5px #fff;line-height:1.15
+}
+.nl-preview .fg-form-link{min-height:40px;padding:6px 13px;font-size:14px;margin-bottom:7px;color:#144b39;background:#ffffffe0}
+.nl-photo .fg-pet.pet-scene{width:52%;max-width:100px}
+.nl-photo .fg-pet *{animation:none}
+.nl-photo .nl-photo-avatar .avatar-art{height:120px}
+.nl-content .fg-pair-link{background:#296650;color:white}
+.garden-duo>.fg-pet.pet-scene{width:112px;height:auto;min-height:0}
+.answer-duo .garden-duo>.fg-pet.pet-scene{width:51px;height:auto;min-height:0;overflow:visible}
+.answer-duo .garden-duo .avatar-art{height:71px;width:auto}
+.rail-driver .avatar-art{width:43px;height:72px}
+.fg-pet .pet-body>.fg-fur{scale:1}
+@media(max-width:700px){
+  .home-portrait-card .garden-portrait{height:84px}
+  .avatar-preview .garden-portrait{height:clamp(132px,26dvh,230px)}
+  .avatar-room .avatar-group>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .avatar-options:is([data-group=pair],[data-group=form]) .avatar-group>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .avatar-room .avatar-group button{font-size:13px;padding:6px 3px}
+  .avatar-group .fg-set{height:106px}
+  .avatar-group .fg-set .avatar-option-icon:first-child{width:auto}
+  .avatar-group .fg-set .avatar-option-icon+svg{width:40%}
+  .avatar-options .avatar-option-icon{height:55px}
+  .avatar-room .avatar-categories{gap:4px}
+  .avatar-room .avatar-categories button{font-size:clamp(11px,3.2vw,14px)}
+  .avatar-room .avatar-room-header button{font-size:13px;padding:7px 9px}
+  .nl-preview{grid-template-rows:auto auto 1fr auto auto}
+  .nl-preview .nl-stage{grid-row:1/5}
+  .nl-preview .fg-form-link{grid-column:2;font-size:13px;padding:4px;min-height:38px;margin:0 5px 3px}
+  .nl-preview .game-status{min-height:1.4em;font-size:11px;line-height:1.2}
+  .nl-level,.nl-level small{margin:2px auto}
+}
+@media(max-width:360px){
+  .avatar-room .avatar-categories button{font-size:11px}
+  .avatar-room .avatar-room-header{gap:6px}
+  .avatar-room .avatar-room-header button{font-size:12px}
+  .avatar-preview .garden-portrait{height:min(24dvh,164px)}
+  .avatar-room .avatar-options{padding-right:3px}
+  .avatar-group .fg-set{height:94px}
+  .fg-hint{font-size:12px}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .avatar-preview .garden-portrait{height:min(50dvh,22vw)}
+  .avatar-room .avatar-categories button{font-size:12px;min-height:38px}
+  .avatar-room .avatar-categories{gap:3px}
+  .avatar-room .avatar-group>div{grid-template-columns:repeat(auto-fill,minmax(93px,1fr))}
+  .avatar-room .avatar-options .avatar-option-icon{height:43px}
+  .avatar-room .avatar-group .fg-set{height:88px}
+  .avatar-room .avatar-group .fg-set svg:first-child{height:100%;max-width:50%}
+  .avatar-room .avatar-group .fg-set svg+svg{height:58%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .avatar-art .fg-blink,.fg-pet .fg-pet-blink{animation:fg-blink 5.8s steps(1) infinite}
+  .fg-pet .fg-pet-blink{animation-duration:4.7s;animation-delay:-1.13s}
+  .fg-head{animation:fg-breathe 4.7s ease-in-out infinite}
+  .fg-locks{animation:fg-locks 3.7s ease-in-out infinite}
+  .fg-fur{animation:fg-sway 3.6s ease-in-out infinite}
+  .fg-clothes{animation:fg-breeze 4.7s ease-in-out infinite}
+  .answer-duo .garden-duo>.avatar-art,.answer-duo .garden-duo>.fg-pet{animation:fg-hop .55s ease both}
+  .answer-duo .garden-duo>.fg-pet{animation-delay:.07s}
+  .pet-petted .fg-fur{animation:fg-turn .83s ease-in-out}
+  .avatar-option-icon *,.nl-photo *{animation:none}
+}
+.fg-pet.pet-petted .fg-pet-blink{animation:none;opacity:1}
+@keyframes fg-blink{0%,44%,98%{opacity:0}42%,96%{opacity:1}}
+@keyframes fg-breathe{0%,100%{transform:translateY(0) rotate(.15deg)}50%{transform:translateY(-4px) rotate(-1.6deg)}}
+@keyframes fg-breeze{0%,100%{transform:rotate(.1deg)}52%{transform:translateY(-2px) rotate(-.45deg)}}
+@keyframes fg-locks{0%,100%{transform:rotate(0)}60%{transform:rotate(2.6deg)}}
+@keyframes fg-sway{0%,100%{transform:translateY(0) rotate(-1deg)}48%{transform:translateY(-1.7%) rotate(1.2deg)}}
+@keyframes fg-hop{0%,100%{transform:translateY(0)}48%{transform:translateY(-22%)}}
+@keyframes fg-turn{40%{transform:translateY(-6%) rotateY(172deg)}100%{transform:rotateY(360deg)}}
+
+/* Side trip. Both figures use one 1210 by 1080 registration grid, so a
+   hand meets the raised paw without relying on the device's pixel size. */
+.panel.fg-walk-panel{padding:clamp(9px,2vw,20px);max-width:960px;margin:16px auto;text-align:center}
+body:has(.fg-walk-panel) .wrap>header{display:none}
+.fg-walk-top,.fg-walk-panel nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fg-walk-top h1{font-size:clamp(15px,3.8vw,27px);margin:.6em 0;line-height:1.4}
+.fg-walk-top .sub,.fg-walk-panel nav .sub{font-size:clamp(13px,3.45vw,18px);line-height:1.3;padding:8px 9px;min-height:46px}
+.fg-walk-panel nav .sub{flex:1;padding:10px 2px}
+.fg-walk-panel nav [aria-pressed=true]{background:#176049;color:white}
+.fg-line{font-weight:700;line-height:1.55;font-size:clamp(14px,3.6vw,20px);margin:12px 0}
+.fg-window{height:clamp(220px,min(122vw,62dvh),550px);margin:12px 0;overflow:hidden;border-radius:20px;container-type:size}
+.fg-field{
+  position:relative;height:100%;overflow:hidden;isolation:isolate;
+  background:#deefcc url(./art/meadow.webp) 40% center/cover no-repeat
+}
+.fg-rest{background-position:0 center}
+.fg-track{position:absolute;inset:0;pointer-events:none}
+.fg-cast{
+  width:min(97cqw,103cqh);aspect-ratio:1210/1080;position:absolute;left:50%;bottom:7%;
+  translate:-50% 0;transform-origin:50% 91%
+}
+.fg-field button{
+  border:0;background:transparent;box-shadow:none;position:absolute;padding:0;margin:0;
+  min-width:0;min-height:0;pointer-events:auto;transform-origin:50% 91%
+}
+.fg-field button>*{display:block;width:100%;height:auto}
+.fg-field button:focus-visible{outline:3px solid #644222;outline-offset:-3px}
+.fg-cast .fg-child{width:50.413%;left:0;top:0}
+.fg-cast .fg-buddy{width:51.82%;left:44%;bottom:2.8%}
+.fg-hold .fg-buddy{left:calc(var(--px) - var(--ax));top:calc(var(--py) - var(--ay));bottom:auto}
+.fg-hold .fg-buddy .fg-fur,.fg-hold .fg-clothes{animation:none}
+.fg-hold .fg-fur>svg>ellipse{display:none}
+.fg-stump{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fg-hearts,.fg-snooze{position:absolute;font-size:min(6.2cqw,7cqh);text-shadow:0 0 5px white;font-weight:800}
+.fg-hearts{color:#d94662;left:calc(var(--px) - 3%);top:calc(var(--py) - 18%)}
+.fg-snooze{color:#345682;right:19%;top:26%;rotate:-14deg}
+.fg-rest .fg-cast{left:max(33cqw,min(49cqw,60cqh));width:min(96cqw,115cqh);bottom:13%}
+.fg-rest .fg-child{width:57%;top:auto;bottom:0}
+.fg-rest .fg-buddy{left:50%;bottom:-1%}
+.fg-walk .fg-cast{width:min(75cqw,85cqh)}
+.fg-walk .fg-buddy .fg-fur{scale:-1 1}
+@media(max-width:370px){
+  .panel.fg-walk-panel{margin:0 -7px}
+  .fg-walk-top{gap:3px}
+  .fg-walk-top .sub{white-space:nowrap;font-size:13px;padding-inline:6px}
+  .fg-walk-top h1{white-space:nowrap;font-size:clamp(13px,4.5vw,16px);letter-spacing:0}
+  .fg-line{margin:9px 0}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .panel.fg-walk-panel{margin:0 auto 0;position:fixed;inset:0;z-index:30;padding:4px 10px;overflow:auto}
+  .fg-window{height:max(160px,calc(100dvh - 148px));margin:4px 0}
+  .fg-walk-top h1{font-size:19px;margin:0}
+  .fg-line{font-size:14px;margin:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .fg-field{animation:fg-arrive .38s ease-out}
+  .fg-walk .fg-track{animation:fg-route 7.4s linear forwards}
+  .fg-walk .fg-cast{animation:fg-about 7.4s linear forwards}
+  .fg-walk .fg-leg{animation:fg-stride .86s ease-in-out infinite}
+  .fg-walk .fg-leg-1{animation-delay:-.43s}
+  .fg-walk .fg-person{animation:fg-step .43s ease-in-out infinite}
+  .fg-walk .fg-buddy .fg-fur{animation:fg-hop .56s ease-in-out infinite}
+  .fg-hearts,.fg-snooze{animation:fg-dream 2.35s ease-in-out infinite}
+  .fg-rest .fg-head{animation-duration:6.5s}
+}
+@keyframes fg-route{from{transform:translateX(-17%)}47%,53%{transform:translateX(17%)}to{transform:translateX(-17%)}}
+@keyframes fg-about{0%,47%{transform:rotateY(0)}53%,100%{transform:rotateY(180deg)}}
+@keyframes fg-step{50%{transform:translateY(-12px)}}
+@keyframes fg-stride{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-12deg)}}
+@keyframes fg-dream{0%,100%{opacity:.45;translate:0 4px}60%{opacity:1;translate:2px -8px}}
+@keyframes fg-arrive{from{opacity:.55}to{opacity:1}}
+
+
+.gw-errand .garden-portrait{height:113px;padding:0}
+.nl-match-preview .garden-portrait{height:clamp(128px,32dvh,290px)}
+.friend-picker .fg-pet.pet-scene{width:68px;max-width:100%;margin:0 auto 2px;pointer-events:none}
+.friend-picker .fg-pet .fg-fur,.friend-picker .fg-pet .fg-blink{animation:none}
+@media(max-width:700px){
+  .nl-preview .game-status{max-height:100%;min-height:0;overflow:auto;align-self:stretch}
+  .nl-layout .nl-preview .fg-form-link{min-height:38px;align-self:end}
+  .nl-preview .nl-level .pet-growth-track{margin:4px auto}
+  .nl-preview .nl-level small{letter-spacing:-.04em;font-size:10px}
+  .friend-picker .fg-pet.pet-scene{width:59px}
+}

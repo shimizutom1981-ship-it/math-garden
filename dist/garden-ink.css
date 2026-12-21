@@ -1,0 +1,66 @@
+.lab [hidden]{display:none!important}
+.ink-tabs,.ink-letters{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}
+.ink-tabs button{padding:5px 2px;line-height:1.2;font-size:15px}
+.ink-letters{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));row-gap:11px}
+.ink-letters p{grid-column:1/-1}
+.ink-letters button.lab-glyph{min-height:52px;font-size:25px;padding:5px 2px;position:relative}
+.ink-letters .ink-known:after{content:"✓";position:absolute;top:0;right:3px;font-size:13px;color:#1e7038}
+.ink-search,.ink-tools,.ink-controls,.ink-steps,.ink-tray,.ink-numbers{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;margin:10px auto}
+.ink-controls:empty{display:none}
+.ink-search label{font-size:14px;font-weight:650}
+.ink-search input{min-width:5em;max-width:230px;flex:1;font-size:17px;border:1px solid #92b49b;border-radius:13px;padding:8px;background:white;min-height:45px}
+.ink-books button.lab-book{border-radius:19px;display:grid;justify-items:center;font-size:18px;gap:6px;padding:14px 5px}
+.ink-books button span{font-family:ui-rounded,system-ui,sans-serif;display:block;background:#e7f3eb;padding:7px 4px;color:#24597d;letter-spacing:.025em;border-radius:12px;width:92%}
+.ink-books button:nth-child(2n) span{background:#fff2d5;color:#9a4f1e}
+.ink-books button small{font-size:13px;font-weight:600}
+.ink-books button:last-child{grid-column:1/-1}
+.ink-lab{max-width:545px}
+.ink-lab .lab-head{margin:0}
+.ink-sheet p{font-size:clamp(15px,3.4vw,19px);margin:4px auto}
+.ink-word{display:flex;align-items:center;justify-content:center;font-size:17px}
+.ink-word b{font-size:28px}
+.ink-controls{justify-content:space-evenly}
+.ink-numbers,.ink-steps{font-variant-numeric:tabular-nums;font-size:14px;gap:8px;margin:0}
+.ink-numbers b,.ink-steps b{min-width:61px}
+.lab .ink-numbers button,.lab .ink-steps button{padding:4px;width:44px;height:44px;font-size:23px}
+.ink-tray button,.ink-tools button,.ink-controls button{padding:6px 9px;font-size:15px;border-radius:14px;min-height:44px}
+.ink-tools button{flex:1}
+.ink-frame{max-width:480px;aspect-ratio:1;margin:13px auto 11px;border-radius:12px;border:2px solid #9bb6b6;overflow:hidden;box-shadow:0 4px #e2e7dd;background:white}
+.ink-trace .ink-frame{max-width:405px}
+.ink-paper{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.ink-paper *{pointer-events:none}
+.ink-base{fill:#264f48;color:#264f48}
+.ink-answer{color:#bc4412;fill:#bc4412}
+.ink-motion{stroke-dasharray:1;stroke-dashoffset:0;animation:ink-demo 1.6s ease-in-out 2}
+@keyframes ink-demo{0%{stroke-dashoffset:1}75%,100%{stroke-dashoffset:0}}
+.ink-tray button.lab-color{width:44px;padding:5px}
+.lab-color i{display:block;height:23px;width:23px;border-radius:50%;margin:auto}
+.ink-sheet .ink-help{min-height:1.7em;font-weight:600;color:#3d644d;margin:9px auto}
+.ink-sheet .ink-check{margin-top:8px}
+.ink-sheet .ink-check button{font-size:16px;padding:7px 10px}
+.ink-sheet .ink-credit{font-size:12px}
+.ink-question{background:#fffdf6;border-radius:18px;border:1px solid #dddaca;padding:9px}
+.ink-question .mb-visual{margin:0 auto;font-size:19px}
+.ink-question .mb-visual svg{max-width:195px;max-height:128px}
+@media(max-width:390px){
+  .ink-tabs .lab-pick{font-size:13px;padding:4px 0}
+  .ink-controls,.ink-tray,.ink-tools,.ink-steps{gap:5px;margin:5px auto}
+  .ink-steps{margin:0}
+  .ink-steps b{font-size:13px;min-width:48px}
+  .lab .ink-controls button,.lab .ink-tools button,.lab .ink-tray button{padding:5px 6px;font-size:14px}
+  .lab .ink-steps button{font-size:21px}
+  .ink-frame{margin:10px auto 6px}
+  .ink-sheet .ink-help{font-size:14px}
+  .ink-tray{gap:4px}
+  .lab .ink-tray button{font-size:13px;padding:6px 4px}
+  .ink-lab .lab-head{margin-bottom:4px}
+}
+@media(max-width:339px){
+  .ink-tabs .lab-pick{font-size:12px}
+  .lab .ink-tools button,.lab .ink-controls>button{font-size:13px;padding:5px 3px}
+  .ink-steps{gap:2px}
+  .lab .ink-tray button{font-size:12px;padding:6px 3px}
+  .ink-tray{column-gap:3px}
+}
+.ink-letters.ink-goju{grid-template-columns:repeat(5,minmax(0,1fr));max-width:398px;margin:12px auto}
+.ink-goju .lab-glyph:nth-child(10n + 6),.ink-goju .lab-glyph:nth-child(10n + 7),.ink-goju .lab-glyph:nth-child(10n + 8),.ink-goju .lab-glyph:nth-child(10n + 9),.ink-goju .lab-glyph:nth-child(10n){background:#f2f8e9}
