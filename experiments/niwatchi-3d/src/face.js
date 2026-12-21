@@ -239,12 +239,20 @@ export function face(head, m, d) {
       return [vec(x, y, z), '#fffdfa', r, 1 - clamp((y - line + 10.1 * eye) / (47 * eye))];
     };
     const shape = (closed) => patch(...grid(d, 38, 18, 24, 12), (u, v) => point(u, v, closed));
-    const eyeMesh = mesh(
-      head,
-      'Iris' + side,
-      morph(morph(shape(false), shape(true), 'Blink'), shape(2), 'Joy'),
-      m.eye[sign === 1 ? 1 : 0]
-    );
+    const iris = morph(morph(shape(false), shape(true), 'Blink'), shape(2), 'Joy');
+    if (d.lite) {
+      // Remap rows towards the lids during closure. The highlight disappears
+      // under the upper lid while the visible part of the iris keeps its scale.
+      // A small slope avoids degenerate triangles along the folded edge.
+      const half = patch(24, 12, (u, v) => {
+        const p = point(u, v, false);
+        const slot = mix(clamp((v - 0.062) / 0.5), v, 0.025);
+        p[0] = point(u, slot, false)[0].lerp(point(u, slot, true)[0], 0.5);
+        return p;
+      });
+      morph(iris, half, 'HalfBlink');
+    }
+    const eyeMesh = mesh(head, 'Iris' + side, iris, m.eye[sign === 1 ? 1 : 0]);
     eyes.push(eyeMesh);
     const lid = (closed) => {
       // Form an inset band normal to the curve, with both edges sunk into the
