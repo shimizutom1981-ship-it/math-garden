@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#e7f8cd" />
+    <title>にわっちと いっしょ ｜ かずのにわ</title>
+    <link rel="icon" href="./art/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./life.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="garden">
+      <canvas id="valley" aria-hidden="true"></canvas>
+      <div id="dusk"></div>
+      <div id="dust" aria-hidden="true"></div>
+      <header>
+        <div class="brand paper">
+          <img src="./art/mark.svg" width="51" height="51" alt="" />
+          <div>
+            <small>かずのにわ</small>
+            <h1>にわっちと いっしょ</h1>
+          </div>
+        </div>
+        <nav aria-label="せっていと 移動">
+          <button id="sound" class="paper" aria-label="おと" aria-pressed="false" title="おとを だす">
+            <i data-art="mute"></i>
+          </button>
+          <button id="help" class="paper" aria-label="あそびかた" aria-haspopup="dialog" title="あそびかた">
+            <i data-art="help"></i>
+          </button>
+          <a id="book" class="paper" href="./index.html" aria-label="3Dずかんへ"
+            ><i data-art="book"></i><span>ずかん</span></a
+          >
+        </nav>
+      </header>
+      <main>
+        <section id="meadow" aria-label="にわっちと ふれあう">
+          <div id="screen">
+            <canvas id="friend" role="img" aria-label="にわっち。あたまや みみ、しっぽに さわってね"></canvas>
+            <div id="still" aria-hidden="true" hidden></div>
+            <div id="effects" aria-hidden="true"></div>
+          </div>
+          <div id="words" role="status" aria-live="polite" aria-atomic="true">
+            <span>にわっちを よんでいるよ…</span><i aria-hidden="true"></i>
+          </div>
+          <button id="fly" aria-label="ちょうちょを つかまえる" hidden><i data-art="butterfly"></i></button>
+          <span id="mode" hidden>えで あそんでいるよ</span>
+        </section>
+        <section class="puzzle paper" hidden aria-labelledby="question">
+          <div class="trail">
+            <span id="round"></span>
+            <div id="steps" role="img"></div>
+            <button id="exit" aria-label="かずあそびを おわる"><i data-art="cross"></i>おわる</button>
+          </div>
+          <h2 id="question" tabindex="-1"></h2>
+          <div id="tray" role="group" aria-label="ひとつずつ さわって かぞえよう"></div>
+          <div id="feedback" role="status" aria-live="polite"></div>
+          <div id="numbers" role="group" aria-label="こたえを えらぼう"></div>
+          <button id="next" hidden></button>
+        </section>
+      </main>
+      <div id="dock" role="group" aria-label="にわっちと あそぶ">
+        <button data-act="pet"><i data-art="heart"></i><span>なでなで</span></button>
+        <button data-act="come" aria-pressed="false"><i data-art="bell"></i><span>おいで</span></button>
+        <button data-act="chase" aria-pressed="false">
+          <i data-art="butterfly"></i><span>ちょうちょ</span>
+        </button>
+        <button data-act="sleep" aria-pressed="false"><i data-art="moon"></i><span>おひるね</span></button>
+        <button data-act="lesson"><i data-art="apple"></i><span>かずあそび</span></button>
+      </div>
+      <noscript>あそぶには JavaScript を つかえるようにしてね。</noscript>
+    </div>
+    <dialog aria-labelledby="guide">
+      <button class="close" aria-label="とじる" autofocus><i data-art="cross"></i></button>
+      <h2 id="guide">あそびかた</h2>
+      <p>にわっちに さわってみよう！<br />ゆびを うごかすと めで おうよ。</p>
+      <div id="parts" role="group" aria-label="ボタンで さわる">
+        <button data-part="ear" data-side="-1">みみ</button><button data-part="sprout">ふたば</button>
+        <button data-part="tail">しっぽ</button><button data-part="paw" data-side="-1">おてて</button>
+        <button data-part="tickle">おなか</button><button data-part="wash">かおを ふく</button>
+      </div>
+      <p>あたまを なでたり ちょうちょを<br />うごかしたり してみてね。</p>
+      <button id="motion" role="switch" aria-checked="true">うごきを へらす <i></i></button>
+      <p id="how" hidden>かずあそびの ときは、くだものや<br />どんぐりに さわって かぞえよう。</p>
+      <button class="close ok">わかった！</button>
+    </dialog>
+    <script type="module" src="./src/life/main.js"></script>
+  </body>
+</html>

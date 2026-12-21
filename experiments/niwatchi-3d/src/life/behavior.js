@@ -59,6 +59,7 @@ export class Behavior {
     this.blinkAt = 2.9;
     this.blink = 0;
     this.travel = 0;
+    this.jumpAt = -Infinity;
     this.attempts = 0;
     this.streak = 0;
     this.stroke = 0;
@@ -76,8 +77,11 @@ export class Behavior {
   get walking() {
     return this.travel > 0 && this.travel < 1;
   }
-  get airborne() {
-    return ['jump', 'bravo'].includes(this.name) && this.t > 0.2 && this.t < 1.16 && !this.still;
+  // The next question may already be on screen while the feet are in the air.
+  // Keep the ballistic part running to the landing, even if the text changes.
+  get jumpTime() {
+    if (this.still) return ['jump', 'bravo'].includes(this.name) ? this.poseTime : Infinity;
+    return this.now - this.jumpAt;
   }
   active() {
     this.rest = 0;
@@ -100,6 +104,7 @@ export class Behavior {
     if (!Object.hasOwn(cues, name)) throw Error('Unknown reaction ' + name);
     if (this.quiz && !lessonCues.has(name)) return;
     if (!auto) this.active();
+    if ((name === 'jump' || name === 'bravo') && this.jumpTime >= 1.24) this.jumpAt = this.now;
     if (name === 'come') this.near = true;
     if (name === 'back' || name === 'sleep' || this.quiz) this.near = false;
     if (name === 'chase') this.butterfly = true;
@@ -114,8 +119,8 @@ export class Behavior {
     this.notify(name, auto);
   }
   touch(name, side) {
-    if (this.quiz || this.airborne) return;
-    if (this.sleeping) name = 'wake';
+    if (this.quiz) return;
+    if (this.sleeping && name === 'sleep') name = 'wake';
     if (name === 'come' && this.near) name = 'back';
     if (name === 'chase' && this.butterfly) name = 'idle';
     if (this.name === name && this.t < 0.18 && this.side === (side < 0 ? -1 : 1)) return;
@@ -152,12 +157,13 @@ export class Behavior {
   setReduced(value) {
     if (this.reduced === value) return;
     this.reduced = value;
+    this.jumpAt = -Infinity;
     this.active();
     this.blink = 0;
     this.blinkAt = this.now + 2.5;
     if (value) {
       this.travel = Number(this.near);
-      if (this.auto && !this.sleeping) this.enter('idle');
+      if (this.auto && !this.sleeping && !this.butterfly) this.enter('idle');
     }
   }
   update(dt) {

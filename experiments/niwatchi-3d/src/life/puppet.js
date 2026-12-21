@@ -391,7 +391,7 @@ export function puppet(gltf) {
       foot.position.y += leg.lift;
       foot.rotation.y += s * 0.21 * sit;
     }
-    const hop = is('jump') || is('bravo') ? jump(t) : 0;
+    const hop = b.jumpTime < 1.6 ? jump(b.jumpTime) : 0;
     root.updateMatrixWorld(true);
     return { hop, lift: find('Bounce').position.y / 106, x, y, ix, iy, nap: sleepy, sit, hold };
   }

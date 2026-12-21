@@ -14,7 +14,7 @@ await session(async (page) => {
   for (const [name, r] of Object.entries(report.cases)) {
     assert(r.lowestVertexMm >= -0.1, name + ' below ground');
     assert(Math.min(...r.minMarginsLTRB) > 0.005, name + ' out of frame');
-    if (['jump', 'bravo'].includes(name)) assert(r.highestLowerFootMm > 200);
+    if (['jump', 'bravo', 'earlyNext'].includes(name)) assert(r.highestLowerFootMm > 200);
     else assert(r.highestLowerFootMm < 0.1, name + ' lost ground contact');
     frames += r.frames;
   }

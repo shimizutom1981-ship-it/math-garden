@@ -1818,3 +1818,46 @@ h1 .play-title {
     min-height: 48px;
   }
 }
+
+#meet {
+  min-height: 44px;
+  color: #863d4c;
+  background: #ffe5e5;
+  padding: 0 14px;
+  font: 900 16px/1.4 var(--round);
+}
+#meet:hover {
+  background: #ffcfda;
+}
+@media (max-width: 820px) {
+  #meet {
+    min-height: 40px;
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .stage:has(#meet) .crest span {
+    display: none;
+  }
+  .stage:has(#meet) .crest {
+    padding: 4px;
+  }
+}
+@media (max-width: 435px) {
+  .stage:has(#meet) #try {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .stage:has(#meet) #try i {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .stage:has(#meet) .corner {
+    gap: 4px;
+  }
+  .stage:has(#meet) #try,
+  #meet {
+    font-size: 13px;
+    padding: 0 6px;
+  }
+}

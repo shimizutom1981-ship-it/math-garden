@@ -288,6 +288,50 @@
       ],
       "lowestVertexMm": 0,
       "highestLowerFootMm": 0
+    },
+    "earlyNext": {
+      "frames": 61,
+      "minMarginsLTRB": [
+        0.16446,
+        0.06366,
+        0.16249,
+        0.06693
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 211.691
+    },
+    "getUp": {
+      "frames": 121,
+      "minMarginsLTRB": [
+        0.09434,
+        0.09319,
+        0.12052,
+        0.06854
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "turnBack": {
+      "frames": 41,
+      "minMarginsLTRB": [
+        0.17309,
+        0.0532,
+        0.14922,
+        0.053
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "nearTouch": {
+      "frames": 121,
+      "minMarginsLTRB": [
+        0.12783,
+        0.05793,
+        0.14829,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
     }
   }
 }

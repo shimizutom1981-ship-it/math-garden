@@ -3,9 +3,10 @@ import { build } from 'esbuild';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { extname, dirname } from 'node:path';
 const playOnly = process.argv.includes('--play');
+const life = process.argv.includes('--life');
 const target =
-  process.argv.slice(2).find((arg) => arg !== '--play') ||
-  (playOnly ? '.work/niwatchi-play.html' : '.work/niwatchi-3d.html');
+  process.argv.slice(2).find((arg) => !['--play', '--life'].includes(arg)) ||
+  (life ? '.work/niwatchi-life.html' : playOnly ? '.work/niwatchi-play.html' : '.work/niwatchi-3d.html');
 const types = {
   '.glb': 'model/gltf-binary',
   '.webp': 'image/webp',
@@ -18,7 +19,7 @@ async function embed(path) {
   return 'data:' + mime + ';base64,' + (await readFile(path)).toString('base64');
 }
 const js = await build({
-  entryPoints: ['src/viewer.js'],
+  entryPoints: [life ? 'src/life/main.js' : 'src/viewer.js'],
   bundle: true,
   format: 'iife',
   target: 'es2022',
@@ -27,34 +28,38 @@ const js = await build({
   legalComments: 'inline',
 });
 const source = js.outputFiles[0].text.replaceAll(/<\/script/gi, '<\\/script');
-let html = await readFile('index.html', 'utf8');
-let css = await readFile('styles.css', 'utf8');
+let html = await readFile(life ? 'life.html' : 'index.html', 'utf8');
+let css = await readFile(life ? 'life.css' : 'styles.css', 'utf8');
 for (const [token, path] of css.matchAll(/url\(["']?([^)'"]+)["']?\)/g))
   css = css.replace(token, 'url("' + (await embed(path)) + '")');
 const files = {};
-for (const name of playOnly
-  ? ['C-lite']
-  : [
-      'C-lite',
-      'actions',
-      'actions-C-lite',
-      'turntable-A',
-      'turntable-B',
-      'turntable-C',
-      'turntable-C-lite',
-    ]) {
+for (const name of life
+  ? ['life-stills']
+  : playOnly
+    ? ['C-lite']
+    : [
+        'C-lite',
+        'actions',
+        'actions-C-lite',
+        'turntable-A',
+        'turntable-B',
+        'turntable-C',
+        'turntable-C-lite',
+      ]) {
   const path = 'images/' + name + '.webp';
   files[path] = await embed(path);
 }
-for (const id of playOnly ? ['C-lite'] : Object.keys(JSON.parse(await readFile('qa/models.json')))) {
+for (const id of playOnly || life ? ['C-lite'] : Object.keys(JSON.parse(await readFile('qa/models.json')))) {
   const path = 'models/niwatchi-' + id + '.glb';
   files[path] = await embed(path);
 }
+// These links need a second HTML file on the HTTP server.
+html = html.replace(/<a [^>]*id="(?:meet|book)"[^>]*>[\s\S]*?<\/a\s*>/, '');
 if (playOnly) {
   html = html
     .replace('<html lang="ja">', '<html lang="ja" data-play-only>')
     .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript>かずあそびにはJavaScriptが必要です。</noscript>');
-} else {
+} else if (!life) {
   for (const [, path] of html.matchAll(/data-photo="([^"]+)"/g)) files[path] ??= await embed(path);
   html = html.replaceAll('images/comparison.webp', await embed('images/comparison.webp'));
 }

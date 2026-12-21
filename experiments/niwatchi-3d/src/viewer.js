@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { readCharacter } from './loader.js';
 import { newStage } from './studio.js';
 import { inspect } from './metrics.js';
 import { renderIcons, symbol } from './icons.js';
@@ -36,7 +36,6 @@ let quality =
     : 'full';
 const variantFor = (id) => (id === 'C' && quality === 'lite' ? 'C-lite' : id);
 const labelFor = (id) => (id === 'C' ? (quality === 'lite' ? 'C 軽量版' : 'C 高精細版') : id);
-const loader = new GLTFLoader();
 const topology = new T.MeshBasicMaterial({
   color: 0x104c59,
   wireframe: true,
@@ -226,7 +225,7 @@ async function load(id, restoredTime) {
     if (signal.aborted) return;
     download = URL.createObjectURL(new Blob([data], { type: 'model/gltf-binary' }));
     save.href = download;
-    const { scene: root, animations: clips } = await loader.parseAsync(data, '');
+    const { scene: root, animations: clips } = await readCharacter(data, Boolean(globalThis.niwatchiFiles));
     if (signal.aborted) {
       dispose(root);
       return;

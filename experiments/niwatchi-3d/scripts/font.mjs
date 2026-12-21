@@ -6,9 +6,16 @@ import subset from 'subset-font';
 const root = 'node_modules/@fontsource/zen-maru-gothic/';
 const source = await readFile(root + 'files/zen-maru-gothic-japanese-900-normal.woff2');
 const texts = await Promise.all(
-  ['index.html', 'src/viewer.js', 'src/counting.js', 'src/icons.js', 'styles.css'].map((file) =>
-    readFile(file, 'utf8')
-  )
+  [
+    'index.html',
+    'src/viewer.js',
+    'src/counting.js',
+    'src/icons.js',
+    'styles.css',
+    'life.html',
+    'src/life/main.js',
+    'src/life/reactions.js',
+  ].map((file) => readFile(file, 'utf8'))
 );
 const characters = Array.from(
   new Set(texts.join('') + Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join(''))

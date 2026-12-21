@@ -73,12 +73,20 @@ export async function studio() {
       vertices: meshes.reduce((n, m) => n + m.geometry.attributes.position.count, 0),
       cases: {},
     };
-    for (const name of [...Object.keys(cues), 'nearSleep', 'nearGaze', 'greetPet', 'glance']) {
+    const transitions = {
+      nearSleep: ['sleep', 4],
+      nearGaze: ['chase', 8],
+      greetPet: ['come', 3],
+      glance: ['idle', 8],
+      earlyNext: ['jump', 3],
+      getUp: ['sleep', 6],
+      turnBack: ['come', 2],
+      nearTouch: ['come', 6],
+    };
+    for (const name of [...Object.keys(cues), ...Object.keys(transitions)]) {
       const stats = [1, 1, 1, 1, Infinity, 0];
       let frames = 0;
-      const duration =
-        { idle: 6, sleep: 6, nearSleep: 4, nearGaze: 8, glance: 8, greetPet: 3, chase: 8 }[name] ??
-        cues[name][0];
+      const duration = transitions[name]?.[1] ?? { idle: 6, sleep: 6, chase: 8 }[name] ?? cues[name][0];
       const both = ['pet', 'ear', 'paw', 'wash', 'try', 'look'].includes(name);
       for (const near of [
         'pet',
@@ -101,14 +109,22 @@ export async function studio() {
             b.near = true;
             b.travel = 1;
           }
-          b.enter(
-            { nearSleep: 'sleep', nearGaze: 'chase', glance: 'idle', greetPet: 'come' }[name] ?? name,
-            side
-          );
+          b.enter(transitions[name]?.[0] ?? name, side);
           scene.pose(b, 0, true);
           for (let i = 0; i <= Math.floor(rate * duration); i++) {
             const t = i / rate;
             if (name === 'greetPet' && i === 24) b.touch('pet', -1);
+            if (name === 'earlyNext' && i === 11) b.enter('count');
+            if (name === 'getUp' && i === 62) b.touch('wake');
+            if (name === 'turnBack' && i === 13) b.touch('come');
+            if (name === 'nearTouch') {
+              if (i === 24) b.touch('ear', -1);
+              if (i === 30) b.touch('paw');
+              if (i === 56) b.touch('chase');
+              if (i === 66) b.watch(-1, 1);
+              if (i === 70) b.touch('catch');
+              if (i === 99) b.touch('tickle');
+            }
             if (name === 'pet' || b.name === 'pet') b.strokeHead(Math.sin(t * 8));
             if (['nearGaze', 'glance', 'chase'].includes(name)) {
               const k = Math.floor(t) % 8;

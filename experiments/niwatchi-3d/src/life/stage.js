@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { readCharacter } from '../loader.js';
 import { newStage } from '../studio.js';
 import { puppet } from './puppet.js';
 import { clamp } from './behavior.js';
@@ -13,13 +13,14 @@ export async function stage(canvas, { capture = false, model = 'models/niwatchi-
   });
   if (!gl) throw Error('WebGL 2');
   const { scene, renderer, ground } = newStage(canvas, capture);
-  const gltf = await new GLTFLoader().loadAsync(model);
+  const response = await fetch(model);
+  if (!response.ok) throw Error('GLB ' + response.status);
+  const gltf = await readCharacter(await response.arrayBuffer(), model.startsWith('data:'));
   const actor = puppet(gltf);
   scene.add(actor.root);
   const camera = new T.PerspectiveCamera(28, 1, 0.05, 12);
   const foot = ['FootR', 'FootL'].map((n) => actor.root.getObjectByName(n));
   const shadows = ground.children;
-  const vector = new T.Vector3();
   let last;
   function pose(mind, dt, snap = false) {
     last = actor.pose(mind, dt, snap);
@@ -50,15 +51,9 @@ export async function stage(canvas, { capture = false, model = 'models/niwatchi-
     pose(mind, dt, snap);
     renderer.render(scene, camera);
   }
-  function project(name, x = 0, y = 0, z = 0) {
-    const obj = actor.root.getObjectByName(name);
-    vector.set(x, y, z).applyMatrix4(obj.matrixWorld).project(camera);
-    return [(vector.x + 1) / 2, (1 - vector.y) / 2];
-  }
   return {
     render,
     pose,
-    project,
     pick: (u, v) => actor.pick(u * 2 - 1, 1 - v * 2, camera),
     renderer,
     root: actor.root,
