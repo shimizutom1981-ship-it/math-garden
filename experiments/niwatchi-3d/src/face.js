@@ -43,8 +43,12 @@ export function face(head, m, d) {
       t = x / (22 * smile);
     const inside = Math.min(topLip(t) - y, y - bottomLip(t), 22 * smile - a);
     const lip = 4.2 * bell(x / 28, (y + 48) / 11) - 3.1 * smooth(-4, 7, inside);
+    // Recess the centre of the muzzle as a broad arc across x. Keep this
+    // offset nearly constant along the mouth's vertical path so the tongue
+    // and head stay registered throughout the Close morph.
+    const recess = d.lite ? 6.45 * (1 - smooth(0, 32, a)) * smooth(-74, -52, y) * (1 - smooth(-10, 9, y)) : 0;
     return (
-      (rest ? 0 : lip) +
+      (rest ? 0 : lip - recess) +
       14 * bell(x / 48, (y + 6) / 30) +
       7.5 * muzzle(x, y) +
       3.1 * bell(x / 13, (y - 4) / 10) +
@@ -80,7 +84,7 @@ export function face(head, m, d) {
     }
     const fringe = bell((y + h * 0.82) / 15) * (1.6 * Math.sin(18 * q) + 1.3 * Math.cos(13 * q));
     return [
-      vec(x, y + fringe, z),
+      vec(x, y + fringe * (d.lite && f > 0 ? smooth(28, 56, a) : 1), z),
       tint,
       (q * 6) / (Math.PI * 2) + 0.14 * Math.sin(q * 2) * Math.sin(v * 4.5),
       (1 - v) * 2.55 + 0.21 * Math.cos(q * 2) * Math.cos(b),

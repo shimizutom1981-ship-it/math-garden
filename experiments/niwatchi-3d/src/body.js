@@ -48,7 +48,7 @@ function trunk(body, m, d) {
     surface,
     (p, u, v) => {
       if (v < 0.09 || v > 0.88 || (p.z > 62 && p.y > 176)) return;
-      return [0.28 * Math.sin(angle(u)), -1, 18 * d.tuft, 2.1, 3.7];
+      return [0.28 * Math.sin(angle(u)), -1, 18 * d.tuft, 2.1, d.lite ? 4.85 : 3.7];
     },
     d.fuzz * 0.8,
     46
@@ -129,7 +129,7 @@ function plume(body, m, d) {
     surface,
     (p, u, t) => {
       if (t > 0.96 || t < 0.07) return;
-      return [0.18 * Math.sin(angle(u) * 4 + 9 * t), 1, 24 * d.tuft, 2.25, 3.1];
+      return [0.18 * Math.sin(angle(u) * 4 + 9 * t), 1, 24 * d.tuft, 2.25, d.lite ? 4.5 : 3.1];
     },
     d.fuzz * 1.45,
     162

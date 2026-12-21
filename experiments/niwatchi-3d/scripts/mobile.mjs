@@ -39,6 +39,7 @@ for (const [clip, time] of Object.entries(times))
     cy: clip === 'Jump' ? 350 : 296,
     cx: ['Wave', 'Jump'].includes(clip) ? 30 : 60,
   };
+const profiles = [0, 67, 90, -91];
 const eyelids = [0.366, 0.4, 0.417, 0.46, 0.55];
 await session(async (page) => {
   for (const id of ids) {
@@ -66,6 +67,18 @@ await session(async (page) => {
         span: 191,
         shadow: false,
       });
+    for (const yaw of profiles) {
+      const a = (yaw * Math.PI) / 180;
+      await save('profile-' + yaw, {
+        yaw,
+        size: 524,
+        cx: -18 * Math.cos(a) - 119 * Math.sin(a),
+        cy: 360,
+        pitch: 0,
+        span: 142,
+        shadow: false,
+      });
+    }
     await page.evaluate(() => shot.dispose());
     console.log('Captured', id);
   }
@@ -150,3 +163,21 @@ for (const [i, t] of eyelids.entries()) {
   blink.text(t.toFixed(3) + ' s', x + 151, 816, 23, sub);
 }
 await blink.save('blink');
+
+await sharp(path('C-lite', 'portrait')).webp({ quality: 92 }).toFile('images/C-lite.webp');
+const mouths = new Board(1440, 920, '横顔と口元', '上段　C 高精細版　　下段　C 軽量版');
+for (const [i, angle] of profiles.entries()) {
+  const x = 35 + i * 345;
+  for (const [j, id] of ids.entries()) {
+    mouths.rect(x, 123 + j * 352, 334, 334, 18, '#e5f1ec');
+    await mouths.stamp(path(id, 'profile-' + angle), x, 123 + j * 352, 334);
+  }
+  mouths.text(
+    angle === 0 ? '正面' : (angle < 0 ? '左 ' : '右 ') + Math.abs(angle) + '°',
+    x + 167,
+    862,
+    23,
+    sub
+  );
+}
+await mouths.save('profile');

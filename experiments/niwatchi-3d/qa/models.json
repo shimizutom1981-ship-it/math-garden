@@ -208,9 +208,9 @@
     "textures": 6,
     "targets": 17,
     "sizeMetres": [
-      0.96344,
+      0.96591,
       1.17722,
-      0.85268
+      0.85558
     ],
     "minY": 0,
     "clips": [
@@ -251,7 +251,7 @@
         "seconds": 3.2
       }
     ],
-    "bytes": 1986220,
+    "bytes": 1989136,
     "validation": {
       "version": "2.0.0-dev.3.10",
       "numErrors": 0,
