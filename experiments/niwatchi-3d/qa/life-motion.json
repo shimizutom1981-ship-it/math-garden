@@ -1,0 +1,293 @@
+{
+  "sampleHz": 20,
+  "meshes": 24,
+  "vertices": 33290,
+  "cases": {
+    "idle": {
+      "frames": 242,
+      "minMarginsLTRB": [
+        0.16625,
+        0.07582,
+        0.15328,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "hello": {
+      "frames": 52,
+      "minMarginsLTRB": [
+        0.1619,
+        0.0844,
+        0.17334,
+        0.07757
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "pet": {
+      "frames": 192,
+      "minMarginsLTRB": [
+        0.10089,
+        0.07192,
+        0.15125,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "ear": {
+      "frames": 132,
+      "minMarginsLTRB": [
+        0.13122,
+        0.0927,
+        0.14978,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "tail": {
+      "frames": 92,
+      "minMarginsLTRB": [
+        0.12332,
+        0.06366,
+        0.16844,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "paw": {
+      "frames": 156,
+      "minMarginsLTRB": [
+        0.13847,
+        0.06259,
+        0.16158,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "tickle": {
+      "frames": 90,
+      "minMarginsLTRB": [
+        0.13921,
+        0.09515,
+        0.15616,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "sprout": {
+      "frames": 78,
+      "minMarginsLTRB": [
+        0.16743,
+        0.11154,
+        0.16158,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "look": {
+      "frames": 220,
+      "minMarginsLTRB": [
+        0.1528,
+        0.07069,
+        0.14915,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "wash": {
+      "frames": 292,
+      "minMarginsLTRB": [
+        0.141,
+        0.03679,
+        0.15699,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "sit": {
+      "frames": 129,
+      "minMarginsLTRB": [
+        0.18223,
+        0.08769,
+        0.15534,
+        0.06854
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "yawn": {
+      "frames": 100,
+      "minMarginsLTRB": [
+        0.16189,
+        0.14218,
+        0.15534,
+        0.06854
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "sleep": {
+      "frames": 121,
+      "minMarginsLTRB": [
+        0.08651,
+        0.12836,
+        0.12052,
+        0.06854
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "wake": {
+      "frames": 50,
+      "minMarginsLTRB": [
+        0.16044,
+        0.08209,
+        0.17374,
+        0.07757
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "come": {
+      "frames": 71,
+      "minMarginsLTRB": [
+        0.14493,
+        0.04917,
+        0.14685,
+        0.03489
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "back": {
+      "frames": 41,
+      "minMarginsLTRB": [
+        0.16694,
+        0.05164,
+        0.1366,
+        0.03477
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "chase": {
+      "frames": 322,
+      "minMarginsLTRB": [
+        0.17322,
+        0.03003,
+        0.16045,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "catch": {
+      "frames": 94,
+      "minMarginsLTRB": [
+        0.13894,
+        0.06316,
+        0.16158,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "count": {
+      "frames": 29,
+      "minMarginsLTRB": [
+        0.17679,
+        0.04505,
+        0.17667,
+        0.07757
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "try": {
+      "frames": 102,
+      "minMarginsLTRB": [
+        0.11533,
+        0.01185,
+        0.17575,
+        0.07757
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "jump": {
+      "frames": 33,
+      "minMarginsLTRB": [
+        0.16446,
+        0.09565,
+        0.16249,
+        0.06693
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 211.691
+    },
+    "bravo": {
+      "frames": 59,
+      "minMarginsLTRB": [
+        0.15729,
+        0.08635,
+        0.16249,
+        0.06693
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 211.691
+    },
+    "nearSleep": {
+      "frames": 81,
+      "minMarginsLTRB": [
+        0.08179,
+        0.11021,
+        0.11752,
+        0.02336
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "nearGaze": {
+      "frames": 161,
+      "minMarginsLTRB": [
+        0.17322,
+        0.03003,
+        0.16045,
+        0.03831
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "greetPet": {
+      "frames": 61,
+      "minMarginsLTRB": [
+        0.15171,
+        0.04917,
+        0.14685,
+        0.03489
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "glance": {
+      "frames": 161,
+      "minMarginsLTRB": [
+        0.16256,
+        0.0402,
+        0.15873,
+        0.07757
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    }
+  }
+}
