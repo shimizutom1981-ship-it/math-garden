@@ -217,6 +217,7 @@ JavaScript構文、13,000問の選択肢の整合性、5問終了、達成判定
 - 追加ソース: dist/game.js, dist/game.css。移行・付与・二重付与防止・残高不足・着脱・成長・利用者分離をテスト済み。実機の音声・描画は未確認。
 
 ## 作業記録
+- 2026-12-21 23:23 JST／ChatGPT（Codex）／通常学習の花壇・自動育成・お花ガチャ・288商品・図鑑・コーデ・部屋を統合し、移行・経済・3ブラウザ・回帰試験を実施。[確認用PR #29](https://github.com/shimizutom1981-ship-it/math-garden/pull/29)を作成（未マージ・未公開）／残り スマートフォン実機での音声・操作、子ども本人の試遊、長期利用時のコイン余剰の確認
 
 - 2026-12-21 16:13 JST／ChatGPT（Codex）／にわっち3D第3回「りんごやさん」の4コース24問、日本語音声、おみせ版GLBを制作・検証し[確認用PR #26](https://github.com/shimizutom1981-ship-it/math-garden/pull/26)を作成（未マージ・Pages配信対象外）／残り スマートフォン実機の負荷・音声と子ども本人の試遊確認
 - 2026-12-21 14:55 JST／ChatGPT（Codex）／[PR #25](https://github.com/shimizutom1981-ship-it/math-garden/pull/25)でにわっち3D第2回のふれあい、数遊び、25動作版GLBをmainに統合。実験は引き続きPages配信対象外／残り スマートフォン実機での負荷と子ども本人の試遊確認
