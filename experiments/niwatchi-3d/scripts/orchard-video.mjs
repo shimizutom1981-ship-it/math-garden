@@ -3,8 +3,7 @@ import { touchMovie } from './touch-movie.mjs';
 await touchMovie('orchard', {
   shots: ['open', 'split', 'jump'],
   gain: 0.98,
-  credit:
-    'Japanese speech synthesized and edited using HTS Voice Mei, MMDAgent Project Team, © 2009–2013 Nagoya Institute of Technology, CC BY 3.0 https://creativecommons.org/licenses/by/3.0/',
+  credit: '音声合成　VOICEVOX Nemo（女声6） https://voicevox.hiroshiba.jp/nemo/term/',
   async sequence({ page, record, center, save }) {
     const phase = async (value) => assert.equal(await page.getAttribute('#shop', 'data-phase'), value);
     const total = async (n) => assert.equal(await page.getAttribute('#basket', 'data-total'), String(n));
@@ -77,6 +76,15 @@ await touchMovie('orchard', {
       await choose(n, 2.7);
       await phase('won');
     }
+    // Keep attribution readable when the video is played away from the app.
+    await page.evaluate(() => {
+      const credit = document.createElement('div');
+      credit.textContent = '音声　VOICEVOX Nemo';
+      credit.style.cssText =
+        'position:fixed;z-index:30;top:145px;left:50%;transform:translateX(-50%);white-space:nowrap;' +
+        'border-radius:12px;color:#245a45;background:#fffaf0ed;font:bold 12px/20px sans-serif;padding:0 10px;';
+      document.body.appendChild(credit);
+    });
     await tap('#next', 3.33);
     await phase('receipt');
     assert.equal(await page.locator('#answers div').count(), 3);
