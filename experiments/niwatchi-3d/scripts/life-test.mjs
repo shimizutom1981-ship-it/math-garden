@@ -233,7 +233,8 @@ try {
     await p.keyboard.press('Escape');
     await checkCue(p, 'wake');
     await p.click('#book');
-    await p.waitForSelector('[data-model=C]');
+    await p.waitForSelector('[data-variant=C-life]');
+    assert(await p.isVisible('#extras'));
     await p.click('#meet');
     await p.waitForSelector('body[data-view="3d"]');
     await p.close();

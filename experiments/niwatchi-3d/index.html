@@ -176,11 +176,14 @@
                 <span class="tick"><i data-icon="check"></i></span>
               </button>
             </div>
-            <div class="quality" role="group" aria-label="Cの画質をえらぶ">
-              <span>C の画質</span>
+            <div class="quality" role="group" aria-label="Cの種類をえらぶ">
+              <span>C の種類</span>
               <div>
                 <button data-quality="full" aria-pressed="true" title="Cを高精細版で見る">高精細</button>
                 <button data-quality="lite" aria-pressed="false" title="Cを軽量版で見る">軽量</button>
+                <button data-quality="life" aria-pressed="false" title="Cのしぐさ版を選ぶ。全25動作">
+                  しぐさ
+                </button>
               </div>
             </div>
           </section>
@@ -242,6 +245,29 @@
               <i data-icon="paw"></i>
               しぐさ
             </h2>
+            <select id="extras" aria-label="追加のしぐさを選ぶ" hidden>
+              <option value="" disabled>＋16のしぐさ</option>
+              <optgroup label="ふれあい">
+                <option value="Pet">なでなで</option>
+                <option value="FlickR">みぎみみ</option>
+                <option value="FlickL">ひだりみみ</option>
+                <option value="WagTail">しっぽ</option>
+                <option value="HighFiveR">みぎてタッチ</option>
+                <option value="HighFiveL">ひだりてタッチ</option>
+                <option value="Tickle">こちょこちょ</option>
+                <option value="Sprout">ふたば</option>
+              </optgroup>
+              <optgroup label="くらしと あそび">
+                <option value="WashFace">かおをふく</option>
+                <option value="Sit">おすわり</option>
+                <option value="Yawn">あくび</option>
+                <option value="Nap">おひるね</option>
+                <option value="Approach">おいで</option>
+                <option value="Butterfly">ちょうちょ</option>
+                <option value="Retry">もういちど</option>
+                <option value="Bravo">やったあ！</option>
+              </optgroup>
+            </select>
             <button id="pause" aria-label="一時停止" aria-pressed="false" title="一時停止">
               <i data-icon="pause"></i>
               <span>一時停止</span>

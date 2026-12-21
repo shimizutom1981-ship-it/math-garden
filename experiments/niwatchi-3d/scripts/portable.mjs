@@ -41,6 +41,7 @@ for (const name of life
         'C-lite',
         'actions',
         'actions-C-lite',
+        'life-poses',
         'turntable-A',
         'turntable-B',
         'turntable-C',
@@ -49,7 +50,9 @@ for (const name of life
   const path = 'images/' + name + '.webp';
   files[path] = await embed(path);
 }
-for (const id of playOnly || life ? ['C-lite'] : Object.keys(JSON.parse(await readFile('qa/models.json')))) {
+for (const id of playOnly || life
+  ? ['C-lite']
+  : [...Object.keys(JSON.parse(await readFile('qa/models.json'))), 'C-life']) {
   const path = 'models/niwatchi-' + id + '.glb';
   files[path] = await embed(path);
 }

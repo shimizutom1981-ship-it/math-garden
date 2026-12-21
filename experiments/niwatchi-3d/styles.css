@@ -594,12 +594,13 @@ body:has(.theatre) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
   margin-top: 12px;
   font: 900 14px/1.4 var(--round);
 }
 .quality > span {
-  padding-left: 5px;
+  padding-left: 1px;
+  white-space: nowrap;
 }
 .quality > div {
   display: flex;
@@ -609,7 +610,8 @@ body:has(.theatre) {
   background: #eff2e7;
 }
 .quality button {
-  min-width: 80px;
+  min-width: 58px;
+  padding-inline: 5px;
   min-height: 35px;
   color: #466656;
   border-radius: 22px;
@@ -622,11 +624,11 @@ body:has(.theatre) {
 @media (max-width: 970px) {
   .quality {
     margin: 9px 0 0;
-    padding-left: 10px;
+    padding-left: 0;
   }
   .quality button {
     min-height: 39px;
-    min-width: clamp(77px, 22vw, 116px);
+    min-width: clamp(54px, 17vw, 96px);
   }
 }
 @media (min-width: 971px) {
@@ -744,6 +746,24 @@ body:has(.theatre) {
 }
 .action-head h2 {
   gap: 6px;
+}
+#extras {
+  font: 900 13px/1.3 var(--round);
+  border: 1px solid #f2c4ac;
+  color: #874022;
+  background: #fff0dc;
+  border-radius: 16px;
+  padding: 0 6px;
+  width: 124px;
+  min-height: 38px;
+  cursor: pointer;
+}
+#extras:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+.action-head:has(#extras:not([hidden])) {
+  align-items: center;
 }
 #pause {
   border-radius: 25px;
