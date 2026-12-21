@@ -4,7 +4,7 @@ function leaveQuizScreen(){document.body.classList.remove('quiz-mode');if(quizOw
 // Learning rewards are local to each learner. No paid or random items.
 const SHOP=[['flower','おはな','🌸','hat',15],['cap','ぼうし','🧢','hat',20],['crown','おうかん','👑','hat',40],['ribbon','リボン','🎀','bow',15],['star','おほしさま','⭐','badge',20],['butterfly','ちょうちょ','🦋','badge',25]].map(([id,name,emoji,slot,cost])=>({id,name,emoji,slot,cost}));
 SHOP.push(...(window.NiwatchiContent?.clothes||[]));
-function initGame(p){let g=p.game;if(!g||typeof g!=='object'||Array.isArray(g))g=p.game={};for(let k of ['coins','growth'])if(!Number.isSafeInteger(g[k])||g[k]<0)g[k]=0;if(!Array.isArray(g.owned))g.owned=[];g.owned=g.owned.filter(id=>SHOP.some(i=>i.id===id));if(!g.equipped||typeof g.equipped!=='object')g.equipped={};for(let slot of ['hat','bow','badge','hand'])if(!SHOP.some(i=>i.id===g.equipped[slot]&&i.slot===slot&&g.owned.includes(i.id)))delete g.equipped[slot];if(!g.days||typeof g.days!=='object'||Array.isArray(g.days))g.days={};return g}
+function initGame(p){let g=p.game;if(!g||typeof g!=='object'||Array.isArray(g))g=p.game={};for(let k of ['coins','growth'])if(!Number.isSafeInteger(g[k])||g[k]<0)g[k]=0;if(!Array.isArray(g.owned))g.owned=[];g.owned=g.owned.filter(id=>SHOP.some(i=>i.id===id));if(!g.equipped||typeof g.equipped!=='object')g.equipped={};for(let slot of ['hat','bow','badge','hand'])if(!SHOP.some(i=>i.id===g.equipped[slot]&&i.slot===slot&&g.owned.includes(i.id)))delete g.equipped[slot];if(!g.days||typeof g.days!=='object'||Array.isArray(g.days))g.days={};if(!g.bloom?.avatarGifts)FlowerRewards.inherit(p,AVATAR_OPTIONS);return g}
 function game(){return initGame(person())}
 function todayKey(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dailyRecord(){let g=game(),k=todayKey();if(!g.days[k]||typeof g.days[k]!=='object')g.days[k]={};return g.days[k]}
@@ -24,6 +24,13 @@ function friendState(id){
  const target=id??g.activeFriend;
  return target==='main'?g:g.friends[target];
 }
+function growFriends(){
+ friendState();
+ const g=game();
+ for(const friend of FRIENDS.slice(1)){
+  if(mainPetLevel()>=friend.at)g.friends[friend.id].growth+=FlowerSettings.growth.friendStep;
+ }
+}
 function selectedFriend(){friendState();return FRIENDS.find(f=>f.id===game().activeFriend)}
 function petLevel(){return 1+Math.floor(friendState().growth/3)}
 function selectFriend(id){if(!FRIENDS.some(f=>f.id===id&&mainPetLevel()>=f.at))return;game().activeFriend=id;friendState();save();petRoom()}
@@ -36,7 +43,11 @@ const PET_FOODS=[
 ];
 PET_FOODS.push(...(window.NiwatchiContent?.foods||[]));
 function petWish(){return '<aside class="pet-wish"><strong>🌱 にわっちから おねがい</strong><p>いっしょに おはなを そだてよう！<br>すきな ステージを 5もん やると、おはなが ひとつ さくよ。</p><div aria-label="そだてた おはな">'+ '🌷'.repeat(Math.min(12,Math.max(0,Number(person().flowers)||0)))+'</div><small>そだてた おはな：'+(Number(person().flowers)||0)+'こ · いつ あそびに きても だいじょうぶ</small></aside>'}
-function petLevelBadge(){const g=friendState(),lv=petLevel();return `<div class="pet-level-badge">${lv>=100?'🌈':'🌱'} レベル <b>${lv}</b></div><div class="pet-growth-track" role="progressbar" aria-label="つぎのレベルまでのせいちょう" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${g.growth%3}"><span style="width:${g.growth%3/3*100}%"></span></div><p>レベル ${lv+1} まで、あと ${3-g.growth%3}かい ごはんを あげよう！</p>`}
+function petLevelBadge(){
+ const pet=friendState(),main=pet===game(),lv=petLevel(),xp=FlowerRewards.status(game().bloom.xp);
+ const current=main?xp.inLevel:pet.growth%3,total=main?xp.need:3;
+ return `<b>Lv.${lv}</b><div class="pet-growth-track" role="progressbar" aria-label="つぎの レベルまで" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${current}"><span style="width:${current/total*100}%"></span></div><small>${main?current+' / '+total+' XP':'おべんきょう あと '+(total-current)+'かい'}</small>`;
+}
 
 function petCostume(equipped){
  const parts={hat:'',bow:'',badge:'',hand:'',necklace:''};
@@ -92,7 +103,7 @@ home=function(){
 const originalStart=start;
 start=function(i,auto){subject=subjectForCourse(i);let level=auto?adaptiveState().level:i;enterQuizScreen();originalStart(level,auto);session.stageStart=auto?'auto-'+subject:i;session.rewarded=false};
 const originalFinish=finish;
-finish=function(){if(!session||session.rewarded)return;session.rewarded=true;leaveQuizScreen();let g=game(),d=dailyRecord(),id=String(session.stageStart??session.i),reward=d[id]?3:10;d[id]=(Number.isSafeInteger(d[id])?d[id]:0)+1;g.coins+=reward;let keys=Object.keys(g.days).sort();for(let k of keys.slice(0,-90))delete g.days[k];save();originalFinish();let box=document.createElement('div');box.className='reward';box.innerHTML=`<strong>🪙 ${reward} コイン もらった！</strong><p>いま ${g.coins} コイン。にわっちに あいに いこう。</p><button class="sub result-secondary" onclick="petRoom()">🌱 にわっちに あう</button>`;app.querySelector('.panel').appendChild(box)};
+finish=function(){if(!session||session.rewarded)return;session.rewarded=true;leaveQuizScreen();let g=game(),d=dailyRecord(),id=String(session.stageStart??session.i),reward=d[id]?FlowerSettings.practice.repeat:FlowerSettings.practice.first;d[id]=(Number.isSafeInteger(d[id])?d[id]:0)+1;g.coins+=reward;let keys=Object.keys(g.days).sort();for(let k of keys.slice(0,-90))delete g.days[k];save();originalFinish();let box=document.createElement('div');box.className='reward';box.innerHTML=`<strong>🪙 ${reward} コイン もらった！</strong><p>いま ${g.coins} コイン。にわっちに あいに いこう。</p><button class="sub result-secondary" onclick="petRoom()">🌱 にわっちに あう</button>`;app.querySelector('.panel').appendChild(box)};
 
 
 function petCompany(){
@@ -143,7 +154,7 @@ function petRoom(message=''){
  ${lv>=100?'<div class="rainbow-title">🌈 にじいろの '+selectedFriend().name+' 🌈</div>':''}
  <p class="game-status" role="status">${esc(message)||'タッチして なでなでしてね ♥'}</p></div>
  <div class="pet-room-controls" tabindex="0" aria-label="ごはんと きせかえ"><h2>いっしょに あそぶ こ</h2>${friendPicker()}
- <button class="sub" onclick="playTogether()">💕 みんなで あそぶ</button><button class="sub" onclick="railRoom()">🚂 でんしゃで あそぶ</button><h2>ごはんを あげる</h2><div class="pet-foods">${PET_FOODS.map(f=>`<button class="sub" onclick="feedPet('${f.id}')" ${g.coins<10?'disabled':''}><span>${f.emoji}</span>${f.name}<small>10🪙 · せいちょう ＋1</small></button>`).join('')}</div>
+ <button class="sub" onclick="playTogether()">💕 みんなで あそぶ</button><button class="sub" onclick="railRoom()">🚂 でんしゃで あそぶ</button><h2>ごはんを あげる</h2><div class="pet-foods">${PET_FOODS.map(f=>`<button class="sub" onclick="feedPet('${f.id}')" ${g.coins<10?'disabled':''}><span>${f.emoji}</span>${f.name}<small>10🪙 · ふれあい</small></button>`).join('')}</div>
  <h2>きせかえやさん</h2><p class="muted">かった ものは、ずっと つかえるよ。</p><div class="wardrobe">${SHOP.map(item=>{let owned=g.owned.includes(item.id),on=friendState().equipped[item.slot]===item.id;return `<div class="shop-item"><div style="font-size:36px">${item.emoji}</div><strong>${item.name}</strong><button onclick="shopAction('${item.id}')" ${!owned&&g.coins<item.cost?'disabled':''}>${on?'はずす':owned?'つける':item.cost+'🪙で かう'}</button></div>`}).join('')}</div>
  ${roomShop()}<p class="muted">おやすみしても、ちいさく ならないよ。<br>5もん クリアして コインを あつめよう！</p></div></div></section>`;
  const controls=app.querySelector('.pet-room-controls');if(controls)controls.scrollTop=controlsScroll;
@@ -174,7 +185,7 @@ let petReactionTimer=null;
 function petReaction(motion,emoji){
  const scene=app.querySelector('.pet-room-cast > .pet-scene');if(!scene)return;
  clearTimeout(petReactionTimer);
- scene.classList.remove('pet-fed','pet-hop','pet-dance','pet-petted','pet-evolved');
+ scene.classList.remove('pet-flying','pet-fed','pet-hop','pet-dance','pet-petted','pet-evolved');
  scene.querySelector('.feed-hearts')?.remove();
  void scene.offsetWidth;scene.classList.add(motion);
  const hearts=document.createElement('span');hearts.className='feed-hearts';hearts.textContent=emoji;hearts.setAttribute('aria-hidden','true');scene.appendChild(hearts);
@@ -186,17 +197,12 @@ function petNiwatchi(){
  playTogether();petReaction('pet-petted','♥ ♥ ♥');
 }
 function feedPet(id='apple'){
- const food=PET_FOODS.find(f=>f.id===id);if(!food)return;
- let g=game(),pet=friendState(),before=petLevel(),oldMain=mainPetLevel();
- if(g.coins<10||pet.growth>=Number.MAX_SAFE_INTEGER)return;
- g.coins-=10;pet.growth++;
- friendState();save();const levelUp=petLevel()>before;
- const unlocked=ForestArt.unlock(oldMain,mainPetLevel());
- const evolved=before<100&&petLevel()>=100;
- petRoom(unlocked||(evolved?'🌈 おめでとう！ レベル100！':food.emoji+' '+food.reaction+(levelUp?' ✨ レベルアップ！':' せいちょうしたよ！')));
- const joined=FRIENDS.find(f=>f.id!=='main'&&oldMain<f.at&&mainPetLevel()>=f.at);
- if(joined){const status=app.querySelector('.game-status');if(status)status.textContent+=' '+joined.icon+joined.name+'が きたよ！'}
- playFeedSound(levelUp);petReaction(evolved?'pet-evolved':food.motion,evolved?'🌈 ✨ 🌈':levelUp?'✨ 🌸 ✨':'♥ '+food.emoji+' ♥');
+ const food=PET_FOODS.find(f=>f.id===id),g=game();
+ if(!food||g.coins<10)return;
+ g.coins-=10;
+ if(!save()){g.coins+=10;return}
+ petRoom(food.emoji+' '+food.reaction);
+ playFeedSound(false);petReaction(food.motion,'♥ '+food.emoji+' ♥');
 }
 const feedingStyle=document.createElement('style');
 feedingStyle.textContent=`
@@ -358,7 +364,7 @@ function englishAdvance(){if(!englishSession?.done)return;englishSession.n++;eng
 function englishFinish(){
  const e=englishSession;if(!e||e.rewarded)return;e.rewarded=true;
  // Hidden per-skill practice state is updated on first attempts.
- const g=game(),d=dailyRecord(),reward=d['auto-en']?3:10;
+ const g=game(),d=dailyRecord(),reward=d['auto-en']?FlowerSettings.practice.repeat:FlowerSettings.practice.first;
  d['auto-en']=(Number.isSafeInteger(d['auto-en'])?d['auto-en']:0)+1;g.coins+=reward;person().flowers++;save();
  leaveQuizScreen();view='result';
  app.innerHTML=`<section class="panel center result-panel"><div class="big">🌷</div><h1>えいごで あそべたね！</h1><p>おはなが ひとつ さいたよ。</p><div class="reward"><strong>🪙 ${reward} コイン もらった！</strong></div><div class="actions"><button class="sub result-secondary" onclick="petRoom()">🌱 にわっちに あう</button><button class="sub result-secondary" onclick="home()">にわに もどる</button></div></section>`;
@@ -374,7 +380,7 @@ const AVATAR_OPTIONS={
  accessory:[['railcap','せいぼう',5],['railbag','えきいんバッグ',1],['none','なし',1],['ribbon','リボン',5],['flower','おはなかざり',10],['crown','おうかん',25],['sparkle','きらきら',100],['bowblue','あおい リボン',1],['cat','ねこみみ',5],['bunny','うさみみ',10],['hat','むぎわら',15],['magic','まほうの ぼうし',30],['moon','おつきさま',50],['gem','ほうせき',75]]
 };
 
-// Wardrobe rewards use the existing growth level and never spend coins.
+// Keep original availability levels for the one-time free wardrobe migration.
 const AVATAR_EXTRA_OUTFITS=[
  ['sprout','わかば',1,'#9acb81','🌱','collar'],
  ['sunny','おひさま',2,'#f3c85e','☀','stripe'],
@@ -594,17 +600,13 @@ function avatarOptionIcon(key, id, a = avatarState()) {
  }
  return `<svg class="avatar-option-icon" viewBox="${frame}" aria-hidden="true" focusable="false">${art}</svg>`;
 }
-function avatarNextUnlock(a){
- const level=mainPetLevel(),all=['outfit','accessory'].flatMap(key=>AVATAR_OPTIONS[key].map(([id,name,at=1])=>({key,id,name,at})));
- const next=Math.min(...all.filter(o=>o.at>level).map(o=>o.at)),items=all.filter(o=>o.at===next),count=all.filter(o=>o.at<=level&&o.id!=='none').length;
- if(!items.length)return '<p class="avatar-unlocks">すべての きせかえが つかえるよ！</p>';
- return `<details class="avatar-unlocks"><summary>つぎは <b>Lv.${next}</b> で きせかえが ${items.length}こ ふえるよ</summary><p>いま つかえる きせかえは ${count}こ。コインは つかわないよ。</p><div class="avatar-next-items">${items.map(o=>'<span>'+avatarOptionIcon(o.key,o.id,a)+esc(o.name)+'</span>').join('')}</div></details>`;
+function avatarNextUnlock(){
+ return '<p class="avatar-unlocks">すべての きせかえが つかえるよ！</p>';
 }
 
 function avatarState(p=person()){
  if(!p.avatar||typeof p.avatar!=='object'||Array.isArray(p.avatar))p.avatar={};
- const avatarLevel=1+Math.floor((Number.isSafeInteger(p.game?.growth)&&p.game.growth>=0?p.game.growth:0)/3);
- for(const [k,opts] of Object.entries(AVATAR_OPTIONS))if(!opts.some(o=>o[0]===p.avatar[k]&&(o[2]||1)<=avatarLevel))p.avatar[k]=k==='outfit'?'everyday':k==='accessory'?'none':opts[0][0];
+ for(const [k,opts] of Object.entries(AVATAR_OPTIONS))if(!opts.some(o=>o[0]===p.avatar[k]))p.avatar[k]=k==='outfit'?'everyday':k==='accessory'?'none':opts[0][0];
  return p.avatar;
 }
 const AVATAR_HAIR_COLORS={brown:'#735141',black:'#45414b',gold:'#d4a75b',pink:'#c78399',blue:'#6687a6',purple:'#9981aa',silver:'#a7a9b4',red:'#a96651'};
@@ -638,7 +640,7 @@ function wardrobeOptions(key){
 }
 function setAvatar(key,id){
  if(!Object.hasOwn(AVATAR_GROUPS,key))return;
- const option=wardrobeOptions(key).find(o=>o[0]===id);if(!option||mainPetLevel()<(option[2]||1))return;
+ const option=wardrobeOptions(key).find(o=>o[0]===id);if(!option||key==='form'&&mainPetLevel()<(option[2]||1))return;
  const a=avatarState();
  if(key==='outfit')delete a.pair;
  if(key==='accessory'){
@@ -671,7 +673,7 @@ function avatarRoom(message='',key='pair'){
    key==='outfit'&&ForestArt.choice(a,'pair',level)!=='none'?'':a[key];
  const hint=ForestArt.hint(a,key,level);
  const choices=[...wardrobeOptions(key)].sort((first,second)=>(first[2]||1)-(second[2]||1)).map(([id,name,at=1])=>{
-  const locked=at>level;
+  const locked=key==='form'&&at>level;
   return `<button class="sub" data-avatar-item="${id}" aria-pressed="${selected===id}" onclick="setAvatar('${key}','${id}')" ${locked?'disabled':''}>
    ${avatarOptionIcon(key,id,a)}<span>${esc(name)}</span>${locked?'<small>🔒 Lv.'+at+'</small>':''}</button>`;
  }).join('');
@@ -744,9 +746,9 @@ answer=function(i,el){const was=session?.done;duoAnswer(i,el);if(!was&&session?.
 const duoEnglishAnswer=englishAnswer;
 englishAnswer=function(i,el){const was=englishSession?.done;duoEnglishAnswer(i,el);if(!was&&englishSession?.done){celebrateAnswer('#englishFeedback');scheduleAutoNext(true)}};
 const storyFinish=finish;
-finish=function(){const eligible=session&&!session.rewarded;storyFinish();if(eligible)storyReward()};
+finish=function(){if(!session||session.n<5)return;const eligible=!session.rewarded;storyFinish();if(eligible)storyReward()};
 const storyEnglishFinish=englishFinish;
-englishFinish=function(){const eligible=englishSession&&!englishSession.rewarded;storyEnglishFinish();if(eligible)storyReward()};
+englishFinish=function(){if(!englishSession||englishSession.n<5)return;const eligible=!englishSession.rewarded;storyEnglishFinish();if(eligible)storyReward()};
 const storyStyle=document.createElement('style');
 storyStyle.textContent='.garden-duo{display:flex;align-items:center;justify-content:center;gap:14px;pointer-events:none}.garden-duo>.avatar-art{width:100px;margin:0}.garden-duo>.pet-scene{width:160px;min-height:180px;height:180px;margin:0;background:transparent;overflow:visible}.garden-duo .pet-body{scale:.7}.garden-duo .pet-badge{font-size:22px}.duo-heart{font-size:30px}.garden-story{background:#fff5df;border:2px solid #eddbb0;border-radius:20px;padding:18px;margin:16px 0}.garden-story p{font-size:19px;line-height:1.9}.garden-story h2{font-size:22px}.story-reward details{margin:18px 0}.story-reward summary{cursor:pointer;padding:14px;min-height:48px}.answer-duo{position:fixed;left:50%;top:45%;translate:-50% -50%;width:max-content;max-width:90vw;z-index:60;pointer-events:none;background:#fffaf0ee;border-radius:18px;animation:duo-cheer .7s ease-in-out 2}.answer-duo .garden-duo{gap:0;height:74px;padding:5px}.answer-duo .avatar-art{width:42px}.answer-duo .pet-scene{width:66px;min-height:65px;height:65px;overflow:hidden}.answer-duo .pet-body{scale:.3}.answer-duo .duo-heart{font-size:18px}.answer-duo .pet-badge{display:none}@keyframes duo-cheer{50%{transform:translateY(6px) rotate(3deg)}}@media(prefers-reduced-motion:reduce){.answer-duo{animation:none}}';
 document.head.appendChild(storyStyle);

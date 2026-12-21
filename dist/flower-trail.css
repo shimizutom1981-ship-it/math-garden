@@ -1,0 +1,115 @@
+/* A short horizontal path stays clear of the answer controls on phones. */
+.ft-trail{max-width:534px;margin:9px auto 12px;padding:12px 15px;border:1px solid #d4e2c5;border-radius:20px;
+ background:linear-gradient(168deg,#f6fbe9,#eef8ed 75%,#fcf8df);color:#28543c;font-size:14px;line-height:1.35;font-weight:700}
+.ft-name,.ft-prizes,.ft-beds,.ft-bed,.ft-stat,.ft-mult,.ft-gain{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ft-name span{font-size:.91em;color:#52624a}
+.ft-beds{padding:4px 0 6px;gap:3px}
+.ft-bed{flex:1;justify-content:center;min-width:0;gap:3px;color:#59725e}
+.ft-bed>span{min-width:0}
+.ft-bed>svg{width:23px;flex:none}
+.ft-now{color:#176642}
+.ft-done svg{animation:ft-open .45s}
+.ft-path{position:relative;margin:4px 13px 8px}
+.ft-gauge{display:block;position:relative;background:#d5e1ca;border-radius:10px;overflow:hidden;height:8px;min-width:22px}
+.ft-gauge i{display:block;height:100%;background:#48965e;border-radius:inherit}
+.ft-mini{height:4px;margin-top:2px}
+.ft-total{height:7px;background:#e2d6b9}
+.ft-total i{background:#8eb659}
+.ft-walker{width:34px;position:absolute;top:46%;transform:translate(-50%,-64%);pointer-events:none;animation:ft-steps .62s ease-out}
+.ft-walker .fg-pet.pet-scene{width:100%;min-height:0;height:auto;aspect-ratio:1;margin:0;filter:drop-shadow(0 1px 1px #855e3e42)}
+.ft-stat{flex:1;justify-content:center;gap:4px}
+.ft-stat:last-child{flex:.74}
+.ft-stat svg,.ft-mult svg,.ft-gain svg{width:21px;height:18px;flex:none}
+.ft-prizes{font-size:.93em;gap:11px;white-space:nowrap}
+.ft-mult{gap:1px;color:#905217}
+.ft-stat .ft-gauge{flex:auto;max-width:75px}
+.ft-xp i{background:#32968c}
+.ft-ticket i{background:#e49b40}
+.ft-gain{width:fit-content;justify-content:center;flex-wrap:wrap;margin:5px auto 0;color:#785121;border-radius:18px;padding:5px 14px;background:#fff0cb;font-weight:750;font-size:15px;animation:ft-open .35s}
+.ft-gain b{color:#286348}
+.ft-end,.ft-between{margin:10px auto}
+.ft-quiz{margin:5px auto;padding:6px 12px;border-radius:15px}
+.ft-quiz+.mb-lesson{margin-top:6px}
+.ft-quiz .ft-bed>svg{width:17px}
+.ft-quiz .ft-path{margin:1px 12px 5px}
+.ft-quiz .ft-walker{width:27px}
+.ft-quiz .ft-beds{padding:1px 0 4px}
+.ft-quiz .ft-total{height:4px}
+.ft-decide{display:grid;gap:10px;margin:16px auto;max-width:370px}
+.ft-decide button{width:100%;padding-inline:8px}
+.ft-praise{color:#235d46;font-weight:750;line-height:1.6;font-size:clamp(15px,4vw,20px);margin:10px 0}
+.ft-record{padding:12px 16px;margin:10px auto;border-radius:17px;background:#f3f7eb}
+.ft-record h3,.ft-record p{margin:5px 0}
+.ft-record summary{list-style:revert}
+.pet-flying .pet-body{animation:ft-fly 1.65s ease-in-out}
+.rw-land.ft-spring::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at bottom left,#fffbc56b,transparent 55%),radial-gradient(ellipse at 92% 75%,#ffb5c269,transparent 34%)}
+@keyframes ft-fly{30%{transform:translate(8%,-18%) rotate(10deg)}67%{transform:translate(-8%,-23%) rotate(-10deg)}}
+@keyframes ft-steps{0%{left:var(--from)}32%,75%{translate:0 -4px}60%{translate:0 0}}
+@keyframes ft-open{from{opacity:.4;transform:scale(.75)}}
+@media(max-width:540px),(max-height:570px){
+ .ft-trail{font-size:13px;padding:8px 9px}
+ .ft-quiz{padding:5px 9px;font-size:12px}
+ .ft-bed>svg{width:17px}
+ .ft-quiz .ft-bed>svg{width:14px}
+ .ft-prizes{font-size:12px;gap:6px}
+ .ft-stat{gap:3px}
+ .ft-quiz .ft-name{font-size:12px}
+ .ft-quiz .ft-gauge:not(.ft-mini){height:5px}
+ .ft-quiz .ft-stat svg,.ft-quiz .ft-mult svg{height:15px}
+ .ft-quiz .ft-walker{width:24px}
+ .ft-quiz .ft-path{margin:2px 9px 3px}
+ .ft-name{gap:2px}
+ .ft-quiz+.mb-lesson{padding-top:8px}
+ .ft-gain{font-size:13px}
+}
+@media(max-width:365px){
+ .ft-trail{font-size:12px;padding-inline:6px}
+ .ft-bed{gap:1px}
+ .ft-prizes,.ft-quiz .ft-name{font-size:11px}
+ .ft-quiz .ft-bed>svg{width:12px}
+ .ft-stat svg,.ft-mult svg{width:16px}
+ .ft-gauge{min-width:12px}
+ .ft-stat{gap:2px}
+}
+@media(prefers-reduced-motion:reduce){
+ .ft-gain,.ft-done svg,.ft-walker,.pet-flying .pet-body{animation:none}
+}
+
+.ft-garden{position:absolute;inset:0;pointer-events:none}
+.ft-garden svg{position:absolute;width:5%;max-width:30px}
+
+@media(max-height:700px) and (orientation:portrait){
+ .mb-page:has(>.ft-quiz){display:grid;grid-template-columns:68px minmax(0,1fr);column-gap:4px;align-items:center}
+ .mb-page:has(>.ft-quiz)>:not(.mb-top,.ft-quiz){grid-column:1/-1;min-width:0}
+ .mb-page:has(>.ft-quiz)>.mb-lesson{width:100%}
+ .mb-top:has(+.ft-quiz){display:grid;gap:1px;justify-content:stretch;font-size:12px}
+ .mb-top:has(+.ft-quiz) button{font-size:14px;padding:4px 2px}
+ .ft-session{display:none}
+ .ft-quiz{width:100%;margin:0;padding:3px 5px;font-size:11px}
+ .ft-quiz .ft-name{font-size:11px}
+ .ft-quiz .ft-bed{gap:1px}
+ .ft-quiz .ft-bed>svg{width:12px}
+ .ft-quiz .ft-walker{width:21px}
+ .ft-quiz .ft-prizes{gap:4px;font-size:11px}
+ .ft-quiz+.mb-lesson .ft-gain{margin-top:0;padding:1px 10px}
+ .ft-quiz+.mb-lesson:has(.mb-solution) .mb-visual{min-height:52px}
+ .ft-quiz+.mb-lesson .mb-feedback{margin-block:5px}
+}
+@media(max-width:480px){
+ .mb-end .mb-celebrate{float:left;padding:0;margin:0}
+ .mb-end .mb-celebrate .mb-teacher,.mb-end .mb-celebrate .mb-medal{width:48px}
+ .mb-end .mb-celebrate .mb-medal{width:33px}
+ .mb-end .mb-celebrate+h1{font-size:18px;min-height:46px;margin:0;display:flex;align-items:center;justify-content:center}
+ .mb-end .ft-praise{clear:both;margin:4px auto 8px}
+ .mb-end .ft-end{margin:5px auto}
+ .mb-end .mb-gift{margin:6px auto;gap:2px 8px;font-size:14px}
+ .mb-end .ft-decide{margin-block:8px;gap:9px}
+ .mb-end .ft-decide button{min-height:46px;padding:9px}
+ .mb-between i.mb-medal{width:64px}
+}
+
+@media(max-width:355px){
+ .mb-end .mb-celebrate .mb-medal{width:24px}
+ .mb-end .mb-celebrate .mb-teacher{width:37px}
+ .mb-end .mb-celebrate+h1{font-size:16px;min-height:38px}
+}

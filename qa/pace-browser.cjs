@@ -80,6 +80,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     // Simulate a genuine gap with a previous successful item.
     await p.evaluate(()=>{
       const b=person().learningPath=LearningPath.create(),day=LearningPath.day(todayKey());
+      delete game().bloom.run; // The artificial new book replaces the previous unfinished visit, too.
       b.week.push({day:day-8,id:'count',i:2,ok:true});save();home();
     });
     assert.match(await p.locator('.mb-entry').innerText(),/おかえり/);
@@ -102,7 +103,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       }
       Date.now=real;
     });
-    assert.equal((await get()).visits,1);assert.equal(await p.evaluate(()=>game().coins),initial+8);
+    assert.equal((await get()).visits,1);assert.equal(await p.evaluate(()=>game().coins),initial+100);
     await shot('extended');const atEnd=await state();
     await choose('long');await shot('six');assert.equal((await get()).pace.run.deck.length,6);
     await complete();assert.equal(await state(),atEnd);

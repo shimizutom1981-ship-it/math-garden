@@ -85,7 +85,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       }
       return [person().stats,person().tileCycle,game().coins,person().flowers];
     });
-    const prior=JSON.parse(base);assert.deepEqual(once.slice(0,2),prior.slice(0,2));assert.equal(once[2],prior[2]+8);assert.equal(once[3],prior[3]+1);
+    const prior=JSON.parse(base);assert.deepEqual(once.slice(0,2),prior.slice(0,2));assert.equal(once[2],prior[2]+100);assert.equal(once[3],prior[3]+1);
     await shot('firstFlower');
     assert.match(await p.locator('h1').innerText(),/ひまわり/);
     assert.doesNotMatch(await p.locator('.mb-end').innerText(),/こたえは/);
@@ -97,6 +97,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await tap('.rw-top [data-rw="home"]');
     await p.reload();await pick(0);assert.equal(await p.evaluate(()=>game().coins),once[2]);assert.equal((await get()).lessons,2);
     await p.evaluate(()=>showWelcome());await pick(1);await act('start');assert.deepEqual(await get(),other);
+    // Advance the curricular date only. All 20 visits earn the same real JST day's 1x, 2x, then 3x.
     const stats=await p.evaluate(()=>{
       let n=0,over=[],ss=new Set();
       const tap=name=>document.querySelector('[data-month="'+name+'"]').click();
@@ -119,7 +120,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     });
     console.log('Advanced path',stats,errors);
     assert.equal(stats[0],50);assert.ok(stats[1]>=200&&stats[1]<=240);
-    assert.equal(stats[2],160);assert.ok(stats[3]>=14);assert.deepEqual(stats[4],[]);
+    assert.equal(stats[2],5700);assert.ok(stats[3]>=14);assert.deepEqual(stats[4],[]);
     assert.equal(await p.locator('.unit-nudge').count(),1);
     await shot('finished');
     assert.equal(await p.locator('.mb-bouquet svg').count(),20);
@@ -140,7 +141,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         document.querySelector('[data-i="'+t.choices.indexOf(t.answer)+'"]').click();
       }
     });
-    assert.equal((await get()).visits,21);assert.equal(await p.evaluate(()=>game().coins),168);
+    assert.equal((await get()).visits,21);assert.equal(await p.evaluate(()=>game().coins),6000);
     await act('home');await tap('.mb-tools summary');await tap('#listeningMode');assert.equal(await p.evaluate(()=>data.noListening),false);
     // Test a fresh advanced lesson with speech intercepted locally.
     await p.evaluate(()=>{
@@ -170,6 +171,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await act('next');assert.equal((await get()).current.phase,'ask');
     await act('home');
     await p.evaluate(()=>{
+      delete game().bloom.run; // Replace the synthetic visit and its ledger together.
       person().learningPath=LearningPath.create({m:0,j:0,e:0});
       save();home();
     });
@@ -265,6 +267,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     const example=async(id,index,mute=false)=>{
       await p.evaluate(({id,index,mute})=>{
         setNoListening(mute);data.sound=true;
+        delete game().bloom.run; // Each worked example has a fresh synthetic book.
         const M=LearningPath,{k,g}=M.byId[id],b=person().learningPath=M.create({[k]:g,mode:'five'});
         b.visits=k==='g'?3:k==='j'?0:1;
         b.session=M.schedule(b.visits,true);b.slot=b.session.indexOf(k);

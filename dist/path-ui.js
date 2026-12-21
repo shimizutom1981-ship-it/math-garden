@@ -4,6 +4,7 @@
   if (typeof learningCycle!=='function'||typeof LearningPath==='undefined')return;
   const M=LearningPath,T=PathTopics,G=GardenTutor,A=RainbowArt;
   const ico={m:A.seed,j:A.book,e:A.sun,s:A.flower(0),g:A.shop};
+  const D=FlowerTrail,L=FlowerRewards;
   const names={m:'算数',j:'国語',e:'英語',s:'理科',g:'社会'};
   const bands=['入門（就学前）','小1','小2','小3','小4','小5','小6'];
   const voiceOn=()=>data.sound&&!data.noListening&&'speechSynthesis' in window;
@@ -35,14 +36,22 @@
   }
   function control(b){
     const p=M.progress(b),action=b.current||p.slot?'つづきから':'きょうの がくしゅう';
-    const choice=pace.entry(b);
+    const choice=pace.entry(b),f=game().bloom;
+    const mult=L.multiplier(f.run?.visit===b.visits?f.run.round:L.nextRound(f,L.jst()));
+    const path=D.bar(b)+(window.FlowerShop?.home()||'');
     if(choice.auto)return '<div class="mb-entry">'+button('pace-auto','<span>'+A.seed+'</span><strong>'+choice.label+'</strong><span>→</span>')+
-      '<div class="mb-promise">'+choice.promise+'</div></div>'+choice.menu;
+      '<div class="mb-promise">'+choice.promise+'</div></div>'+choice.menu+path+
+      button('start','いつもの レッスンへ','mb-soft');
     return '<div class="mb-entry">'+button('start','<span>'+A.book+'</span><strong>'+action+'</strong><span>→</span>')+
-      '<div class="mb-promise">'+nextBud(p.visit)+'<span>'+blossom(p.visit)+'を さかせよう！</span><b>🪙 ＋8</b></div>'+
-      (p.visit?'<div class="path-total">いままでに そだてた おはな　'+p.visit+'ほん</div>':'')+'</div>'+choice.menu;
+      '<div class="mb-promise">'+nextBud(p.visit)+'<span>'+blossom(p.visit)+'を さかせよう！</span><b>🪙 ＋'+FlowerSettings.lesson.coins*mult+'</b></div>'+
+      (p.visit?'<div class="path-total">いままでに そだてた おはな　'+p.visit+'ほん</div>':'')+'</div>'+path+choice.menu;
   }
   // Keep the existing garden actions, keyboard controls and reward handlers intact.
+  let homeDate,midnightTimer;
+  function syncHomeDate(){
+    if(view==='home'&&homeDate!==L.jst()&&!document.hidden)home();
+  }
+  document.addEventListener?.('visibilitychange',syncHomeDate);
   const hostHome=home;
   home=function(){
     studio.stop();
@@ -54,7 +63,12 @@
     const scene=app.querySelector('.rw-home');
     if(!scene?.querySelector('.rw-land')?.after)return;
     const b=validBook()||M.create(M.defaults(person()));
+    homeDate=L.jst();
+    clearTimeout(midnightTimer);
+    midnightTimer=setTimeout(syncHomeDate,Date.parse(homeDate+'T00:00:00+09:00')+86400020-Date.now());
     const land=scene.querySelector('.rw-land');
+    if(mainPetLevel()>=6)land.insertAdjacentHTML('beforeend',D.garden(mainPetLevel()));
+    if(mainPetLevel()>=10)land.classList.add('ft-spring');
     const more=document.createElement('details');
     more.className='mb-more';
     more.innerHTML='<summary>'+(learningCycle().pending?'ごほうびの タイル ・ ':'')+'にわで あそぶ ・ いつもの れんしゅう</summary>';
@@ -195,16 +209,16 @@
           'data-i="'+i+'" '+(right||miss||ruledOut?'disabled':''));
       }).join('')+'</div>';
   }
-  function showLesson(){
+  function showLesson(receipt){
     const b=book(),c=b.current,p=M.progress(b),id=c.q?.id||c.id;
     const lesson=T[id],preview=c.phase==='guide'||c.phase==='reveal';
     const section=c.support&&(preview||id===c.bridge)?'にわっちと いっしょに':preview?'にわっちの おてほん':c.q.review?'おもいだそう':G.isNew(id,c.q.index)?'べつの もんだいに ちょうせん':c.mixed?'おさらい':'やってみよう';
-    let html='<div class="mb-top">'+back()+'<span>'+(p.visit+1)+'かいめ ・ '+(p.slot+1)+' / '+p.subjects.length+' レッスン</span></div>'+
+    let html='<div class="mb-top">'+back()+'<span>'+(p.visit+1)+'かいめ<span class="ft-session"> ・ '+(p.slot+1)+' / '+p.subjects.length+' レッスン</span></span></div>'+D.bar(b,'quiz',receipt)+
       '<article class="mb-lesson"><div class="mb-meta"><i>'+ico[c.kind]+'</i><span>'+M.labels[c.kind]+'　'+lesson.title+'</span></div>';
     let actions='',feedback='';
     say='';voice='';
     const audio=voiceOn()?button('listen','🔊 きく','mb-soft'):'';
-    html+='<div class="mb-section">'+(preview?'<div class="mb-teacher">'+petArt(FRIENDS[0],false)+'</div>':'')+section+'</div>';
+    html+=receipt?D.gain(receipt):'<div class="mb-section">'+(preview?'<div class="mb-teacher">'+petArt(FRIENDS[0],false)+'</div>':'')+section+'</div>';
     if(preview){
       const reveal=c.phase==='reveal',guide=c.tutor?G.guide(id):lesson.guide;
       const picture=guide.touch?counting(guide,c,reveal):guide.art;
@@ -294,12 +308,14 @@
       openPage(back()+title('きろくを たしかめよう')+'<p>学習記録を読み込めません。記録は上書きしていません。おうちの方へお知らせください。</p>');return;
     }
     person().learningPath=b;
-    M.start(b,todayKey());save();showLesson();
+    M.start(b,todayKey());L.begin(game(),b.visits);save();showLesson();
   }
   function reward(result) {
     if(!result.end)return;
     const w=person().rainbow=RainbowWorld.read(person().rainbow);
-    game().coins+=8;person().flowers=Number(person().flowers||0)+1;
+    person().flowers=Number(person().flowers||0)+1;
+    // Friends can also grow for free. Snacks and cooking are just play.
+    growFriends();
     RainbowWorld.grow(w,(result.visit-1)%4);
   }
   function familyCard(b){
@@ -380,7 +396,7 @@
     app.querySelector('#unit-count').textContent=unitCount();
   });
   function finishStep(result,task,q){
-    const b=book(),v=result.visit;
+    const b=book(),v=result.visit,receipt=result.receipt;
     const review=task.applied||q.help||task.solution?
       '<details class="tutor-review"'+(q.help||task.applied||task.solution?' open':'')+'><summary>さいごの もんだい　✓ '+esc(GardenAnswers.label(task.answer))+'</summary>'+
       '<p>'+esc(task.text)+'</p><div class="mb-visual">'+task.art+'</div><p>'+esc(G.reason(q.id,task,q.index))+'</p>'+
@@ -390,7 +406,7 @@
       openPage('<article class="mb-lesson mb-between"><i class="mb-medal">'+(p.slot===1?A.water:A.sun)+'</i>'+
         title(p.slot===1?'おみずを あげたよ！':'おひさまが でたよ！')+
         '<p>あと '+(p.subjects.length-p.slot)+'つで '+blossom(v-1)+'が さくよ</p>'+
-        review+button('start','つぎは '+M.labels[l.kind]+' →')+pace.after(b,result)+growth.gained(b,result.grown)+'</article>'+back());
+        D.bar(b,'between',receipt)+D.gain(receipt)+review+button('start','つぎは '+M.labels[l.kind]+' →')+pace.after(b,result)+growth.gained(b,result.grown)+'</article>'+back());
       if(voiceOn())speak('あと '+(p.subjects.length-p.slot)+'つ。つぎは '+M.labels[l.kind]+'！');
       return;
     }
@@ -401,9 +417,10 @@
     openPage('<article class="mb-lesson mb-end">'+hero+
       title(result.milestone?v+'かい できたよ！':line)+
       (result.milestone?'<p class="path-bunch">'+line+' <span>はなたば '+v/20+'こめ！</span></p>'+bouquet(20):'')+
-      '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋8</span></p>'+
-      review+(result.extra?pace.after(b,result):'')+button('home','さいた はなを みにいく →',result.extra?'mb-soft':'mb-main')+next+goal(b)+growth.examInvite(b)+growth.gained(b,result.grown)+
-      '<div class="mb-actions">'+button('start','もう 1かい すすむ','mb-soft')+'</div>'+(result.extra?'':pace.after(b,result))+familyCard(b)+'</article>');
+      '<p class="ft-praise">'+D.message(receipt)+'</p>'+D.bar(b,'end',receipt)+
+      '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋'+receipt.coins+'</span><span>＋'+receipt.xp+' XP</span></p>'+
+      (receipt.level?'<b>にわっちが Lv.'+receipt.level+' に なったよ！</b>':'')+
+      D.endButtons(button)+review+next+goal(b)+growth.examInvite(b)+growth.gained(b,result.grown)+pace.after(b,result)+familyCard(b)+'</article>');
     const family=currentRoot?.querySelector('.unit-nudge div')?.textContent;
     if(voiceOn())speak((result.milestone?v+'かい できたよ！ ':'')+line+' にわで みてみよう！'+
       (family?' おうちのひとと やってみる？ '+family+' おやすみでも いいよ。':''));
@@ -507,6 +524,7 @@
     const value=a==='check'?currentRoot.querySelector('#path-answer').value.trim():Number(el.dataset.i);
     if(value==='')return currentRoot.querySelector('#path-answer').focus();
     const ms=timer.read(c.q);
+    const snapshot=JSON.stringify(person()),progress=M.progress(b);
     const success=M.answer(b,value,date,ms>=450,ms);
     if(!success){
       c.q.retryUntil=clock()+800;
@@ -515,10 +533,22 @@
     const q=c.q;
     const result=success&&M.conclude(b,date);
     if(result?.end)result.extra=P.finishVisit(b,date);
-    if(result)reward(result);
-    save();
+    let receipt;
+    if(success){
+      L.begin(game(),progress.visit);
+      receipt=L.settle(game(),{...progress,c,done:!!result});
+      if(result){result.receipt=receipt;reward(result)}
+    }
+    // One localStorage write commits the answer, flower, XP, coins and ticket.
+    // A failed write must not leave a spendable balance in this tab.
+    if((success&&!receipt)||!save()){
+      data.profiles[data.current]=JSON.parse(snapshot);
+      showLesson();
+      currentRoot.insertAdjacentHTML('afterbegin','<p role="alert">ほぞん できなかったよ。おうちの ひとと たしかめてね。</p>');
+      return;
+    }
     if(result)return finishStep(result,task,q);
-    showLesson();
+    showLesson(receipt);
     // The same button remains available to proceed manually. Ignore stale callbacks.
     if(success&&!task.applied&&(!q.help||task.touch)){
       const token=renderNumber;
@@ -570,7 +600,7 @@
       opt('auto','算数か国語が小3から自動で開始',b.mode)+opt('five','今から含める',b.mode)+opt('three','お休みする',b.mode)+'</select></label>'+
       button('settings','この設定を保存')+
       '<p>月20回ほどで約1か月分を想定しています。実際の進みは理解度で変わります。学年は収録教材の目安で、学校の全範囲や学力を認定するものではありません。従来の5問練習の設定とは別です。</p></details>'+
-      '<p id="mb-status" role="status"></p>'+GardenFilePanel.html()+growth.panel(b)+
+      '<p id="mb-status" role="status"></p>'+D.parentsPanel(game())+GardenFilePanel.html()+growth.panel(b)+
       '<details><summary>テーマごとの確認状況</summary>'+
       '<p>7日間のレポートは、各テーマで直近5問までの解き方を参考にします。解き直しが続いた場合や未解決の手がかりがあれば「要復習」。直近3問以上で自力正解が8割以上、または後日の復習に正解し、最後の問題も自力で解ければ「順調」。庭で花が咲き、後日の自力正解が3段階以上進んで、直近の問題がすべて自力正解なら「定着の兆し」です。それ以外は「練習中」とします。</p>'+
       '<p>バーには練習中の進み具合も含みます。同じテーマの判定は完了日ごとに1回。収録テーマをすべて確認した学年に戻した場合も、別の日に復習してから次へ進みます。計算、かな・漢字の読み、英単語のつづりなどは、慣れると少しずつ自分で入力します。これらのテーマは別々の日に2回以上、自力で入力できてから確認済みにします。英語のお手本を写した解答は練習として記録します。ヒント・選び直し・表示から0.45秒未満の回答は自力正解に数えません。習った内容は1・3・7・30・90日後を目安に復習します。</p>'+

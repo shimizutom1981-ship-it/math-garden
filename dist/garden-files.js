@@ -23,7 +23,7 @@
       if(original==null){missing=true;return}
       const value=JSON.parse(original,safeProperty);
       if(!value||value.version!==1||!Array.isArray(value.profiles)||!value.profiles.length||
-        !value.profiles.every(p=>obj(p)&&typeof p.name==='string'&&obj(p.stats)))throw Error();
+        !value.profiles.every(p=>obj(p)&&typeof p.name==='string'&&obj(p.stats)&&FlowerRewards.valid(p.game)))throw Error();
       return value;
     }catch{
       blocked=true;
@@ -144,6 +144,7 @@
         if(!/^\d+$/.test(k)||+k>=TOPICS.length||!obj(s)||
            !['ok','total','streak'].every(x=>Number.isSafeInteger(s[x])&&s[x]>=0)||s.ok>s.total||typeof s.mastered!=='boolean')throw Error();
       }
+      if(!FlowerRewards.valid(p.game))throw Error();
       if(p.studio!=null&&!root.GardenStudio.valid(p.studio))throw Error();
       if(p.learningPath){
         const b=p.learningPath;
@@ -235,6 +236,7 @@
     }else if(!confirm('自動の控えが使えません。今の記録を別に保存しましたか？'))return false;
     if(data.profiles[data.current]!==who||JSON.stringify(data)!==old||view!==initialView||
        marker?.isConnected===false||!['parent','home'].includes(view))throw Error();
+    for(const p of next.profiles)if(p.game&&!p.game.bloom)initGame(p);
     if(!write(JSON.stringify(next),true))throw Error();
     data=next;
     try{
