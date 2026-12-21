@@ -1,10 +1,21 @@
 let quizOwnsFullscreen=false;
 function enterQuizScreen(){document.body.classList.add('quiz-mode');window.scrollTo?.(0,0);if(!document.fullscreenElement&&document.documentElement?.requestFullscreen){document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{if(view==='quiz')quizOwnsFullscreen=true;else document.exitFullscreen?.().catch(()=>{})}).catch(()=>{})}}
 function leaveQuizScreen(){document.body.classList.remove('quiz-mode');if(quizOwnsFullscreen&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});quizOwnsFullscreen=false}
-// Learning rewards are local to each learner. No paid or random items.
-const SHOP=[['flower','おはな','🌸','hat',15],['cap','ぼうし','🧢','hat',20],['crown','おうかん','👑','hat',40],['ribbon','リボン','🎀','bow',15],['star','おほしさま','⭐','badge',20],['butterfly','ちょうちょ','🦋','badge',25]].map(([id,name,emoji,slot,cost])=>({id,name,emoji,slot,cost}));
-SHOP.push(...(window.NiwatchiContent?.clothes||[]));
-function initGame(p){let g=p.game;if(!g||typeof g!=='object'||Array.isArray(g))g=p.game={};for(let k of ['coins','growth'])if(!Number.isSafeInteger(g[k])||g[k]<0)g[k]=0;if(!Array.isArray(g.owned))g.owned=[];g.owned=g.owned.filter(id=>SHOP.some(i=>i.id===id));if(!g.equipped||typeof g.equipped!=='object')g.equipped={};for(let slot of ['hat','bow','badge','hand'])if(!SHOP.some(i=>i.id===g.equipped[slot]&&i.slot===slot&&g.owned.includes(i.id)))delete g.equipped[slot];if(!g.days||typeof g.days!=='object'||Array.isArray(g.days))g.days={};if(!g.bloom?.avatarGifts)FlowerRewards.inherit(p,AVATAR_OPTIONS);return g}
+// The old action names still use the same per-child inventory as the shop.
+const SHOP=FlowerCatalog.items.filter(i=>!i.room);
+const loadedGames=new WeakSet();
+function initGame(p){
+ let g=p.game;
+ if(!g||typeof g!=='object'||Array.isArray(g))g=p.game={};
+ if(loadedGames.has(g))return g;
+ for(const k of ['coins','growth'])if(!Number.isSafeInteger(g[k])||g[k]<0)g[k]=0;
+ if(!Array.isArray(g.owned))g.owned=[];
+ if(!g.days||typeof g.days!=='object'||Array.isArray(g.days))g.days={};
+ FlowerStore.init(g);
+ FlowerRewards.inherit(p,AVATAR_OPTIONS);
+ loadedGames.add(g);
+ return g;
+}
 function game(){return initGame(person())}
 function todayKey(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dailyRecord(){let g=game(),k=todayKey();if(!g.days[k]||typeof g.days[k]!=='object')g.days[k]={};return g.days[k]}
@@ -18,7 +29,7 @@ function friendState(id){
   let p=g.friends[f.id];if(!p||typeof p!=='object'||Array.isArray(p))p=g.friends[f.id]={growth:0,equipped:{}};
   if(!Number.isSafeInteger(p.growth)||p.growth<0)p.growth=0;
   if(!p.equipped||typeof p.equipped!=='object')p.equipped={};
-  for(const slot of ['hat','bow','badge','hand'])if(!SHOP.some(i=>i.id===p.equipped[slot]&&i.slot===slot&&g.owned.includes(i.id)))delete p.equipped[slot];
+  for(const [slot,id] of Object.entries(p.equipped))if(!FlowerCatalog.wearSlots.includes(slot)||FlowerCatalog.get(id)?.slot!==slot||!g.owned.includes(id))delete p.equipped[slot];
  }
  if(!available.some(f=>f.id===g.activeFriend))g.activeFriend='main';
  const target=id??g.activeFriend;
@@ -49,14 +60,6 @@ function petLevelBadge(){
  return `<b>Lv.${lv}</b><div class="pet-growth-track" role="progressbar" aria-label="つぎの レベルまで" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${current}"><span style="width:${current/total*100}%"></span></div><small>${main?current+' / '+total+' XP':'おべんきょう あと '+(total-current)+'かい'}</small>`;
 }
 
-function petCostume(equipped){
- const parts={hat:'',bow:'',badge:'',hand:'',necklace:''};
- for(const slot of ['hat','bow','badge']){
-  const item=SHOP.find(i=>i.id===equipped[slot]);
-  if(item)parts[slot]=`<span class="pet-${slot}">${item.emoji}</span>`;
- }
- return parts;
-}
 function petArt(friend=selectedFriend(),interactive=true){
  const state=friendState(friend.id);
  if(!state)return '';
@@ -115,25 +118,27 @@ function petCompany(){
 }
 
 
-const ROOM_ITEMS=[
- ['garden','おにわ','🌿','wall',0,'#edf5df'],['pinkroom','いちごの おへや','🍓','wall',20,'#fbe1e9'],['skyroom','そらの おへや','☁️','wall',20,'#dcedfa'],['nightroom','ほしの おへや','🌟','wall',30,'#e4ddf5'],
- ['none','かぐを しまう','📦','furniture',0,''],['sofa','ソファ','🛋️','furniture',20,''],['bed','ベッド','🛏️','furniture',25,''],['plant','おはな','🪴','furniture',10,''],['bear','ぬいぐるみ','🧸','furniture',15,'']
-].map(([id,name,icon,slot,cost,color])=>({id,name,icon,slot,cost,color}));
-ROOM_ITEMS.push(...(window.NiwatchiContent?[...NiwatchiContent.furniture,...NiwatchiContent.gifts]:[]));
-function roomState(){
- const g=game();if(!g.room||typeof g.room!=='object'||Array.isArray(g.room))g.room={};
- const r=g.room;if(!Array.isArray(r.owned))r.owned=[];
- r.owned=[...new Set(['garden','none',...r.owned.filter(id=>ROOM_ITEMS.some(i=>i.id===id))])];
- for(const [slot,fallback] of [['wall','garden'],['furniture','none']])if(!ROOM_ITEMS.some(i=>i.id===r[slot]&&i.slot===slot&&r.owned.includes(i.id)))r[slot]=fallback;
- return r;
-}
-function roomColor(){return ROOM_ITEMS.find(i=>i.id===roomState().wall).color}
-function roomDecor(){const i=ROOM_ITEMS.find(i=>i.id===roomState().furniture);return '<div class="room-decor" aria-label="'+i.name+'">'+(i.id==='none'?'':i.icon)+'</div>'}
-function roomShop(){const r=roomState();return '<details class="room-shop"><summary>🏡 おへやを かざる</summary><p>かべがみと かぐを ひとつずつ えらぼう。かった ものは ずっと つかえるよ。</p><div class="wardrobe">'+ROOM_ITEMS.map(i=>'<div class="shop-item"><span style="font-size:34px">'+i.icon+'</span><strong>'+i.name+'</strong><button onclick="buyRoomItem(\''+i.id+'\')" '+(!r.owned.includes(i.id)&&game().coins<i.cost?'disabled':'')+'>'+(r[i.slot]===i.id?'えらんでいるよ':r.owned.includes(i.id)?'かざる':i.cost+'🪙で かう')+'</button></div>').join('')+'</div></details>'}
+const ROOM_COLORS={garden:'#edf5df',pinkroom:'#fbe1e9',skyroom:'#dcedfa',nightroom:'#e4ddf5',
+ candywall:'#f9e4da',forestwall:'#dcebd7',aurorawall:'#e5ddf1',skyterrace:'#dfedf5'};
+const ROOM_THEMES={garden:'forest',pinkroom:'candy',skyroom:'sky',nightroom:'star',candywall:'candy',
+ forestwall:'forest',aurorawall:'star',skyterrace:'sky',bookshelf:'forest',rug:'forest',cookiechair:'candy',
+ aquarium:'sea',starlamp:'star',shellsofa:'sea',starrug:'star',pressedflower:'forest',shelljar:'sea',
+ snowglobe:'star',starmobile:'star',logDesk:'forest',plant:'forest',rainLamp:'sky',rainPiano:'sky'};
+const ROOM_ITEMS=[FlowerCatalog.get('garden'),{id:'none',slot:'furniture',name:'かぐを しまう',cost:0},
+ ...FlowerCatalog.all.filter(i=>i.room&&i.id!=='garden')].map(i=>({...i,color:ROOM_COLORS[i.id]||'',theme:ROOM_THEMES[i.id]||i.series}));
+function roomState(){return game().room}
+function roomColor(){return ROOM_COLORS[roomState().wall]||ROOM_COLORS.garden}
+function roomDecor(){return '<div class="room-decor">'+FlowerArt.icon(roomState().furniture)+'</div>'}
+function roomShop(){return '<button class="sub" onclick="FlowerShop.open(\'room\')">おへやを かざる</button>'}
 function buyRoomItem(id){
- const i=ROOM_ITEMS.find(i=>i.id===id);if(!i)return;const g=game(),r=roomState();
- if(!r.owned.includes(id)){if(g.coins<i.cost)return;g.coins-=i.cost;r.owned.push(id)}
- r[i.slot]=id;save();petRoom('おへやを かざったよ！');const shop=app.querySelector('.room-shop');if(shop)shop.open=true;
+ const i=ROOM_ITEMS.find(i=>i.id===id);if(!i)return;
+ friendState();
+ if(FlowerStore.commit(g=>{
+   if(id!=='none'&&!FlowerStore.owns(g,i)&&!FlowerStore.buy(g,i))return false;
+   g.room[i.slot]=id;
+   if(i.slot==='furniture'&&g.life?.placements)g.life.placements[0]=id;
+   return true;
+ }))petRoom('おへやを かざったよ！');
 }
 let togetherTimer=null;
 function playTogether(){
@@ -155,7 +160,7 @@ function petRoom(message=''){
  <p class="game-status" role="status">${esc(message)||'タッチして なでなでしてね ♥'}</p></div>
  <div class="pet-room-controls" tabindex="0" aria-label="ごはんと きせかえ"><h2>いっしょに あそぶ こ</h2>${friendPicker()}
  <button class="sub" onclick="playTogether()">💕 みんなで あそぶ</button><button class="sub" onclick="railRoom()">🚂 でんしゃで あそぶ</button><h2>ごはんを あげる</h2><div class="pet-foods">${PET_FOODS.map(f=>`<button class="sub" onclick="feedPet('${f.id}')" ${g.coins<10?'disabled':''}><span>${f.emoji}</span>${f.name}<small>10🪙 · ふれあい</small></button>`).join('')}</div>
- <h2>きせかえやさん</h2><p class="muted">かった ものは、ずっと つかえるよ。</p><div class="wardrobe">${SHOP.map(item=>{let owned=g.owned.includes(item.id),on=friendState().equipped[item.slot]===item.id;return `<div class="shop-item"><div style="font-size:36px">${item.emoji}</div><strong>${item.name}</strong><button onclick="shopAction('${item.id}')" ${!owned&&g.coins<item.cost?'disabled':''}>${on?'はずす':owned?'つける':item.cost+'🪙で かう'}</button></div>`}).join('')}</div>
+ <button class="sub" onclick="FlowerShop.open('shop')">きせかえやさん</button>
  ${roomShop()}<p class="muted">おやすみしても、ちいさく ならないよ。<br>5もん クリアして コインを あつめよう！</p></div></div></section>`;
  const controls=app.querySelector('.pet-room-controls');if(controls)controls.scrollTop=controlsScroll;
 }
@@ -246,7 +251,11 @@ feedingStyle.textContent+=`
 .pet-room-cast{position:relative}.room-decor{position:absolute;bottom:0;left:10px;font-size:45px;pointer-events:none;filter:drop-shadow(0 3px 2px #0002)}.pet-room-preview .pet-room-cast>.pet-scene{background:transparent}.room-shop{margin:20px 0}.room-shop summary{padding:15px;border-radius:16px;background:#e7eddc;cursor:pointer;font-weight:bold;min-height:48px}.room-shop .shop-item strong{display:block}.friends-playing>.pet-scene,.friends-playing .pet-companion{animation:friendsBounce .5s ease-in-out 4}.friends-playing .pet-companion:nth-child(2){animation-delay:.1s}.friends-playing .pet-companion:nth-child(3){animation-delay:.2s}@keyframes friendsBounce{50%{translate:0 -8px;rotate:3deg}}@media(max-width:650px){.room-decor{font-size:26px;bottom:65px;left:0}}@media(prefers-reduced-motion:reduce){.friends-playing>.pet-scene,.friends-playing .pet-companion{animation:none}}
 `;
 document.head.appendChild(feedingStyle);
-function shopAction(id){let item=SHOP.find(x=>x.id===id);if(!item)return;let g=game(),pet=friendState();if(g.owned.includes(id)){if(pet.equipped[item.slot]===id)delete pet.equipped[item.slot];else pet.equipped[item.slot]=id;save();petRoom('きせかえ したよ！');return}if(g.coins<item.cost)return;g.coins-=item.cost;g.owned.push(id);pet.equipped[item.slot]=id;save();petRoom(item.name+'を てにいれた！')}
+function shopAction(id){
+ const item=FlowerCatalog.get(id);if(!item||item.room)return;
+ const pet=friendState();
+ if(FlowerStore.commit(g=>(FlowerStore.owns(g,item)||FlowerStore.buy(g,item))&&FlowerStore.wear(g,pet,item,true)))petRoom('きせかえしたよ！');
+}
 
 const EN_WORDS=[
  // Familiar picture nouns only. Add breadth inside the existing stages, not
@@ -890,7 +899,7 @@ function railDepart(){
 }
 function railRoom(message=''){
  clearTimeout(railTripTimer);leaveQuizScreen();session=null;view='rail';const r=railState(),g=game();
- const passengerHTML=r.passengers.map(id=>{const f=FRIENDS.find(f=>f.id===id);return '<span title="'+f.name+'">'+f.icon+'</span>'}).join('');
+ const passengerHTML=r.passengers.map(id=>{const f=FRIENDS.find(f=>f.id===id);return '<span title="'+f.name+'">'+petArt(f,false)+'</span>'}).join('');
  app.innerHTML='<section class="panel rail-room"><div class="quiztop"><button class="sub" onclick="petRoom()">← にわっちへ</button><span>🪙 '+g.coins+'</span></div><h1>じぶんの でんしゃ</h1><div class="rail-station station-'+r.station+'"><div class="rail-sign">'+RAIL_STATIONS[r.station][1]+' '+RAIL_STATIONS[r.station][0]+'</div><div class="rail-scroll" tabindex="0" aria-label="でんしゃ。よこに うごかして みられるよ"><div class="rail-train">'+Array.from({length:r.cars},(_,i)=>'<div class="rail-car '+(i===0?r.head:'')+'" style="--train-color:'+RAIL_COLORS[r.color][1]+'"><div class="rail-windows">'+(i===0?'<span class="rail-driver" title="'+esc(person().name)+'も のっているよ">'+avatarArt()+'</span><span class="rail-friends">'+passengerHTML+'</span>':'🪟 🪟')+'</div><div class="rail-pattern">'+({stripe:'━━━━',stars:'★ ★ ★',dots:'● ● ●'}[r.pattern])+'</div></div>').join('')+'</div></div></div><button class="primary" onclick="railDepart()">🚂 しゅっぱつ！</button><p class="rail-status" role="status">'+esc(message||'じぶんも のっているよ！ ともだちを おすと のれるよ。')+'</p><div class="rail-options">'+FRIENDS.filter(f=>mainPetLevel()>=f.at).map(f=>'<button class="sub" aria-pressed="'+r.passengers.includes(f.id)+'" onclick="railPassenger(\''+f.id+'\')">'+f.icon+' '+f.name+(r.passengers.includes(f.id)?' ✓':'')+'</button>').join('')+'</div><h2>いろ・もよう・かたち（レベルで かいほう）</h2>'+[['color',Object.entries(RAIL_COLORS).map(([id,v])=>[id,v[0]])],['pattern',[['stripe','しましま'],['stars','ほし'],['dots','みずたま']]],['head',[['local','でんしゃ'],['express','とっきゅう'],['steam','きかんしゃ']]]].map(([key,opts])=>'<div class="rail-options">'+opts.map(([id,name])=>'<button class="sub" aria-pressed="'+(r[key]===id)+'" onclick="railPick(\''+key+'\',\''+id+'\')">'+name+'</button>').join('')+'</div>').join('')+'<h2>しゃりょう・えき</h2><button class="sub" onclick="railBuy(\'car\')" '+(g.coins<10||r.cars>=8?'disabled':'')+'>'+r.cars+'りょう / 8りょう · '+(r.cars>=8?'いっぱい！':'10🪙で 1りょう ふやす')+'</button><div class="rail-options">'+Object.entries(RAIL_STATIONS).map(([id,v])=>'<button class="sub" aria-pressed="'+(r.station===id)+'" onclick="railBuy(\''+id+'\')" '+(!r.owned.includes(id)&&g.coins<v[2]?'disabled':'')+'>'+v[1]+' '+v[0]+' · '+(r.owned.includes(id)?'えらぶ':v[2]+'🪙')+'</button>').join('')+'</div><button class="sub" onclick="avatarRoom()">🧑‍✈️ せいふくに きがえる</button><p class="muted">おとは「おと ON / OFF」で きりかえられるよ。</p></section>';
 }
 const railStyle=document.createElement('style');
@@ -902,8 +911,6 @@ const UNLOCK_LEVELS={
  rail:{color:{blue:1,red:10,green:25,yellow:50,pink:75},head:{local:1,express:40,steam:100},pattern:{stripe:1,dots:20,stars:60}},
  station:{platform:1,crossing:30,depot:70},
  cars:[1,10,20,35,50,65,80,100],
- pet:{flower:5,cap:15,ribbon:25,star:45,butterfly:70,crown:100},
- room:{garden:1,none:1,plant:10,pinkroom:20,sofa:35,skyroom:45,bear:55,bed:75,nightroom:100}
 };
 const AVATAR_UNLOCKS={outfit:{everyday:1,star:1,driver:5,conductor:15,sport:10,flower:20,marine:30,berry:40,forest:50,royal:60,magic:70,space:80,rainbow:90,angel:100},accessory:{none:1,railcap:5,railbag:15,bowblue:10,ribbon:20,cat:25,flower:30,bunny:40,hat:50,crown:60,magic:70,moon:80,gem:90,sparkle:100}};
 for(const [key,levels] of Object.entries(AVATAR_UNLOCKS))for(const option of AVATAR_OPTIONS[key])option[2]=levels[option[0]]??option[2]??1;
@@ -912,13 +919,11 @@ function requiredUnlock(action,a,b){
  const g=game();
  if(action==='railPick')return UNLOCK_LEVELS.rail[a]?.[b]??Infinity;
  if(action==='railBuy')return a==='car'?(UNLOCK_LEVELS.cars[railState().cars]??Infinity):(railState().owned.includes(a)?1:UNLOCK_LEVELS.station[a]??Infinity);
- if(action==='shopAction')return g.owned.includes(a)?1:UNLOCK_LEVELS.pet[a]??Infinity;
- if(action==='buyRoomItem')return roomState().owned.includes(a)?1:UNLOCK_LEVELS.room[a]??Infinity;
  return 1;
 }
 function decorateUnlocks(){
  app.querySelectorAll('button[onclick]').forEach(button=>{
-  const match=button.getAttribute('onclick').match(/^(railPick|railBuy|shopAction|buyRoomItem)\('([^']+)'(?:,'([^']+)')?\)/);
+  const match=button.getAttribute('onclick').match(/^(railPick|railBuy)\('([^']+)'(?:,'([^']+)')?\)/);
   if(!match)return;const required=requiredUnlock(match[1],match[2],match[3]);
   if(Number.isFinite(required)&&mainPetLevel()<required){
    button.disabled=true;button.textContent+=' 🔒 にわっち Lv.'+required;
@@ -929,10 +934,6 @@ const unlockedRailPick=railPick;
 railPick=function(key,id){if(mainPetLevel()<requiredUnlock('railPick',key,id))return;unlockedRailPick(key,id)};
 const unlockedRailBuy=railBuy;
 railBuy=function(id){if(mainPetLevel()<requiredUnlock('railBuy',id))return;unlockedRailBuy(id)};
-const unlockedPetBuy=shopAction;
-shopAction=function(id){if(mainPetLevel()<requiredUnlock('shopAction',id))return;unlockedPetBuy(id)};
-const unlockedRoomBuy=buyRoomItem;
-buyRoomItem=function(id){if(mainPetLevel()<requiredUnlock('buyRoomItem',id))return;unlockedRoomBuy(id)};
 const unlockRailRoom=railRoom;
 railRoom=function(message=''){unlockRailRoom(message);decorateUnlocks();const note=document.createElement('p');note.className='muted';note.textContent='にわっち レベル '+mainPetLevel()+' · レベル100で ぜんぶの しゅるいが えらべるよ。かうものには コインも いるよ。';app.querySelector('.rail-room')?.appendChild(note)};
 const unlockPetRoom=petRoom;

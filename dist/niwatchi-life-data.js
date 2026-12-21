@@ -1,21 +1,7 @@
 // Catalog loads before game initialization so saved inventory survives reload.
 (function(){
-const furniture=[
- ['bookshelf','ほんだな','📚',6,12,'forest'],['rug','はっぱの ラグ','🍃',9,10,'forest'],
- ['candywall','おかしの おへや','🍬',20,20,'candy','#f9e4da'],['forestwall','もりの おへや','🌳',9,15,'forest','#dcebd7'],
- ['cookiechair','クッキーの いす','🍪',20,12,'candy'],['aquarium','すいそう','🐠',30,20,'sea'],
- ['starlamp','ほしの ランプ','🌟',60,20,'star'],['shellsofa','かいがら ソファ','🐚',75,25,'sea'],
- ['aurorawall','オーロラの おへや','🌌',80,25,'star','#e5ddf1'],['skyterrace','そらの テラス','🌤️',90,25,'sky','#dfedf5'],
- ['starrug','せいざの ラグ','✨',95,20,'star']
-].map(([id,name,icon,level,cost,theme,color])=>({id,name,icon,level,cost,theme,color:color||'',slot:color?'wall':'furniture'}));
-const clothes=[
- ['bluebow','あおい リボン','🎀','bow',4,10,'#6babe0'],['sailorhat','セーラーぼう','⚓','hat',15,15],
- ['starnecklace','ほしの ネックレス','⭐','badge',35,15],['berryhat','いちごの かざり','🍓','hat',45,15],
- ['basket','ピクニックかご','🧺','hand',55,15],['wand','まほうの ステッキ','🪄','hand',85,20],
- ['rainbowcrown','にじの かんむり','👑','hat',100,30],['mintbow','ミントの リボン','🎀','bow',25,12,'#77bbaa'],
- ['shellnecklace','かいがら ネックレス','🐚','badge',30,15],['flowerhand','はなたば','💐','hand',10,10],
- ['snowhat','ゆきの ぼうし','🧶','hat',40,15],['starhand','ほしの ランタン','🏮','hand',70,20]
-].map(([id,name,emoji,slot,level,cost,color])=>({id,name,emoji,slot,level,cost,color}));
+const furniture=FlowerCatalog.items.filter(i=>i.room);
+const clothes=FlowerCatalog.items.filter(i=>!i.room);
 const foods=[
  {id:'sandwich',name:'サンドイッチ',emoji:'🥪',level:5,reaction:'ぱくっ！ ピクニック みたい！',motion:'pet-hop'},
  {id:'pudding',name:'プリン',emoji:'🍮',level:8,reaction:'ぷるぷる！ ほっぺが おちそう！',motion:'pet-dance'},

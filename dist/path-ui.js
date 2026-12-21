@@ -17,15 +17,6 @@
   const validBook=()=>{const b=M.migrate(person());return M.valid(b)?b:null};
   const blossom=(visit)=>RainbowWorld.flowers[visit%4];
   const forOlder=b=>Math.max(b.levels.m,b.levels.j)>=3;
-  function goal(b){
-    if(!forOlder(b))return '';
-    const g=game();
-    const items=SHOP.filter(s=>s.cost>0&&!g.owned.includes(s.id));
-    const item=items.find(s=>s.id==='cap')||items.sort((a,b)=>a.cost-b.cost).find(s=>s.cost>g.coins)||items[0];
-    if(!item)return '';
-    const left=item.cost-g.coins;
-    return '<p class="mb-goal">きせかえやさんで '+esc(item.name)+(left>0?'まで あと'+left+'コイン':'が えらべるよ')+'</p>';
-  }
   // Only the visit number drives the next bud. There is no calendar expiry.
   function nextBud(visit){
     return '<span class="mb-bud bud-'+visit%4+'" aria-hidden="true"><i></i></span>';
@@ -420,7 +411,7 @@
       '<p class="ft-praise">'+D.message(receipt)+'</p>'+D.bar(b,'end',receipt)+
       '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋'+receipt.coins+'</span><span>＋'+receipt.xp+' XP</span></p>'+
       (receipt.level?'<b>にわっちが Lv.'+receipt.level+' に なったよ！</b>':'')+
-      D.endButtons(button)+review+next+goal(b)+growth.examInvite(b)+growth.gained(b,result.grown)+pace.after(b,result)+familyCard(b)+'</article>');
+      D.endButtons(button)+review+next+FlowerShop.goal()+growth.examInvite(b)+growth.gained(b,result.grown)+pace.after(b,result)+familyCard(b)+'</article>');
     const family=currentRoot?.querySelector('.unit-nudge div')?.textContent;
     if(voiceOn())speak((result.milestone?v+'かい できたよ！ ':'')+line+' にわで みてみよう！'+
       (family?' おうちのひとと やってみる？ '+family+' おやすみでも いいよ。':''));

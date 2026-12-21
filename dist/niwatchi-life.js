@@ -2,10 +2,7 @@
 (function(){
 'use strict';
 const {furniture,clothes,foods,ingredients,recipes,trips,stories,rewards,tabs,gifts}=window.NiwatchiContent;
-for(const i of clothes)UNLOCK_LEVELS.pet[i.id]=i.level;
-for(const i of furniture)UNLOCK_LEVELS.room[i.id]=i.level;
-// Souvenirs are earned on trips, never bought for zero coins through the old shop.
-for(const i of gifts)UNLOCK_LEVELS.room[i.id]=Infinity;
+const C=FlowerCatalog,S=FlowerStore,A=FlowerArt;
 let tab='play',slot=0,renderToken=0,renderProfile=null,chosen=[];
 const validObject=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const ids=(x,allowed)=>Array.isArray(x)?[...new Set(x.filter(id=>allowed.includes(id)))]:[];
@@ -24,51 +21,55 @@ function state(){
  const seen=new Set();l.album=(Array.isArray(l.album)?l.album:[]).filter(m=>validObject(m)&&allowed.includes(m.id)&&validObject(m.photo)&&!seen.has(m.id)&&seen.add(m.id)).slice(0,40);
  return l;
 }
-function snapshot(friend=selectedFriend().id){return {friend,level:friendLevel(friend),mainLevel:mainPetLevel(),wall:roomState().wall,items:[...state().placements],equipped:{...(friend==='main'?game():game().friends[friend]).equipped},avatar:{...avatarState()},avatarStage:avatarGrowthStage(),date:todayKey()};}
+function snapshot(friend=selectedFriend().id){return {friend,level:friendLevel(friend),mainLevel:mainPetLevel(),wall:roomState().wall,floor:roomState().floor||'none',items:[...state().placements],equipped:{...(friend==='main'?game():game().friends[friend]).equipped},avatar:{...avatarState()},avatarStage:avatarGrowthStage(),date:todayKey()};}
 function remember(id,title,icon,friend){const l=state();if(l.album.some(m=>m.id===id))return false;const photo=snapshot(friend);l.album.push({id,title,icon,photo});return true;}
-function sync(){
+function sync(persist=true){
  const before=JSON.stringify(game());const l=state();syncFriendKeepsakes();
  remember('hello','にわっちとの まいにち','🌱');
  for(const f of FRIENDS.slice(1))if(mainPetLevel()>=f.at)remember('friend-'+f.id,f.name+'が なかまに！',f.icon,f.id);
  if(l.placements.filter(x=>x!=='none').length>=3)remember('room','はじめての おへやづくり','🏡');
- if(JSON.stringify(game())!==before)save();
+ if(persist&&JSON.stringify(game())!==before)save();
 }
 function btn(action,value,label,disabled=false,extra=''){return `<button class="sub" onclick="NiwatchiLife.act('${action}','${value}',${renderToken})" ${disabled?'disabled':''} ${extra}>${label}</button>`;}
 const lock=(level,owned=false)=>!owned&&mainPetLevel()<level;
-function priceLabel(i,owned,current){return current?'えらんでいるよ':owned?'えらぶ':lock(i.level)?'🔒 にわっち Lv.'+i.level:i.cost+'🪙で かう';}
-function miniRibbon(color){return `<svg viewBox="0 0 100 64" aria-hidden="true"><path d="M44 34L24 60L42 54L51 39L63 59L79 60L59 32M45 28C12-2 0 12 12 35C21 49 38 36 45 28M55 28C88-2 100 12 88 35C79 49 62 36 55 28" fill="${color}" stroke="#42697f" stroke-width="3" stroke-linejoin="round"/><rect x="42" y="20" width="16" height="20" rx="5" fill="${color}" stroke="#42697f" stroke-width="3"/></svg>`;}
-function hatArt(id){
- const art={sailorhat:'<path d="M14 42Q8 9 50 10Q92 9 86 42Z" fill="#f8fbff" stroke="#527b9a" stroke-width="3"/><path d="M14 36H86V49H14Z" fill="#597fa3"/><path d="M8 48Q50 60 92 48" fill="none" stroke="#e7edf3" stroke-width="7"/><path d="M50 17V32M42 25Q42 37 50 37Q58 37 58 25M44 22H56" fill="none" stroke="#d6af58" stroke-width="3"/>',snowhat:'<path d="M17 46Q18 12 50 12Q82 12 83 46" fill="#a8d9e6" stroke="#618ca3" stroke-width="3"/><path d="M33 20V43M50 16V43M67 20V43" stroke="#e7f5fa" stroke-width="3"/><rect x="12" y="40" width="76" height="16" rx="7" fill="#f7f9ef" stroke="#618ca3" stroke-width="3"/><circle cx="50" cy="10" r="9" fill="#f7f9ef"/>',rainbowcrown:'<path d="M16 49L9 17L33 31L50 8L67 31L91 17L84 49Z" fill="#ffe290" stroke="#aa8350" stroke-width="3"/><path d="M19 39H81" stroke="#ed9bc3" stroke-width="5"/><path d="M20 44H80" stroke="#9acbdc" stroke-width="5"/><circle cx="50" cy="27" r="6" fill="#aa8bd1"/><circle cx="28" cy="31" r="4" fill="#8abf82"/><circle cx="72" cy="31" r="4" fill="#8abf82"/>'}[id];
- return art?'<svg viewBox="0 0 100 64" aria-hidden="true">'+art+'</svg>':'';
+function placed(){
+ return '<div class="nl-furniture" aria-label="かざっている かぐ">'+state().placements.slice(0,capacity()).map((id,n)=>
+  '<span class="nl-place nl-place-'+n+'" title="'+(C.get(id)?.name||'')+'">'+A.icon(id)+'</span>').join('')+'</div>';
 }
-function necklaceArt(i){return '<svg viewBox="0 0 100 55" aria-hidden="true"><path d="M12 5Q50 65 88 5" fill="none" stroke="#b99b50" stroke-width="4"/><text x="50" y="48" text-anchor="middle" font-size="28">'+i.emoji+'</text></svg>';}
-const baseCostume=petCostume;
-petCostume=function(equipped){
- const parts=baseCostume(equipped);
- const hand=SHOP.find(i=>i.id===equipped.hand),bow=clothes.find(i=>i.id===equipped.bow&&i.color);
- const hat=hatArt(equipped.hat),neck=clothes.find(i=>i.id===equipped.badge&&i.id.endsWith('necklace'));
- if(bow)parts.bow='<span class="pet-bow nl-bow">'+miniRibbon(bow.color)+'</span>';
- if(hat)parts.hat='<span class="pet-hat nl-hat">'+hat+'</span>';
- if(hand)parts.hand='<span class="nl-hand" aria-label="'+hand.name+'">'+hand.emoji+'</span>';
- if(neck){
-  parts.badge='';
-  parts.necklace='<span class="nl-necklace" aria-label="'+neck.name+'">'+necklaceArt(neck)+'</span>';
- }
- return parts;
-};
-function placed(){return '<div class="nl-furniture" aria-label="かざっている かぐ">'+state().placements.slice(0,capacity()).map((id,n)=>{const i=ROOM_ITEMS.find(x=>x.id===id);return '<span class="nl-place nl-place-'+n+'" title="'+i.name+'">'+(id==='none'?'':i.icon)+'</span>'}).join('')+'</div>';}
 function nextReward(){const next=rewards.find(r=>r.level>mainPetLevel());return `<details class="nl-unlocks"><summary>${next?'🎁 つぎは Lv.'+next.level+'：'+next.name:'🌈 Lv.100までの あそびが ぜんぶ かいほう！'}</summary><p>にわっちの レベルで あそびが ふえるよ。おかいものには コインを つかうよ。</p><ol>${rewards.map(r=>'<li class="'+(r.level<=mainPetLevel()?'nl-earned':'')+'">'+(r.level<=mainPetLevel()?'✓ ':'🔒 ')+'Lv.'+r.level+' '+r.name+'</li>').join('')}</ol></details>`;}
 function playPanel(){const f=selectedFriend();return `<h2>${f.name}と あそぼう</h2><p>タップでも なでなで できるよ。あそびは いつでも むりょう。</p><div class="nl-grid nl-play">${[['stroke','🤲','なでなで',1],['tickle','💗','こちょこちょ',2],['jump','🐾','ジャンプ',4],['ball','⚽','ボールあそび',7],['fly','☁️','そらを とぶ',15]].map(([id,icon,name,lv])=>btn('play',id,icon+' '+name+(lock(lv)?'<small>にわっち Lv.'+lv+'</small>':''),lock(lv))).join('')}${btn('play','five','🙌 ハイタッチ'+(petLevel()<3?'<small>'+f.name+' Lv.3</small>':''),petLevel()<3)}${btn('play','dance','🎵 なかよし ダンス'+(petLevel()<5?'<small>'+f.name+' Lv.5</small>':''),petLevel()<5)}</div><h3>いっしょに あそぶ ともだち</h3>${friendPicker()}<p class="nl-note">すきな ともだちを えらんで、ごはんや おはなしを たのしもう。</p>`;}
-function roomPanel(){const r=roomState(),l=state();return `<h2>じぶんだけの おへや</h2><p>① ばしょを えらぶ → ② かぐを えらぶ。いま ${capacity()}こ かざれるよ。</p><div class="nl-slots">${Array.from({length:capacity()},(_,n)=>btn('slot',String(n),(n+1)+' '+(ROOM_ITEMS.find(i=>i.id===l.placements[n])?.icon||'📦'),false,'aria-pressed="'+(slot===n)+'"')).join('')}</div><h3>かぐ・おみやげ</h3><div class="nl-grid">${ROOM_ITEMS.filter(i=>i.slot==='furniture').map(i=>{const owned=r.owned.includes(i.id),gift=gifts.some(x=>x.id===i.id),lv=i.level||UNLOCK_LEVELS.room[i.id]||1;return '<div class="nl-card"><span class="nl-icon">'+i.icon+'</span><strong>'+i.name+'</strong>'+btn('furniture',i.id,gift&&!owned?'🚂 おでかけで もらう':priceLabel({...i,level:lv},owned,l.placements[slot]===i.id),gift&&!owned||lock(lv,owned)||!owned&&game().coins<i.cost)+'</div>'}).join('')}</div><h3>かべがみ・テーマ</h3><div class="nl-grid">${ROOM_ITEMS.filter(i=>i.slot==='wall').map(i=>{const owned=r.owned.includes(i.id);return '<div class="nl-card"><span class="nl-icon">'+i.icon+'</span><strong>'+i.name+'</strong>'+btn('wall',i.id,priceLabel({...i,level:i.level||UNLOCK_LEVELS.room[i.id]},owned,r.wall===i.id),lock(i.level||UNLOCK_LEVELS.room[i.id],owned)||!owned&&game().coins<i.cost)+'</div>'}).join('')}</div>${btn('theme','', '✨ もっている かぐで テーマを そろえる')}<p class="nl-note">もり・おかし・うみ・ほしの かぐを まとめて かざれるよ。</p>`;}
-const matches=[{id:'marine',name:'マリン',icon:'⚓',level:15,pet:'sailorhat',outfit:'sailor',accessory:'sailorbow'},{id:'berry',name:'いちご',icon:'🍓',level:45,pet:'berryhat',outfit:'berrydress',accessory:'ribbon'},{id:'star',name:'ほしぞら',icon:'⭐',level:35,pet:'starnecklace',outfit:'star',accessory:'starclip'}];
-function dressPanel(){return `<h2>${selectedFriend().name}の きせかえ</h2><button class="sub fg-pair-link" onclick="avatarRoom()">ふたりの おそろい 10しゅるい</button><p>ぼうし・リボン・ネックレスや バッジ・もちもの。ともだちごとに おぼえるよ。</p><div class="nl-grid">${[...SHOP].sort((a,b)=>UNLOCK_LEVELS.pet[a.id]-UNLOCK_LEVELS.pet[b.id]).map(i=>{const own=game().owned.includes(i.id);return '<div class="nl-card"><span class="nl-icon">'+(i.color?miniRibbon(i.color):hatArt(i.id)||i.emoji)+'</span><strong>'+i.name+'</strong>'+btn('dress',i.id,friendState().equipped[i.slot]===i.id?'はずす':priceLabel({...i,level:UNLOCK_LEVELS.pet[i.id]},own,false),lock(UNLOCK_LEVELS.pet[i.id],own)||!own&&game().coins<i.cost)+'</div>'}).join('')}</div><h3>じぶんと おそろい</h3><div class="nl-match-preview">${gardenPortrait(selectedFriend())}</div><div class="nl-grid">${matches.map(m=>{const i=SHOP.find(i=>i.id===m.pet),own=game().owned.includes(m.pet);return '<div class="nl-card"><span class="nl-icon">'+m.icon+'</span><strong>'+m.name+'</strong>'+btn('match',m.id,lock(m.level)?'🔒 Lv.'+m.level:own?'おそろいに きがえる':i.cost+'🪙で おそろい',lock(m.level)||!own&&game().coins<i.cost)+'</div>'}).join('')}</div>`;}
+function roomPanel(){
+ const l=state();
+ const buttons=Array.from({length:capacity()},(_,n)=>btn('slot',String(n),(n+1)+' '+(A.icon(l.placements[n])||'あき'),false,'aria-pressed="'+(slot===n)+'"'));
+ return '<h2>じぶんだけの おへや</h2><p>ばしょを えらんで かざろう。いま '+capacity()+'こ かざれるよ。</p>'+
+  '<div class="nl-slots">'+buttons.join('')+'</div>'+
+  '<button class="primary" onclick="FlowerShop.open(\'room\','+slot+')">かぐ・かべ・ゆかを えらぶ</button>'+
+  btn('furniture','none','ここを かたづける',l.placements[slot]==='none')+btn('theme','','テーマを そろえる')+
+  '<p class="nl-note">かべがみに あわせて、もっている かぐを ならべるよ。</p>';
+}
+const matches=[{id:'marine',name:'マリン',pet:'sailorhat',outfit:'sailor',accessory:'sailorbow'},{id:'berry',name:'いちご',pet:'berryhat',outfit:'berrydress',accessory:'ribbon'},{id:'star',name:'ほしぞら',pet:'starnecklace',outfit:'star',accessory:'starclip'}];
+function dressPanel(){
+ const pet=friendState();
+ const on=Object.values(C.clean(pet.equipped)).map(id=>btn('dress',id,A.icon(id)+'<small>'+C.get(id).name+'を はずす</small>')).join('');
+ const pairs=matches.map(m=>{
+   const i=C.get(m.pet),own=S.owns(game(),i),sold=S.inBox(game(),i.id);
+   return '<div class="nl-card"><span class="nl-icon">'+A.icon(i.id)+'</span><strong>'+m.name+'</strong>'+
+    btn('match',m.id,own?'おそろいに きがえる':sold?'もどす はこに あるよ':i.cost+'コインで おそろい',sold||!own&&game().coins<i.cost)+'</div>';
+ }).join('');
+ return '<h2>'+selectedFriend().name+'の きせかえ</h2>'+
+  '<button class="primary" onclick="FlowerShop.open(\'wear\')">きがえる・コーデを みる</button>'+
+  '<button class="sub" onclick="FlowerShop.open(\'shop\')">おみせで ためす</button>'+
+  '<p class="nl-note">ともだちごとに おぼえるよ。</p><div class="nl-grid nl-worn">'+on+'</div>'+
+  '<h3>じぶんと おそろい</h3><button class="sub fg-pair-link" onclick="avatarRoom()">ふたりの おそろい 10しゅるい</button>'+
+  '<div class="nl-match-preview">'+gardenPortrait(selectedFriend())+'</div><div class="nl-grid">'+pairs+'</div>';
+}
 function foodCard(food){
  const locked=lock(food.level||1),short=game().coins<10;
  const label=locked?'🔒 Lv.'+food.level:short?'コインが たりないよ':'10🪙で あげる';
  return `<button type="button" class="nl-card" onclick="NiwatchiLife.act('food','${food.id}',${renderToken})" ${locked||short?'disabled':''}><span class="nl-icon" aria-hidden="true">${food.emoji}</span><strong>${food.name}</strong><small>${label}</small></button>`;
 }
 function foodPanel(){const l=state(),f=selectedFriend(),dish=recipes.find(r=>r.id===l.dish);return `<h2>${f.name}の ごはん</h2><p>どれも 10🪙。いっしょに おいしく たべよう。せいちょうは おべんきょうで！</p><div class="nl-grid">${PET_FOODS.map(foodCard).join('')}</div><h3>ふたつの ざいりょうで おりょうり</h3>${mainPetLevel()<8?'<p>🔒 にわっち Lv.8で キッチンが ひらくよ。</p>':dish?'<div class="nl-recipe"><span class="nl-icon">'+dish.icon+'</span><h3>'+dish.name+'が できたよ！</h3><p>あとで あげても だいじょうぶ。'+FRIENDS.find(f=>f.id===dish.favorite).name+'の だいこうぶつ！</p>'+btn('serve',dish.id,f.name+'に あげる（おかねは いらないよ）')+'</div>':'<p>レシピを みて、ざいりょうを ふたつ えらぼう。</p><div class="nl-ingredients">'+ingredients.map(i=>btn('ingredient',i.id,i.icon+' '+i.name,false,'aria-pressed="'+chosen.includes(i.id)+'"')).join('')+'</div>'+btn('cook','','🍳 10🪙で つくる',chosen.length!==2||game().coins<10)}<div class="nl-grid">${recipes.map(r=>'<div class="nl-card"><strong>'+r.icon+' '+r.name+'</strong><p>'+r.pair.map(id=>{const i=ingredients.find(x=>x.id===id);return i.icon+' '+i.name}).join(' ＋ ')+'</p><small>'+(lock(r.level)?'🔒 にわっち Lv.'+r.level:l.cooked.includes(r.id)?'✓ つくったことが あるよ':'つくれるよ')+'</small></div>').join('')}</div>`;}
-function trainPicture(){const r=railState();return `<div class="nl-train-window"><div class="nl-train" style="--train:${RAIL_COLORS[r.color][1]}">${Array.from({length:r.cars},(_,i)=>`<div class="nl-car ${i===0?'nl-engine':''}"><div>${i===0?'<span class="nl-driver">'+avatarArt()+'</span>':''}${i===0?r.passengers.map(id=>FRIENDS.find(f=>f.id===id)?.icon||'').join(''):'🪟 🪟'}</div><small>${i===0?({local:'でんしゃ',express:'とっきゅう',steam:'きかんしゃ'}[r.head]):''} ${{stripe:'━━',stars:'★ ★',dots:'● ●'}[r.pattern]}</small></div>`).join('')}</div></div>`;}
+function trainPicture(){const r=railState();return `<div class="nl-train-window"><div class="nl-train" style="--train:${RAIL_COLORS[r.color][1]}">${Array.from({length:r.cars},(_,i)=>`<div class="nl-car ${i===0?'nl-engine':''}"><div>${i===0?'<span class="nl-driver">'+avatarArt()+'</span>':''}${i===0?r.passengers.map(id=>FRIENDS.find(f=>f.id===id)).filter(Boolean).map(f=>petArt(f,false)).join(''):'🪟 🪟'}</div><small>${i===0?({local:'でんしゃ',express:'とっきゅう',steam:'きかんしゃ'}[r.head]):''} ${{stripe:'━━',stars:'★ ★',dots:'● ●'}[r.pattern]}</small></div>`).join('')}</div></div>`;}
 function tripPanel(){const l=state(),p=l.trip,t=trips.find(t=>t.id===p?.id);if(t){return `<h2>${t.icon} ${t.name}</h2><div class="nl-destination" style="background:${t.color}"><div class="nl-landscape">${t.scene}</div>${trainPicture()}</div><p class="nl-step">たびの きろく ${p.step+1} / 3</p><div class="nl-event">${p.step===0?'<p>'+t.intro+'</p><div class="nl-grid">'+t.choices.map((v,n)=>btn('tripChoice',String(n),v)).join('')+'</div>':p.step===1?'<p>'+t.results[p.picks[0]]+'</p><p>'+t.event+'</p><div class="nl-grid">'+t.options.map((v,n)=>btn('tripChoice',String(n),v)).join('')+'</div>':'<p>'+t.end[p.picks[1]]+'</p><span class="nl-icon">'+t.giftIcon+'</span><p>'+t.giftName+'を おへやに かざろう。</p>'+btn('tripFinish',t.id,'🎁 おみやげを もって かえる')}</div>${btn('tripPause','','あとで つづける')}`;}
  return `<h2>じぶんの でんしゃで おでかけ</h2><p>おでかけは むりょう。おみやげと おもいでを あつめよう。</p>${trainPicture()}${btn('train','','🚆 でんしゃ・のる ともだちを えらぶ')}<div class="nl-grid">${trips.map(t=>'<div class="nl-card"><span class="nl-icon">'+t.icon+'</span><strong>'+t.name+'</strong><small>'+t.giftIcon+' '+t.giftName+'</small>'+btn('tripStart',t.id,lock(t.level)?'🔒 にわっち Lv.'+t.level:'しゅっぱつ！',lock(t.level))+'</div>').join('')}</div>`;}
 function storyPanel(){const l=state(),p=l.story,s=stories.find(s=>s.id===p?.id),f=selectedFriend();if(s){return `<h2>${s.icon} ${s.name}</h2><p>${FRIENDS.find(f=>f.id===s.friend).name}の おはなし ${p.step+1} / 3</p><div class="nl-event">${p.step===0?'<p>'+s.intro+'</p><div class="nl-grid">'+s.choices.map((v,n)=>btn('storyChoice',String(n),v)).join('')+'</div>':p.step===1?'<p>'+s.results[p.picks[0]]+'</p><p>'+s.event+'</p><div class="nl-grid">'+s.options.map((v,n)=>btn('storyChoice',String(n),v)).join('')+'</div>':'<p>'+s.end+'</p>'+btn('storyFinish',s.id,'📷 おもいでに のこす')}</div>${btn('storyPause','','あとで つづける')}`;}
@@ -76,20 +77,23 @@ function storyPanel(){const l=state(),p=l.story,s=stories.find(s=>s.id===p?.id),
 function photo(m){const p=m.photo,f=FRIENDS.find(f=>f.id===p.friend)||FRIENDS[0],wall=ROOM_ITEMS.find(i=>i.id===p.wall&&i.slot==='wall')||ROOM_ITEMS[0],level=Number.isSafeInteger(p.level)&&p.level>0?p.level:1,e=validObject(p.equipped)?p.equipped:{},items=Array.isArray(p.items)?p.items:[];
  const avatar={avatar:validObject(p.avatar)?{...p.avatar}:{},game:{growth:3*((Number.isSafeInteger(p.mainLevel)&&p.mainLevel>0?Math.min(p.mainLevel,100):1)-1)}};
  const date=typeof p.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(p.date)?new Date(p.date+'T12:00:00'):new Date();
- const costume=Object.fromEntries(['hat','bow','badge','hand'].map(slot=>[slot,SHOP.find(i=>i.id===e[slot]&&i.slot===slot)?.id]));
+ const costume=C.clean(e);
  const friend=ForestArt.pet(f,level,costume,avatarState(avatar),false,Number.isFinite(date.valueOf())?date:new Date());
- return `<div class="nl-photo" style="background:${wall.color}"><span class="nl-photo-avatar">${avatarArt(avatar,p.avatarStage??null)}</span>${friend}<div>${items.slice(0,5).map(id=>ROOM_ITEMS.find(i=>i.id===id&&i.id!=='none')?.icon||'').join(' ')}</div><small>${f.name} Lv.${level}</small></div>`;
+ return `<div class="nl-photo" style="background:${wall.color}">${window.FlowerRoom?.scenery(wall.id,p.floor)||''}<span class="nl-photo-avatar">${avatarArt(avatar,p.avatarStage??null)}</span>${friend}<div>${items.slice(0,5).map(id=>C.get(id)?.slot==='furniture'?A.icon(id):'').join(' ')}</div><small>${f.name} Lv.${level}</small></div>`;
 }
-function albumPanel(){const l=state();return `<h2>おもいで アルバム <small>${l.album.length}まい</small></h2><p>はじめての おでかけ、おりょうり、おはなしを じどうで のこすよ。しゃしんは そのときの きせかえと おへや。</p><div class="nl-grid">${[...l.album].reverse().map(m=>'<article class="nl-memory">'+photo(m)+'<strong>'+esc(String(m.icon||'📷'))+' '+esc(String(m.title||'おもいで'))+'</strong><small>'+esc(String(m.photo.date||''))+'</small></article>').join('')}</div><h3>おでかけの たからもの</h3><div class="nl-grid">${gifts.map(i=>'<div class="nl-card"><span class="nl-icon">'+(l.souvenirs.includes(i.id)?i.icon:'🔒')+'</span><strong>'+i.name+'</strong><small>'+(l.souvenirs.includes(i.id)?'おへやに かざれるよ':'おでかけで みつけよう')+'</small></div>').join('')}</div>${friendKeepsakeShelf()}`;}
+function albumPanel(){const l=state();return `<h2>おもいで アルバム <small>${l.album.length}まい</small></h2><p>はじめての おでかけ、おりょうり、おはなしを じどうで のこすよ。しゃしんは そのときの きせかえと おへや。</p><div class="nl-grid">${[...l.album].reverse().map(m=>'<article class="nl-memory">'+photo(m)+'<strong>'+esc(String(m.icon||'📷'))+' '+esc(String(m.title||'おもいで'))+'</strong><small>'+esc(String(m.photo.date||''))+'</small></article>').join('')}</div><h3>おでかけの たからもの</h3><div class="nl-grid">${gifts.map(i=>'<div class="nl-card"><span class="nl-icon">'+(l.souvenirs.includes(i.id)?A.icon(i.id):'🔒')+'</span><strong>'+i.name+'</strong><small>'+(l.souvenirs.includes(i.id)?'おへやに かざれるよ':'おでかけで みつけよう')+'</small></div>').join('')}</div>${friendKeepsakeShelf()}`;}
 function render(message=''){
  const oldPanel=app.querySelector('.nl-content'),scroll=view==='pet'&&renderProfile===person()?(oldPanel?.scrollTop||0):0;
  if(renderProfile!==person()){tab='play';chosen=[];slot=0;renderProfile=person()}
  renderToken++;leaveQuizScreen();view='pet';session=null;sync();slot=Math.min(slot,capacity()-1);
  const panel={play:playPanel,room:roomPanel,dress:dressPanel,food:foodPanel,trip:tripPanel,story:storyPanel,album:albumPanel}[tab];
- app.innerHTML=`<section class="nl-room"><div class="nl-top"><button class="sub" onclick="home()">← にわへ</button><strong>🌱 にわっちと ともだち</strong><span class="coin">🪙 ${game().coins}</span></div><div class="nl-layout"><aside class="nl-preview" style="background:${roomColor()}"><h1>${esc(person().name)}の ${selectedFriend().name}</h1><div class="nl-stage"><div class="pet-room-cast">${petArt()}</div>${placed()}<span class="nl-ball" aria-hidden="true">⚽</span></div><div class="nl-level">${petLevelBadge()}</div><p class="game-status" role="status" aria-live="polite">${esc(message||'きょうは なにして あそぼう？')}</p>${selectedFriend().id==='main'?'<button class="sub fg-form-link" onclick="avatarRoom(\'\',\'form\')">すがたを えらぶ</button>':''}${nextReward()}</aside><div class="nl-workspace"><nav class="nl-tabs" aria-label="にわっちの あそび">${tabs.map(([id,icon,name])=>btn('tab',id,icon+'<span>'+name+'</span>',false,'aria-pressed="'+(id===tab)+'"')).join('')}</nav><div class="nl-content pet-room-controls" tabindex="-1">${panel()}</div></div></div></section>`;
+ app.innerHTML=`<section class="nl-room"><div class="nl-top"><button class="sub" onclick="home()">← にわへ</button><strong>🌱 にわっちと ともだち</strong><span class="coin">🪙 ${game().coins}</span></div><div class="nl-layout"><aside class="nl-preview" style="background:${roomColor()}"><h1>${esc(person().name)}の ${selectedFriend().name}</h1><div class="nl-stage">${window.FlowerRoom?.scenery(roomState().wall,roomState().floor)||''}<div class="pet-room-cast">${petArt()}</div>${placed()}<span class="nl-ball" aria-hidden="true">⚽</span></div><div class="nl-level">${petLevelBadge()}</div><p class="game-status" role="status" aria-live="polite">${esc(message||'きょうは なにして あそぼう？')}</p>${selectedFriend().id==='main'?'<button class="sub fg-form-link" onclick="avatarRoom(\'\',\'form\')">すがたを えらぶ</button>':''}${nextReward()}</aside><div class="nl-workspace"><nav class="nl-tabs" aria-label="にわっちの あそび">${tabs.map(([id,icon,name])=>btn('tab',id,icon+'<span>'+name+'</span>',false,'aria-pressed="'+(id===tab)+'"')).join('')}</nav><div class="nl-content pet-room-controls" tabindex="-1">${panel()}</div></div></div></section>`;
  const next=app.querySelector('.nl-content');if(next)next.scrollTop=scroll;
 }
-function purchase(i,kind='dress'){if(!i)return false;const level=mainPetLevel(),g=game(),r=roomState(),inventory=kind==='room'?r.owned:g.owned;if(!inventory.includes(i.id)){if(level<(i.level||1)||g.coins<i.cost)return false;g.coins-=i.cost;inventory.push(i.id)}return true;}
+function purchase(i){
+ if(!i)return false;
+ return i.id==='none'||S.owns(game(),i)||S.buy(game(),i);
+}
 function react(kind){
  const f=selectedFriend(),lv={stroke:1,tickle:2,ball:7,jump:4,fly:15};if(lv[kind]&&lock(lv[kind])||kind==='five'&&petLevel()<3||kind==='dance'&&petLevel()<5)return;
  const words={main:['ほっぺが ゆるんじゃう。だいすき！','くすぐったいよ〜！ えへへ！','ころころ、まてまて！'],momo:['はなびら ふわり。ありがとう！','くすくす！ はなびらが ゆれるよ！','はなびらと いっしょに ボールを ぽん！'],sora:['ふわふわ、きもちいいな。','ふふふっ！ くもが ぷるぷる！','ふわりと とんで、ボールを キャッチ！'],hoshi:['うれしくて きらきら しちゃう！','あはは！ ほしが ぴかぴか！','ぴょーん！ ほしの ジャンプで キャッチ！']};
@@ -108,26 +112,43 @@ function act(action,value,token){
  if(action==='tab'){if(!tabs.some(t=>t[0]===value))return;tab=value;render();const content=app.querySelector('.nl-content');if(content)content.scrollTop=0;return}
  if(action==='play'){react(value);return}
  if(action==='slot'){const n=Number(value);if(!Number.isInteger(n)||n<0||n>=capacity())return;slot=n}
- else if(action==='furniture'||action==='wall'){
-  const i=ROOM_ITEMS.find(i=>i.id===value&&i.slot===(action==='wall'?'wall':'furniture'));if(!i)return;
-  const r=roomState();if(gifts.some(g=>g.id===value)&&!r.owned.includes(value))return;
-  if(!purchase({...i,level:i.level||UNLOCK_LEVELS.room[value]||1},'room'))return;
-  if(action==='wall')r.wall=value;else{l.placements[slot]=value;r.furniture=l.placements[0]}
-  message='おへやを かざったよ！';
- }
- else if(action==='theme'){
-  const r=roomState(),theme=ROOM_ITEMS.find(i=>i.id===r.wall)?.theme||({garden:'forest',pinkroom:'candy',skyroom:'sky',nightroom:'star'}[r.wall]);
-  const items=ROOM_ITEMS.filter(i=>i.slot==='furniture'&&i.theme===theme&&r.owned.includes(i.id));
-  if(!items.length){render('この テーマの かぐを えらんで かってみよう。');return}
-  l.placements=Array.from({length:5},(_,n)=>n<capacity()?items[n]?.id||'none':l.placements[n]);r.furniture=l.placements[0];message='テーマを そろえて かざったよ！';
- }
- else if(action==='dress'){
-  const i=SHOP.find(i=>i.id===value);if(!i||!purchase({...i,level:UNLOCK_LEVELS.pet[i.id]}))return;
-  const e=friendState().equipped;if(e[i.slot]===value)delete e[i.slot];else e[i.slot]=value;message='きせかえしたよ！';
- }
- else if(action==='match'){
-  const m=matches.find(m=>m.id===value);if(!m||lock(m.level))return;const i=SHOP.find(i=>i.id===m.pet);if(!purchase(i))return;
-  friendState().equipped[i.slot]=i.id;delete avatarState().pair;Object.assign(avatarState(),{outfit:m.outfit,accessory:m.accessory});message='じぶんも '+selectedFriend().name+'も おそろい！';
+ else if(['furniture','wall','floor','theme','dress','match'].includes(action)){
+  const ok=S.commit(()=>{
+   if(action==='dress'){
+    const i=C.get(value);
+    if(!i||i.room||!purchase(i))return false;
+    message='きせかえしたよ！';
+    return S.wear(g,friendState(),i,true);
+   }
+   if(action==='match'){
+    const m=matches.find(m=>m.id===value);if(!m)return false;
+    const i=C.get(m.pet);if(!purchase(i))return false;
+    S.wear(g,friendState(),i);
+    delete avatarState().pair;
+    Object.assign(avatarState(),{outfit:m.outfit,accessory:m.accessory});
+    message='じぶんも '+selectedFriend().name+'も おそろい！';
+    return true;
+   }
+   const r=roomState();
+   if(action==='theme'){
+    const theme=ROOM_THEMES[r.wall];
+    const items=ROOM_ITEMS.filter(i=>i.slot==='furniture'&&i.theme===theme&&r.owned.includes(i.id));
+    if(!items.length){message='この テーマの かぐが まだ ないよ。';return false}
+    l.placements=Array.from({length:5},(_,n)=>n<capacity()?items[n]?.id||'none':l.placements[n]);
+    r.furniture=l.placements[0];message='テーマを そろえて かざったよ！';
+    return true;
+   }
+   const i=ROOM_ITEMS.find(i=>i.id===value&&i.slot===action);
+   if(!purchase(i))return false;
+   if(action==='furniture'){
+    l.placements[slot]=value;
+    r.furniture=l.placements[0];
+   }else r[action]=value;
+   message='おへやを かざったよ！';
+   return true;
+  });
+  render(ok?message:'えらべなかったよ。コインや きろくを たしかめてね。');
+  return;
  }
  else if(action==='food'){feedPet(value);return}
  else if(action==='ingredient'){if(lock(8)||l.dish||!ingredients.some(i=>i.id===value))return;if(chosen.includes(value))chosen=chosen.filter(x=>x!==value);else if(chosen.length<2)chosen.push(value);else{render('ふたつ えらんでいるよ。かえるときは、もういちど タップして はずそう。');return}}
@@ -146,7 +167,7 @@ function act(action,value,token){
  else if(action==='tripChoice'){if(!l.trip||l.trip.step>=2||!['0','1'].includes(value))return;l.trip.picks.push(Number(value));l.trip.step++}
  else if(action==='tripFinish'){
   const t=trips.find(t=>t.id===value&&l.trip?.id===value);if(!t||l.trip.step!==2)return;
-  if(!l.souvenirs.includes(t.gift))l.souvenirs.push(t.gift);const r=roomState();if(!r.owned.includes(t.gift))r.owned.push(t.gift);
+  if(!l.souvenirs.includes(t.gift))l.souvenirs.push(t.gift);const r=roomState();if(!r.owned.includes(t.gift))r.owned.push(t.gift);if(!g.bloom.seen.includes(t.gift))g.bloom.seen.push(t.gift);
   remember('trip-'+t.id,t.name+'へ はじめての たび',t.icon);l.trip=null;message='おかえり！ おみやげは おへや、しゃしんは アルバムに あるよ。';
  }
  else if(action==='tripPause'){tab='play';message='たびの つづきは「おでかけ」で いつでも あそべるよ。'}
@@ -158,7 +179,7 @@ function act(action,value,token){
  save();render(message);if(['tripStart','tripChoice','tripFinish','storyStart','storyChoice','storyFinish'].includes(action)){const panel=app.querySelector('.nl-content');if(panel)panel.scrollTop=0}if(action==='serve'){petReaction('pet-dance','✨ ♥ ✨');playFeedSound(true)}
 }
 petRoom=render;
-window.NiwatchiLife={act,state,token:()=>renderToken,rewards,trips,stories,recipes,clothes,furniture,capacity,storyOpen,photo};
+window.NiwatchiLife={act,state,sync,token:()=>renderToken,rewards,trips,stories,recipes,clothes,furniture,capacity,storyOpen,photo};
 const oldRailRoom=railRoom;
 railRoom=function(message=''){oldRailRoom(message);app.querySelector('.rail-room')?.insertAdjacentHTML('beforeend','<div class="nl-rail-link"><h2>🚂 でんしゃで おでかけ</h2><p>おはなばたけ・うみ・ゆきの まち・ほしの おかへ。</p><button class="primary" onclick="NiwatchiLife.openTrips()">いきさきを えらぶ →</button></div>')};
 window.NiwatchiLife.openTrips=function(){if(view!=='rail')return;renderProfile=person();tab='trip';render()};

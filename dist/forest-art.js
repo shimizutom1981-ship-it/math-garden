@@ -331,14 +331,13 @@ const ForestArt = (() => {
   function pet(friend,level,equipped,a,interactive=false,date=new Date(),pose=''){
     const key=petKey(friend.id,level,a,date);
     const [,,,,,,hx,hy,cx,cy]=pose==='reach'?[0,0,0,0,0,0,248,key==='baby'?207:162,228,323]:pets[key];
-    const costume=petCostume(equipped);
+    const {behind,front,extra=0}=FlowerArt.layers(key,pets[key],equipped,pose);
     const controls=interactive?`role="button" tabindex="0" onclick="petNiwatchi()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();petNiwatchi()}"`:'role="img"';
     const label=`レベル${level}の ${friend.name}${interactive?'を なでる':''}`;
     const pins=`--hx:${(hx||0)/6.27}%;--hy:${(hy||0)/6.27}%;--cx:${(cx||0)/6.27}%;--cy:${(cy||0)/6.27}%`;
     return `<span class="pet-scene fg-pet" ${controls} aria-label="${label}" data-spirit="${key}">
       <span class="pet-body friend-${friend.id}" style="${pins}"><span class="fg-fur">
-        <svg viewBox="0 0 627 627" aria-hidden="true"><ellipse cx="280" cy="${key==='baby'?568:586}" rx="201" ry="22" fill="#635228" opacity=".18"/>${pose?poseDrawing(key,a,pose):petDrawing(key,a)}</svg>
-        ${pose==='nap'?'':costume.hat+costume.bow+costume.badge+(pose?'':costume.hand)+costume.necklace}
+        <svg viewBox="0 ${-extra} 627 ${627+extra}" aria-hidden="true">${behind}<ellipse cx="280" cy="${key==='baby'?568:586}" rx="201" ry="22" fill="#635228" opacity=".18"/>${pose?poseDrawing(key,a,pose):petDrawing(key,a)}${front}</svg>
       </span></span></span>`;
   }
   function petIcon(key,a){
