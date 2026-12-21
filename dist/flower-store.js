@@ -13,6 +13,7 @@
   const placements=g=>g.life?.placements||[g.room?.furniture];
   const equipped=(g,item)=>[g,...Object.values(g.friends||{})].some(p=>p?.equipped?.[item.slot]===item.id);
   const placed=(g,item)=>item.slot==='furniture'?placements(g).includes(item.id):g.room?.[item.slot]===item.id;
+  const lookLimit=12;
   const inLooks=(g,item)=>g.bloom.looks.filter(look=>look.equipped[item.slot]===item.id);
   function reason(g,item){
     if(!item||!owns(g,item))return 'もっていないよ';
@@ -25,19 +26,27 @@
   function valid(g){
     const f=g.bloom;
     if(!Array.isArray(g.owned)||g.room?.owned!=null&&!Array.isArray(g.room.owned))return false;
+    const all=[...g.owned,...(g.room?.owned||[])];
+    if(new Set(all).size!==all.length)return false;
+    if(!f.seen.every(id=>!C.get(id)?.rarity||owns(g,C.get(id))||inBox(g,id)))return false;
     if(!Object.entries(f.box).every(([id,cost])=>{
       const item=C.get(id);
-      return item?.rarity&&cost>0&&!owns(g,item)&&f.seen.includes(id)&&!f.protected.includes(id);
+      return item?.rarity&&cost>0&&!owns(g,item)&&f.seen.includes(id)&&!f.protected.includes(id)&&
+        !(item.room?placed(g,item):equipped(g,item));
     }))return false;
     if(!f.favorites.every(id=>C.get(id)&&owns(g,C.get(id)))||
       !f.wishes.every(id=>C.get(id)?.rarity&&!owns(g,C.get(id)))||
-      !f.series.every(key=>Object.hasOwn(C.series,key)))return false;
-    if(!f.looks.every(look=>record(look)&&typeof look.name==='string'&&look.name.length<=32&&
-      record(look.equipped)&&Object.entries(look.equipped).every(([slot,id])=>C.wearSlots.includes(slot)&&C.get(id)?.slot===slot)))return false;
+      !f.series.every(key=>Object.hasOwn(C.series,key)&&C.groups[key].every(i=>f.seen.includes(i.id))))return false;
+    if(f.celebrations!==undefined&&(!Array.isArray(f.celebrations)||
+      !f.celebrations.every(key=>f.series.includes(key))||f.celebrations.length>f.series.length))return false;
+    if(f.looks.length>lookLimit||!f.looks.every(look=>record(look)&&typeof look.name==='string'&&look.name.length<=32&&
+      record(look.equipped)&&!(look.equipped.suit&&(look.equipped.hat||look.equipped.dress))&&
+      Object.values(look.equipped).every(id=>f.seen.includes(id))&&Object.entries(look.equipped).every(([slot,id])=>C.wearSlots.includes(slot)&&C.get(id)?.slot===slot)))return false;
     if(f.pending!=null){
       const result=f.pending;
-      if(!record(result)||result.number!==f.draws||!C.get(result.id)?.rarity||!f.seen.includes(result.id)||
-        typeof result.duplicate!=='boolean'||![result.coins,result.petals].every(n=>Number.isSafeInteger(n)&&n>=0))return false;
+      if(!record(result)||!f.draws||result.number!==f.draws||!C.get(result.id)?.rarity||!f.seen.includes(result.id)||
+        typeof result.duplicate!=='boolean'||!result.duplicate&&(!owns(g,C.get(result.id))||result.coins||result.petals)||
+        ![result.coins,result.petals].every(n=>Number.isSafeInteger(n)&&n>=0))return false;
     }
     return true;
   }
@@ -68,6 +77,7 @@
     if(f.wishes.includes(item.id))remove(f.wishes,item.id);
     if(!f.series.includes(item.series)&&C.groups[item.series].every(i=>f.seen.includes(i.id))){
       f.series.push(item.series);
+      (f.celebrations??=[]).push(item.series);
     }
     return true;
   }
@@ -111,6 +121,33 @@
     else C.wear(pet.equipped,item);
     return true;
   }
+  function lookName(value,n){
+    const name=String(value||'').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e]/g,'').trim();
+    return [...name].slice(0,16).join('')||'コーデ '+(n+1);
+  }
+  function keepLook(g,pet,friend,avatar,name,n=g.bloom.looks.length,date=R.jst()){
+    const looks=g.bloom.looks;
+    if(!pet||!Number.isInteger(n)||n<0||n>looks.length||n>=lookLimit)return false;
+    const equipped=C.clean(pet.equipped,g.owned);
+    if(!Object.keys(equipped).length)return false;
+    // A small snapshot reproduces the thumbnail even after evolution and
+    // sale, without embedding a bitmap or a copy of the learner's profile.
+    const {pair,form}=avatar;
+    looks[n]={name:lookName(name,n),friend,level:1+Math.floor(pet.growth/3),date,pair,form,equipped};
+    return true;
+  }
+  const missing=(g,look)=>Object.values(look.equipped).filter(id=>!g.owned.includes(id));
+  function applyLook(g,pet,n){
+    const look=g.bloom.looks[n];
+    if(!pet||!look||missing(g,look).length)return false;
+    pet.equipped=C.clean(look.equipped,g.owned);
+    return true;
+  }
+  function dropLook(g,n){
+    if(!Number.isInteger(n)||!g.bloom.looks[n])return false;
+    g.bloom.looks.splice(n,1);
+    return true;
+  }
   // All gameplay fields remain inside the original profile. If the single
   // compare-and-write fails, discard the tentative inventory and receipt.
   function commit(action){
@@ -130,5 +167,5 @@
     }
   }
   root.FlowerStore={init,valid,owns,inBox,price,reason,inLooks,placed,equipped,grant,buy,sell,recover,
-    favorite,wish,wear,salePrice,commit};
+    favorite,wish,wear,salePrice,commit,lookLimit,lookName,keepLook,missing,applyLook,dropLook};
 })(globalThis);

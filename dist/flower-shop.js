@@ -41,7 +41,7 @@
   }
   function entry(){
     const g=game();
-    return '<section class="fl-entry" aria-label="きせかえと おかいもの">'+goal()+'<div>'+
+    return (root.FlowerFestival?.invitation()||'')+'<section class="fl-entry" aria-label="きせかえと おかいもの">'+goal()+'<div>'+
       btn('open','shop',sign+'おみせ '+coinLabel(g.coins))+
       btn('open','wear',A.icon('bluebow')+'きせかえ')+
       (root.FlowerDraw?.entry()||btn('open','room',A.icon('bed')+'おへや'))+'</div></section>';
@@ -104,7 +104,8 @@
   function card(i){
     const g=game(),own=S.owns(g,i),box=S.inBox(g,i.id);
     const on=own&&(i.room?S.placed(g,i):pet().equipped[i.slot]===i.id);
-    const hint=ui.tab==='exchange'?petalLabel(FlowerSettings.rarity[i.rarity].exchange):
+    const hint=ui.tab==='book'?(own?tick+'もっている':box?'もどす箱':'みつけてない'):
+      ui.tab==='exchange'?petalLabel(FlowerSettings.rarity[i.rarity].exchange):
       on?'つかっている':own?tick+'もっている':box?'はこ '+coinLabel(S.price(g,i)):i.rarity?coinLabel(i.cost):'おでかけ';
     const label=g.bloom.favorites.includes(i.id)?lock:g.bloom.wishes.includes(i.id)?frame(heart(24,25,18,rose)):'';
     return btn('try',i.id,'<span class="fl-icon">'+A.icon(i.id)+'</span><strong>'+i.name+'</strong>'+
@@ -148,7 +149,9 @@
         btn('wish',i.id,wanted?'ほしいものから はずす':'ほしいものに いれる','','aria-pressed="'+wanted+'"')+
         (wanted&&f.wishes[0]!==i.id?btn('first',i.id,'いちばん ほしい！'):'');
     }
-    const where=i.rarity?saved?'もどす箱で いつでも もどせるよ。':own?'もっているよ。':'おみせ・おはなガチャ・はなびらで こうかん':i.source;
+    const way='おみせ・おはなガチャ・はなびらで こうかん';
+    const where=i.rarity?saved?'みつけたよ。もどす箱で いつでも もどせるよ。':
+      own?'もっているよ。'+(ui.tab==='book'?'<br>みつけかた　'+way:''):way:i.source;
     const trial=!i.room&&!on;
     const compare=trial?btn('compare','',ui.actual?'ためす':'いまの すがた') : '';
     const clash=i.slot==='suit'?'ぼうしと ふくは はずれるよ。':
@@ -171,6 +174,7 @@
   }
   function content(){
     const t=ui.tab;
+    if(ui.festival)return root.FlowerFestival.scene(ui.festival);
     if(ui.detail)return detail(C.get(ui.detail));
     if(t==='draw')return root.FlowerDraw.page();
     if(t==='book'&&root.FlowerCollection)return root.FlowerCollection.book();
@@ -186,11 +190,12 @@
   }
   function show(message='',y=0){
     if(!live())return;
-    const t=ui.tab,inside=!!ui.detail||t==='looks'||t==='exchange'||t==='draw';
+    const t=ui.tab,inside=!!ui.festival||!!ui.detail||t==='looks'||t==='exchange'||t==='draw';
     generation++;
-    app.innerHTML='<section class="fl-shop"><header>'+btn(inside?'back':'home','',inside?'← もどる':'← にわへ')+funds()+'</header>'+
+    const welcome=t==='draw'||ui.festival||ui.confirm?'':root.FlowerFestival?.invitation()||'';
+    app.innerHTML='<section class="fl-shop'+(game().bloom.still?' fl-still':'')+'"><header>'+btn(inside?'back':'home','',inside?'← もどる':'← にわへ')+funds()+'</header>'+
       (inside?'':'<nav aria-label="おみせと もちもの">'+Object.entries(tabs).map(([id,name])=>btn('tab',id,name,'','aria-pressed="'+(id===t)+'"')).join('')+'</nav>')+
-      '<div class="fl-note" role="status" aria-live="polite">'+esc(message)+'</div>'+content()+'</section>';
+      '<div class="fl-note" role="status" aria-live="polite">'+esc(message)+'</div>'+welcome+content()+'</section>';
     window.scrollTo?.(0,y);
     const shop=app.querySelector('.fl-shop');
     shop?.setAttribute('tabindex','-1');
@@ -205,14 +210,12 @@
     const epoch=generation;
     const run=()=>{
       if(!live()||epoch!==generation)return;
-      const count=game().bloom.series.length;
       const result=S.commit(action);
       if(!result){
         ui.confirm='';
         show('きろくできなかったよ。おうちの ひとと たしかめてね。');
         return;
       }
-      if(count<game().bloom.series.length)ui.completed=game().bloom.series.at(-1);
       success(result);
     };
     try{
@@ -221,10 +224,16 @@
     }finally{busy=false}
   }
   function back(){
+    if(ui.festival){delete ui.festival;return show('',ui.beforeShow)}
     if(ui.confirm){ui.confirm='';return show()}
+    if(ui.lookEdit!=null){delete ui.lookEdit;delete ui.erase;return show()}
     if(ui.detail){ui.detail='';return show('',ui.lastY)}
     if(ui.tab==='draw')return root.FlowerDraw.back();
-    if(ui.tab==='looks'||ui.tab==='exchange'){reset(ui.tab==='looks'?'wear':'shop');return show()}
+    if(ui.tab==='looks'||ui.tab==='exchange'){
+      const chosen=ui.friend;
+      reset(ui.tab==='looks'?'wear':'shop');ui.friend=chosen;
+      return show();
+    }
     home();
   }
   function transact(item){
@@ -241,7 +250,11 @@
     if(busy||!live())return;
     const i=C.get(id);
     switch(action){
-      case 'tab':reset(id);return show();
+      case 'tab':{
+        const chosen=ui.friend;
+        reset(id);ui.friend=chosen;
+        return show();
+      }
       case 'home':return home();
       case 'pet':return petRoom();
       case 'back':case 'cancel':return back();
@@ -252,6 +265,9 @@
         if(!i)return;
         ui.lastY=window.scrollY;
         ui.detail=id;ui.actual=false;
+        if(i.slot==='furniture'&&S.placed(game(),i)&&ui.tab!=='room'){
+          ui.place=NiwatchiLife.state().placements.indexOf(i.id);
+        }
         if(i.slot==='furniture'&&!S.placed(game(),i)&&ui.tab!=='room'){
           const n=NiwatchiLife.state().placements.slice(0,NiwatchiLife.capacity()).indexOf('none');
           ui.place=Math.max(0,n);
@@ -276,6 +292,7 @@
     const button=event.target.closest?.('button[data-fl]');
     if(!button||button.disabled||!app.contains(button))return;
     const {fl,id}=button.dataset;
+    if(fl==='festival')return root.FlowerFestival.start(id);
     if(fl==='open')return open(id);
     if(fl==='target')return open('shop',0,id);
     act(fl,id);
@@ -285,7 +302,7 @@
     if(!field||!live()||busy||!app.contains(event.target))return;
     ui[field]=field==='only'?event.target.checked:field==='place'?Number(event.target.value):event.target.value;
     ui.page=0;ui.actual=false;
-    show('',window.scrollY);
+    show('',field==='theme'?0:window.scrollY);
     app.querySelector('[data-fl-select="'+field+'"]')?.focus?.({preventScroll:true});
   });
   root.FlowerShop={home:entry,goal,open,show,reset,btn,stage,preview,shelf,card,select,friend,friendPick,pet,level,
