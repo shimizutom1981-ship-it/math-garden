@@ -77,7 +77,11 @@
     if(!cache.has(id)){
       const entry=parts.get(id);
       if(!entry)return '';
-      const body=entry.make();
+      let body=entry.make();
+      if(['wall','floor'].includes(C.get(id).slot)){
+        // Trim tile bleed at the seam both in the shop and in photos.
+        body='<svg width="360" height="200" overflow="hidden">'+body+'</svg>';
+      }
       cache.set(id,'<g data-piece="'+id+'" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>');
     }
     return cache.get(id);
@@ -86,7 +90,9 @@
     const entry=parts.get(id);
     if(!entry)return '';
     const {w,h}=entry;
-    return '<svg class="fl-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="-5 -5 '+(w+10)+' '+(h+10)+'">'+piece(id)+'</svg>';
+    const margin=['wall','floor'].includes(C.get(id).slot)?0:10;
+    const view=[-margin,-margin,w+margin*2,h+margin*2].join(' ');
+    return '<svg class="fl-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="'+view+'">'+piece(id)+'</svg>';
   }
   const kit={...palette,edge,brass,white,g,at,p,l,e,dot,box,repeat,mirror,radial,arc,pearl,
     gem,heart,star,spark,moon,flower,leaf,shell,bow,ring,rays,paw,butterfly,rainbow,cloud,register};

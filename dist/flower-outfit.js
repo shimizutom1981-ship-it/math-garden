@@ -26,7 +26,7 @@
     const eyeScale=Math.hypot(y2-y1,x2-x1)/70;
     const width=Math.min(size-45,baby?290:334),height=(baby?550:565)-cy;
     let behind='',front='';
-    if(eq.glow)behind+=g('translate(16 14) scale(2.96)',piece(eq.glow),'class="fl-aura"');
+    if(eq.glow)behind+=g('translate(29 29) scale(2.845)',piece(eq.glow),'class="fl-aura"');
     if(eq.back){
       const cape=capes.includes(eq.back);
       const back=piece(eq.back);

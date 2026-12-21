@@ -50,7 +50,8 @@
     rabbit:()=>suit(cream,rose,both(at(48,39,e(0,-6,18,35,cream)+e(0,-8,8,22,rose),1,-19)),
       eyes()+snout(white)+heart(90,46,7,rose),bib(white)+
       at(90,171,p('M-12-11Q0-17 12-11L0 22Z',honey)+leaf(0,-10,14,37)+l('M-9-6H2M-2 5H6',brass,2),1,28)),
-    grizzly:()=>suit(wood,cream,round(wood,cocoa),eyes()+snout(cream),bib()+buttons()),
+    grizzly:()=>suit(wood,cream,both(dot(47,34,26,wood,edge,2.6)+dot(47,34,16,cocoa))+
+      p('M75 24L64 16L84 17L92 6L105 24Z',wood),eyes()+snout(cream),bib()+buttons()),
     panda:()=>suit(cream,ink,round(ink,navy),both(at(58,45,e(0,0,16,12,ink),1,-35))+eyes(58,45)+snout(white),
       p('M42 141Q90 163 138 141L145 167Q90 183 35 167Z',ink)+leaf(85,195,32,27)+leaf(87,190,27,-37)),
     frog:()=>suit(green,mint,both(dot(50,36,25,green,edge,2)+dot(50,34,17,cream,edge,1))+eyes(50,36,10),
@@ -59,7 +60,8 @@
       eyes()+beak+both(e(39,60,10,6,coral,'none')),p('M34 166L59 184L74 162L90 185L112 165L125 182L146 160Q145 211 90 211Q35 211 34 166Z',cream)),
     penguin:()=>suit(navy,cream,'',both(e(62,47,16,14,cream,'none'))+eyes(62,46)+beak,
       bib(white)+bow(90,155,35,ruby),flippers(navy,white)),
-    fox:()=>suit(coral,cream,point(coral,ink),both(p('M33 44L69 51L41 59Z',cream)+l('M47 46L60 53',edge,3)+l('M34 76L16 69M32 83L12 81','#a62438',4))+
+    fox:()=>suit(coral,cream,both(p('M31 76L8 6Q49 14 67 53Z',coral)+p('M26 16L9 8L18 33Z',ink)+
+      p('M34 59L26 29L53 46Z',cream)),both(p('M33 44L69 51L41 59Z',cream)+l('M47 46L60 53',edge,3)+l('M34 76L16 69M32 83L12 81','#a62438',4))+
       snout()+gem(90,30,12,ruby),p('M46 145L68 165L90 151L112 165L134 145Q131 199 90 204Q49 199 46 145Z',cream)+flower(94,180,16,ruby)),
     lamb:()=>suit(cream,rose,both(at(27,43,e(0,0,24,14,rose),1,45))+arc(90,91,61,9,dot(0,0,17,cream,edge,1.6),-78,78),
       both(l('M47 48Q56 39 65 47',edge,3))+snout(rose)+both(at(23,68,dot(0,0,20,honey,edge,2)+l('M-15 1C-15-18 10-18 10-1Q9 10-1 8Q-10 5-4-3',edge,3))),

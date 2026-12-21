@@ -64,17 +64,17 @@
        l('M0 19L-5 73',white,2),1,68-i*20)))+flower(115,44,25,honey)
   });
   const corners=(body)=>at(100,100,repeat(4,i=>g('rotate('+(i*90)+') translate(0 -89)',body)));
-  const ringOf=(n,fn)=>at(100,100,repeat(n,i=>g('rotate('+(360*i/n)+') translate(0 '+(-92+(i%3)*4)+') rotate('+(-360*i/n)+')',fn(i))));
+  const ringOf=(n,fn)=>at(100,100,repeat(n,i=>g('rotate('+(360*i/n)+') translate(0 '+(-88+(i%3)*4)+') rotate('+(-360*i/n)+')',fn(i))));
   const meteor=(x,y,scale)=>at(x,y,p('M0 0L40-29L35-15L11 6Z',blue,brass,1)+star(0,0,13)+spark(35,-25,8,gold),scale);
   const lights=(n,color)=>ringOf(n,i=>spark(0,0,i%2?6:10,color));
   register('glow',200,200,{
     bonbonAura:()=>repeat(9,i=>at(100,100,g('rotate('+40*i+') translate(0 -79)',
       mirror(0,p('M-4 0L-17-9L-17 9Z',mint))+dot(0,0,10,i%2?rose:honey,edge,1.5)+
       l('M-3-7Q-7-5 1 0T2 7',white,3)+star(20,8,5,gold)))),
-    fireworks:()=>[[39,45,rose],[149,39,mint],[161,134,gold],[33,145,opal]].map(([x,y,f],i)=>
+    fireworks:()=>[[39,45,rose],[149,39,mint],[161,134,gold],[40,145,opal]].map(([x,y,f],i)=>
       at(x,y,dot(0,0,35,'#534b9718')+radial(0,0,13,
         l('M0-9Q2-19 1-25','#793f83',4.2)+l('M0-9Q2-19 1-25',f,3)+dot(0,-33,2.6,gold,brass,.8))+
-        radial(0,0,6,star(0,-18,4,i%2?gold:cream))+spark(0,0,9,white),.82+i%2*.17,i*14)).join('')+
+        radial(0,0,6,star(0,-18,4,i%2?gold:cream))+spark(0,0,9,white),.8+i%2*.16,0)).join('')+
       repeat(13,n=>spark(13+n*83%168,20+n*67%168,4+n%5,n%2?white:gold)),
     heartAura:()=>ringOf(10,i=>heart(0,0,i%2?9:14,i%3?rose:ruby))+mirror(100,spark(65,35,9,gold)+spark(30,148,12,gold)),
     glyphAura:()=>ring(100,100,91,gold,3)+dot(100,100,78,'none','#7b5dc0',2.5)+
@@ -94,7 +94,7 @@
       p('M0 13Q-9 4 0-6Q10 4 0 13Z',gold,'none'),1-i*.12,25-i*8))+spark(15,46,9,honey)),
     cosmosAura:()=>corners(star(0,0,11,opal))+at(100,100,e(0,0,104,45,'none','#7974c4',3)+
       e(0,0,105,58,'none','#d29748',2)+dot(-96,18,16,violet,brass,2)+e(-96,18,22,6,'none','#ffd85d',3)+
-      dot(99,-11,12,coral,brass,2)+moon(-63,-48,14)+spark(50,-47,12,blue),1,-33)+lights(14,violet),
+      dot(99,-11,12,coral,brass,2)+moon(-63,-48,14)+spark(50,-47,12,blue),.95,-33)+lights(14,violet),
     sakuraAura:()=>ringOf(15,i=>i%3===0?flower(0,0,13,rose):at(0,0,p('M0 10Q-14-2-4-9L0-6L4-9Q14-1 0 10Z',rose,'#bc677a',1),.83,i*29))
   });
 })();
