@@ -62,7 +62,7 @@ if(folder)fs.mkdirSync(folder,{recursive:true});
       const frames=rank==='UR'?[1,2,3,4,5,6,7,8]:[6,8];
       if(folder)for(const n of frames){
         await p.waitForFunction(n=>Number(document.querySelector('.fd-theatre')?.dataset.step)===n,n,{timeout:4200});
-        await p.waitForTimeout(n===6?275:n===1?230:n===4?330:n===7?295:170);
+        await p.waitForTimeout(n===6?275:n===1?230:n===2?310:n===3?362:n===4?330:n===7?295:170);
         await shot('bloom-'+rank+'-'+n,rect);
       }
       await p.locator('.fd-result').waitFor();

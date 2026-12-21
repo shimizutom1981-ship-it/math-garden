@@ -13,7 +13,7 @@
   const total=rank=>Math.round(lengths.reduce((a,n)=>a+n,0)*pace[rank]);
   function scenery(){
     return frame(cloud(70,74,115,white)+cloud(398,65,87,white)+cloud(200,29,57,cream)+
-      dot(414,86,25,gold,brass,1.5)+p('M0 191Q94 105 234 186Q394 102 480 174V364H0Z','#8dcfac','none')+
+      dot(111,86,25,gold,brass,1.5)+p('M0 191Q94 105 234 186Q394 102 480 174V364H0Z','#8dcfac','none')+
       p('M0 176Q118 143 299 205Q417 164 480 177V364H0Z','#bedc8e','none')+
       repeat(13,i=>at(12+i*38,192,l('M0-23V19','#b5ad75',13)+l('M0-23V19','#fff4d8',10)))+
       l('M0 185H480M0 204H480','#fff3d2',6)+
@@ -69,7 +69,7 @@
       frame('<g class="fd-flourish">'+flourish(rank)+'</g>')+
       '<div class="fd-arrive" style="'+start+'"><div class="fd-actor">'+actor+'</div>'+
       frame('<g class="fd-seed">'+seed+'</g>')+'</div>'+frame(
-        '<g class="fd-water">'+at(344,12,A.piece('sprinkler'),1.15,-19)+'</g>'+
+        '<g class="fd-water">'+at(327,25,A.piece('sprinkler'),1.15,-19)+'</g>'+
         '<g class="fd-drops">'+water+'</g><g class="fd-stem">'+stem+'</g>'+
         '<g class="fd-bud">'+at(296,158,bud)+'</g>'+
         '<g class="fd-bloom">'+at(296,158,blossom(rank))+'</g>'+reveal)+
