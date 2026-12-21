@@ -129,7 +129,11 @@ await session(async (_, url, browser) => {
         assert.equal(actual, cue, 'Frame ' + frame + ' got ' + actual + ' instead of ' + cue);
       }
       if (!preview || frame % 12 === 0 || i === n - 1) {
-        const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true });
+        const { data } = await cdp.send('Page.captureScreenshot', {
+          format: 'png',
+          optimizeForSpeed: true,
+          clip: { x: 0, y: 0, width: 390, height: 844, scale: preview ? 1 : 2 },
+        });
         await writeFile(path(frame), Buffer.from(data, 'base64'));
       }
       frame++;
@@ -148,13 +152,13 @@ await session(async (_, url, browser) => {
   save('hello');
   await record(1.75, { tap: '#sound' });
   assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true');
-  await record(1.4, {
+  await record(0.95, {
     drag: (p) => at(0.41 + 0.103 * Math.sin(p * 9.42), 0.346 - 0.025 * Math.cos(p * 18.84)),
     cue: 'pet',
   });
   await record(0.42);
   save('pet');
-  await record(1.32);
+  await record(1.79);
   await record(1.95, { tap: at(0.274, 0.22), cue: 'ear' });
   await record(2.5, { tap: at(0.735, 0.55), cue: 'tail' });
   await record(0.78, { tap: at(0.317, 0.592), cue: 'paw' });
@@ -230,7 +234,7 @@ await session(async (_, url, browser) => {
       '-threads',
       '3',
       '-af',
-      'volume=2.5',
+      'volume=5',
       '-c:a',
       'aac',
       '-b:a',

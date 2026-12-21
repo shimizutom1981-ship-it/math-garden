@@ -2,7 +2,7 @@
 
 2026年12月21日　｜　対象は「かずのにわ」Lv.5「わかばの しっぽ」
 
-[起動と再生成](README.md) ・ [動作動画](images/niwatchi.mp4) ・ [書き出しの測定値](qa/models.json)
+[起動と再生成](README.md) ・ [動作動画](images/niwatchi.mp4) ・ [書き出しの測定値](qa/models.json) ・ [第2回　にわっちに命を吹き込む](LIFE.md)
 
 ## Cの採用とスマートフォン向け試作
 

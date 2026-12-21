@@ -1,6 +1,18 @@
 # にわっち 3Dずかん
 
-**採用モデルはLv.5「わかばの しっぽ」のC案です。** スマートフォンでの試遊には [C 軽量版（1.99 MB）](models/niwatchi-C-lite.glb)、毛先や葉脈の拡大確認には [C 高精細版（6.41 MB）](models/niwatchi-C.glb) を選べます。A・B・Cの3デザイン、GLBはCの2種類を含めて4ファイルです。
+**採用モデルはLv.5「わかばの しっぽ」のC案です。** スマートフォンでの試遊には [C 軽量版（1.99 MB）](models/niwatchi-C-lite.glb)、毛先や葉脈の拡大確認には [C 高精細版（6.41 MB）](models/niwatchi-C.glb) を選べます。A・B・Cの3デザイン、GLBはCの3種類を含めて5ファイルです。
+
+## 第2回　にわっちに命を吹き込む
+
+[ふれあいを開く](http://127.0.0.1:3000/life.html) ・ [音付きの実演動画（48秒）](images/life.mp4) ・ [25動作入りGLB](models/niwatchi-C-life.glb) ・ [制作と検証の記録](LIFE.md)
+
+![なでたときの笑顔、居眠り、3問続けて正解したときのジャンプ](images/life.webp)
+
+サーバーを[起動](#画面を開く)し、図鑑の「ふれあい」を押します。頭を左右になでたり、葉の耳や手に触れたり、ちょうちょを指で動かしたりしてみてください。何も触らず約1分見守ると、頬をふき、近くまで来て、やがて眠ります。音は最初はオフです。「？」で部位ごとのボタンと「うごきを へらす」を選べます。
+
+[しぐさ版の図鑑](http://127.0.0.1:3000/index.html?life=1) では「＋16のしぐさ」から追加動作を選べます。指やマウスで回して横や後ろからも見てください。「GLBを保存」で選んだモデルを持ち出せます。
+
+## 第1回　モデルと数遊び
 
 [試遊動画を見る（19秒）](images/play.mp4) ・ [Cの画質比較](images/mobile.webp) ・ [検証レポート](REPORT.md) ・ [Godotでの比較](images/godot.webp)
 
@@ -23,8 +35,9 @@
 | 小さな顔アイコン | B　かわいさ重視版。目と双葉を大きく、頬を丸く | [6.02 MB](models/niwatchi-B.glb) | [Bを見る](images/turntable-B.webp) |
 | 大きく表示して鑑賞 | **C　立体感重視版・高精細**。葉の反り、胸と尾の厚み、毛先を強調 | [6.41 MB](models/niwatchi-C.glb) | [Cを見る](images/turntable-C.webp) |
 | スマートフォン・試遊 | **C　軽量版**。同じ形から毛束や葉脈を減らし、まぶたと横顔を調整 | [1.99 MB](models/niwatchi-C-lite.glb) | [軽量版を見る](images/turntable-C-lite.webp) |
+| 追加のしぐさを他のソフトで再生 | **C　しぐさ版・25動作**。軽量版に口元の変形と16動作を追加 | [2.45 MB](models/niwatchi-C-life.glb) | [同じ形の8方向](images/turntable-C-lite.webp) ・ [Godot比較](images/life-godot.webp) |
 
-各GLBにテクスチャ6枚と9動作を内蔵しています。1体だけでも使用できます。照明、床、背景はビューアー側にあります。
+すべてのGLBにテクスチャ6枚と基本9動作を内蔵しています。しぐさ版にはさらに16動作があります。照明、床、背景、蝶、音、触れた部位に応じた反応はビューアー側にあります。
 
 - [30.5秒の動作動画](images/niwatchi.mp4) ・ [9つのしぐさ](images/actions.webp) ・ [ジャンプの6コマ](images/jump.webp)
 - [初回と最終版](images/before-after.webp) ・ [輪郭の重ね図](images/silhouettes.webp) ・ [斜め上と96・51px](images/angles-small.webp)
@@ -37,7 +50,7 @@
 Node.js 22.12以上とnpmを使います。リポジトリが手元にある場合は、`experiments/niwatchi-3d` に移動し、次の最後の2行を実行します。
 
 ```sh
-git clone --single-branch --branch main https://github.com/shimizutom1981-ship-it/math-garden.git
+git clone --single-branch --branch experiment/niwatchi-life https://github.com/shimizutom1981-ship-it/math-garden.git
 cd math-garden/experiments/niwatchi-3d
 npm ci
 npm start
@@ -52,9 +65,9 @@ npm start
 | 横や背面、斜め上から見る | 画面を左右・上下にドラッグ。指でも回せます。「自動回転」はドラッグすると止まります。 |
 | 表情を拡大する | 2本指を開く、ホイール、または＋／−。倍率を押すと100%に戻ります。 |
 | 構図を戻す | 回転ボタンの隣の丸い矢印。向き・倍率を戻し、自動回転を止めます。 |
-| 画質を変える | 「C の画質」で高精細／軽量を選びます。画面幅700px以下、高さ500px以下のタッチ端末、または通信量節約の指定がある場合は初回に軽量版を選択します。画面を回しても設定は変わりません。 |
+| 画質を変える | 「C の種類」で高精細／軽量／しぐさを選びます。画面幅700px以下、高さ500px以下のタッチ端末、または通信量節約の指定がある場合は初回に軽量版を選択します。画面を回しても設定は変わりません。 |
 | 比べる | 「原画とくらべる」を押すと左が原画、右が3Dです。A/B/Cを切り替えても視点は保ちます。 |
-| しぐさを見る | 9つから選んで繰り返し再生。再生中は一時停止もできます。OSの動きを減らす設定では静止状態から始まります。 |
+| しぐさを見る | 基本9動作のほか、Cのしぐさ版はプルダウンで16動作を追加選択できます。再生中は一時停止もできます。OSの動きを減らす設定では静止状態から始まります。 |
 | 形を確かめる | 5種類の背景、拡大表示、ワイヤーフレーム。網目は拡大すると見やすくなります。 |
 | 数値を確認・保存する | ⓘ で読み込んだGLBの数値を確認。「GLBを保存」で現在の1体を書き出します。 |
 | キーボードで使う | 3D表示にフォーカスし、矢印で回転、＋／−で拡縮、Homeで視点リセット。Escで情報や拡大表示を閉じます。 |
@@ -67,10 +80,11 @@ npm start
 
 | 使い方 | 生成コマンド | 出力先 | 容量 |
 |---|---|---|---:|
-| 3問をすぐに遊ぶ。C軽量版のみ、ずかんへの移動なし | `npm run portable:play` | `.work/niwatchi-play.html` | 3.65 MB |
-| 3Dずかんで原画と見比べ、4つのGLBを保存。試遊にも移動可能 | `npm run portable` | `.work/niwatchi-3d.html` | 31.22 MB |
+| ふれあいと数遊びを1画面で遊ぶ。ずかんへの移動なし | `npm run portable:life` | `.work/niwatchi-life.html` | 3.89 MB |
+| 3問をすぐに遊ぶ。C軽量版のみ、ずかんへの移動なし | `npm run portable:play` | `.work/niwatchi-play.html` | 3.66 MB |
+| 3Dずかんで原画と見比べ、5つのGLBを保存。3問の試遊付き。ふれあいは別のHTMLです | `npm run portable` | `.work/niwatchi-3d.html` | 34.77 MB |
 
-どちらもThree.js、表示用のフォント、静止画モードの画像を含みます。動画は別ファイルです。オフラインの空ページにHTML本文を読み込む方法で検証しました。端末の設定でローカルHTMLの実行が制限される場合は、上のHTTP版を使います。
+いずれもThree.js、表示用のフォント、静止画モードの画像を含みます。動画は別ファイルです。オフラインの空ページにHTML本文を読み込む方法で検証しました。端末の設定でローカルHTMLの実行が制限される場合は、上のHTTP版を使います。
 
 ## 再生成とテスト
 
@@ -81,20 +95,24 @@ npm run build
 npm run baseline
 npm run render
 npm run mobile
+npm run life:export
+npm run life:poses
 npm test
+npm run test:life
 npm run test:portable
 ```
 
 | コマンド | 内容と出力 |
 |---|---|
 | `npm run build` | 原画照合、形状生成、陰影計算、キーフレーム作成、GLB書き出し、Khronos検査、別シーン再読込。`models/` と [qa/models.json](qa/models.json) を更新します。 |
-| `npm run build -- C-lite` | 軽量版だけを再生成します。モデル名を省略すると4ファイルとも生成します。 |
+| `npm run build -- C-lite` | 軽量版だけを再生成します。モデル名を省略すると元の4ファイルを生成します。しぐさ版はその後に `npm run life:export` で作ります。 |
 | `npm run baseline` | Git履歴のある環境で、初回コミット `ee4a42c` のモジュールだけを `git show` で読み直し、初回の画像を `.work/baseline/` に再生成。作業ツリーの切り替えはありません。 |
 | `npm run render` | ディスク上の3体から8方向、原画比較、俯瞰、縮小、しぐさ、ジャンプを生成。初回データがあれば改善前後と輪郭図も更新します。 |
 | `npm run mobile` | Cの2種類を22条件で比較。8方向、しぐさ、横顔、まばたき、4姿勢の静止画と [測定値](qa/mobile.json) を更新します。 |
 | `npm test` | GLBの独立性、デスクトップ、タッチ入力、キーボード、比較、各種設定、9動作の切り替え、ダウンロード一致、静止画モード、数あそびの選択肢・再挑戦・全問達成・視点復帰、描画中断時やGLB取得失敗時の試遊を検査。画面を `.work/ui/` に記録します。 |
 | `npm run viewer-shot` | `npm test` で撮影したPCとモバイルの画面を並べて [viewer.webp](images/viewer.webp) と [play.webp](images/play.webp) を作ります。 |
 | `npm run font` | 画面の文言を変更したときに、必要な文字を抽出して [丸ゴシック](art/maru.woff2) を更新。`npm test` が更新漏れを検出します。 |
+| `npm run test:life` | ふれあい版の状態遷移、操作、表示、単一HTML、WebGL再開を検査。[第2回の手順](LIFE.md) にGodot、Blender、動画の再生成も記載しています。 |
 | `npm run test:portable` | 単一HTMLを2種類生成し、通信を切った空ページで3Dと静止画での試遊、外部通信の有無、ずかんでのGLB保存を検査します。 |
 | `npm run geometry` | 頂点・面・境界辺・法線の向きと部品別の三角形数を [qa/geometry.json](qa/geometry.json) に記録します。 |
 | `npm run benchmark` | SwiftShaderで各案を2解像度、各40フレーム描画して [qa/benchmark.json](qa/benchmark.json) を更新します。ほかの重い処理を止めて測ります。 |
@@ -135,7 +153,7 @@ func _ready():
 ## ファイルの見取り図
 
 - [モデルの設計値](src/model.js) を起点に、[曲面と断面](src/shape.js)、[頭と表情](src/face.js)、[胴・手足・尾](src/body.js)、[葉](src/foliage.js)、[鞄](src/satchel.js) を組み立てます。
-- [軽量化](src/mobile.js) と [GLBの格納処理](scripts/pack.mjs) はC軽量版だけに適用されます。
+- [軽量化](src/mobile.js) と [GLBの格納処理](scripts/pack.mjs) はC軽量版と、それを元にしたCしぐさ版に適用されます。
 - [毛束](src/fleece.js)、[材質とテクスチャ](src/paint.js)、[近接する部位の陰影](src/occlusion.js) が表面を作ります。
 - [動作](src/motion.js)、[書き出し](src/prepare.js)、[再読込検査](qa/roundtrip.js)、[撮影](qa/capture.js) は独立しています。
 - [index.html](index.html)、[styles.css](styles.css)、[操作処理](src/viewer.js)、[3問の出題と反応](src/counting.js)、[照明とカメラ](src/studio.js) が確認画面です。
