@@ -3,6 +3,7 @@ import { strict as assert } from 'node:assert';
 import { session } from './browser.mjs';
 import { reference } from './ref.mjs';
 import validator from 'gltf-validator';
+import { pack } from './pack.mjs';
 
 await mkdir('models', { recursive: true });
 await mkdir('.work', { recursive: true });
@@ -35,7 +36,8 @@ await session(async (page) => {
       window.source = { root: rig.root, clips };
       return { data, stats };
     }, id);
-    const bytes = Buffer.from(model.data, 'base64');
+    const raw = Buffer.from(model.data, 'base64');
+    const bytes = id === 'C-lite' ? await pack(raw) : raw;
     const file = 'models/niwatchi-' + id + '.glb';
     await writeFile(file, bytes);
     const validation = await validator.validateBytes(new Uint8Array(await readFile(file)), {

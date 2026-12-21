@@ -157,5 +157,46 @@
         "triangles": 12200
       }
     }
+  },
+  "C-lite": {
+    "vertices": 30521,
+    "triangles": 42102,
+    "unusedVertices": 0,
+    "zeroArea": 0,
+    "boundaryEdges": 15140,
+    "inconsistentWinding": 0,
+    "sharedByMoreThanTwo": 0,
+    "opposingNormals": {
+      "Cheeks": {
+        "faces": 1,
+        "total": 9072
+      },
+      "Cowlick": {
+        "faces": 242,
+        "total": 1905
+      },
+      "LidL": {
+        "faces": 1,
+        "total": 448
+      },
+      "Tongue": {
+        "faces": 4,
+        "total": 672
+      },
+      "Shoot": {
+        "faces": 8,
+        "total": 800
+      }
+    },
+    "detailCost": {
+      "other": {
+        "vertices": 26972,
+        "triangles": 38492
+      },
+      "stitches": {
+        "vertices": 3549,
+        "triangles": 3610
+      }
+    }
   }
 }

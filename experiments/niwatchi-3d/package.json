@@ -29,6 +29,7 @@
     "three": "0.180.0"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
     "esbuild": "0.27.4",
     "gltf-validator": "2.0.0-dev.3.10",
     "playwright": "1.62.1",
