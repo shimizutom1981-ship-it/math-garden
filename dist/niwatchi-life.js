@@ -36,7 +36,15 @@ function placed(){
  return '<div class="nl-furniture" aria-label="かざっている かぐ">'+state().placements.slice(0,capacity()).map((id,n)=>
   '<span class="nl-place nl-place-'+n+'" title="'+(C.get(id)?.name||'')+'">'+A.icon(id)+'</span>').join('')+'</div>';
 }
-function nextReward(){const next=rewards.find(r=>r.level>mainPetLevel());return `<details class="nl-unlocks"><summary>${next?'🎁 つぎは Lv.'+next.level+'：'+next.name:'🌈 Lv.100までの あそびが ぜんぶ かいほう！'}</summary><p>にわっちの レベルで あそびが ふえるよ。おかいものには コインを つかうよ。</p><ol>${rewards.map(r=>'<li class="'+(r.level<=mainPetLevel()?'nl-earned':'')+'">'+(r.level<=mainPetLevel()?'✓ ':'🔒 ')+'Lv.'+r.level+' '+r.name+'</li>').join('')}</ol></details>`;}
+function nextReward(){
+ const level=mainPetLevel(),next=rewards.find(r=>r.level>level);
+ const xp=FlowerRewards.status(game().bloom.xp);
+ const line=next?'🎁 つぎは Lv.'+next.level+'　'+next.name:'🌈 '+xp.title+'　Lv.'+level;
+ return '<details class="nl-unlocks"><summary>'+line+'</summary>'+
+  '<p>にわっちの しょうごう　<strong>'+xp.title+'</strong><br>いままでに '+xp.xp.toLocaleString('ja-JP')+' XP</p>'+
+  '<p>おべんきょうで そだつよ。おやすみしても ちいさく ならないよ。</p>'+
+  '<ol>'+rewards.map(r=>'<li class="'+(r.level<=level?'nl-earned':'')+'">'+(r.level<=level?'✓ ':'🔒 ')+'Lv.'+r.level+' '+r.name+'</li>').join('')+'</ol></details>';
+}
 function playPanel(){const f=selectedFriend();return `<h2>${f.name}と あそぼう</h2><p>タップでも なでなで できるよ。あそびは いつでも むりょう。</p><div class="nl-grid nl-play">${[['stroke','🤲','なでなで',1],['tickle','💗','こちょこちょ',2],['jump','🐾','ジャンプ',4],['ball','⚽','ボールあそび',7],['fly','☁️','そらを とぶ',15]].map(([id,icon,name,lv])=>btn('play',id,icon+' '+name+(lock(lv)?'<small>にわっち Lv.'+lv+'</small>':''),lock(lv))).join('')}${btn('play','five','🙌 ハイタッチ'+(petLevel()<3?'<small>'+f.name+' Lv.3</small>':''),petLevel()<3)}${btn('play','dance','🎵 なかよし ダンス'+(petLevel()<5?'<small>'+f.name+' Lv.5</small>':''),petLevel()<5)}</div><h3>いっしょに あそぶ ともだち</h3>${friendPicker()}<p class="nl-note">すきな ともだちを えらんで、ごはんや おはなしを たのしもう。</p>`;}
 function roomPanel(){
  const l=state();

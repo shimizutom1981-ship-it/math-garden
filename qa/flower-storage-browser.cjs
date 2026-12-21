@@ -465,9 +465,51 @@ async function practice(browser){
     console.log('PASS rejected deposits and retry in all five-question sets and the adventure exam');
   }finally{await ctx.close()}
 }
+async function queued(browser){
+  const ctx=await context(browser),p=await open(ctx);
+  try{
+    await p.evaluate(()=>{
+      setNoListening(true);NiwatchiLife.state();game().bloom.tickets=1;save();home();
+      Object.defineProperty(navigator,'locks',{configurable:true,value:{
+        request:()=>Promise.reject(new DOMException('Denied by browser','SecurityError'))
+      }});
+    });
+    await fl(p,'open','draw');
+    const before=await stored(p);
+    await fl(p,'draw-start');
+    await p.locator('.fl-note').filter({hasText:'できなかったよ'}).waitFor();
+    assert.deepEqual(await stored(p),before);
+    assert.equal((await state(p)).game.bloom.tickets,1);
+    // The old profile is left while the new lock request is still queued.
+    await p.evaluate(()=>{
+      navigator.locks.request=(_name,run)=>new Promise(resolve=>{
+        window.finishQueue=()=>resolve(run());
+      });
+      document.querySelector('[data-fl=draw-start]').click();
+      const picker=document.querySelector('#profile');
+      picker.value='1';picker.dispatchEvent(new Event('change'));
+      window.finishQueue();
+      delete navigator.locks;
+    });
+    await p.waitForSelector('.fl-entry');
+    assert.equal((await stored(p)).current,1);
+    assert.equal((await state(p)).game.bloom.draws,0);
+    assert.equal((await state(p)).game.bloom.tickets,0);
+    assert.deepEqual((await stored(p)).profiles[0].game,before.profiles[0].game);
+    await p.reload();await pick(p);
+    assert.equal((await state(p)).game.bloom.tickets,1);
+    assert.equal((await state(p)).game.bloom.draws,0);
+    await fl(p,'open','draw');await fl(p,'draw-start');
+    await p.locator('.fd-result').waitFor();
+    assert.equal((await state(p)).game.bloom.tickets,0);
+    assert.equal((await state(p)).game.bloom.draws,1);
+    assert.deepEqual(errors,[]);
+    console.log('PASS denied lock, child switch during queued draw, clean retry after reload');
+  }finally{await ctx.close()}
+}
 // RUN ALL
 (async()=>{
   const browser=await launch();
-  try{await upgrade(browser);await failure(browser);await practice(browser);await tabs(browser)}
+  try{await upgrade(browser);await failure(browser);await practice(browser);await tabs(browser);await queued(browser)}
   finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

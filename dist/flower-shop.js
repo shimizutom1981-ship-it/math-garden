@@ -207,19 +207,26 @@
     if(busy||!live())return;
     busy=true;
     const epoch=generation;
+    let entered=false;
+    const failed=()=>{
+      ui.confirm='';
+      show('きろくできなかったよ。おうちの ひとと たしかめてね。');
+    };
     const run=()=>{
+      entered=true;
       if(!live()||epoch!==generation)return;
       const result=S.commit(action);
-      if(!result){
-        ui.confirm='';
-        show('きろくできなかったよ。おうちの ひとと たしかめてね。');
-        return;
-      }
+      if(!result)return failed();
       success(result);
     };
     try{
       if(navigator.locks?.request)await navigator.locks.request('kazunoniwa-v1',run);
       else run();
+    }catch(error){
+      // A policy can expose the Locks API but deny its use. Never replay an
+      // operation which might already have touched the inventory.
+      if(entered)throw error;
+      if(live()&&epoch===generation)failed();
     }finally{busy=false}
   }
   function back(){
