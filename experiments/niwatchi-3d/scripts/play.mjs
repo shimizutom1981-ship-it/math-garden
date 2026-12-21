@@ -3,7 +3,7 @@
 import { session } from './browser.mjs';
 import assert from 'node:assert/strict';
 
-await session(async (page, url) => {
+await session(async (page, url, browser) => {
   const errors = [],
     files = [];
   page.on('pageerror', (err) => errors.push(err.message));
@@ -135,4 +135,50 @@ await session(async (page, url) => {
       sizes.length +
       ' layouts and pixel-identical viewer restoration passed.'
   );
+  await page.close();
+
+  // The puzzle should survive a renderer reset while an answer is in progress.
+  const phone = await browser.newPage({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+  });
+  phone.on('pageerror', (err) => errors.push(err.message));
+  const ready = () => phone.waitForSelector('[data-variant=C-lite]');
+  const still = () => phone.waitForSelector('.cue-image');
+  const itemsOnPhone = phone.locator('#tray button');
+  await phone.goto(url + '/#play');
+  await ready();
+  await itemsOnPhone.first().tap();
+  const label = await itemsOnPhone.first().getAttribute('aria-label');
+  const reset = await phone.evaluateHandle(() =>
+    document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context')
+  );
+  if (await reset.evaluate((ext) => Boolean(ext))) {
+    await reset.evaluate((ext) => ext.loseContext());
+    await still();
+    const count = await itemsOnPhone.count();
+    await phone.getByRole('button', { name: String(count), exact: true }).tap();
+    await phone.locator('#next').waitFor();
+    await reset.evaluate((ext) => ext.restoreContext());
+    await ready();
+    assert.equal(await itemsOnPhone.first().getAttribute('aria-label'), label);
+    assert.equal(await phone.locator('#steps .earned').count(), 1);
+    await phone.locator('#next').tap();
+    assert.equal(await itemsOnPhone.count(), 3);
+    console.log('GL context lost after counting, answer accepted and progress kept on restore.');
+  } else console.log('Skipped context loss test. WEBGL_lose_context is unavailable.');
+  await reset.dispose();
+
+  // Fail only the first model request. A return to the viewer retries it.
+  await phone.route('**/models/*.glb', (route) => route.fulfill({ status: 503 }), { times: 1 });
+  await phone.reload();
+  await still();
+  await itemsOnPhone.first().tap();
+  assert.equal(await phone.locator('#tray [aria-pressed=true]').count(), 1);
+  await phone.tap('#back');
+  await ready();
+  assert.deepEqual(errors, []);
+  console.log('Counting works without the GLB and the viewer retries successfully.');
 });
