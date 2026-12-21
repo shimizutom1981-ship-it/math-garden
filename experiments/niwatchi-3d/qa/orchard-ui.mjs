@@ -82,20 +82,52 @@ const readSizes = () =>
 export async function layouts(p, out) {
   const results = [],
     issues = [];
-  for (const [width, height] of tests) {
-    await p.setViewportSize({ width, height });
-    const data = await p.evaluate(readSizes);
-    const item = { width, height, ...data };
-    if (data.issues.length) {
-      issues.push(item);
-      if (issues.length < 6) await p.screenshot({ path: out + '/layout-' + width + '-' + height + '.png' });
+  for (const phase of ['move', 'answer', 'won', 'receipt']) {
+    const actual = await p.evaluate((phase) => {
+      const pick = (s) => document.querySelector(s).click();
+      const place = () => pick('#crate .filled');
+      const check = () => pick('#check');
+      const choose = (n) =>
+        [...document.querySelectorAll('#choices button')].find((el) => Number(el.textContent) === n).click();
+      if (phase === 'answer') {
+        place();
+        place();
+        check();
+      }
+      if (phase === 'won') choose(15);
+      if (phase === 'receipt') {
+        for (const [moves, answer] of [
+          [4, 13],
+          [1, 14],
+        ]) {
+          pick('#next');
+          for (let i = 0; i < moves; i++) place();
+          check();
+          choose(answer);
+        }
+        pick('#next');
+      }
+      return document.querySelector('#shop').dataset.phase;
+    }, phase);
+    assert.equal(actual, phase);
+    for (const [width, height] of tests) {
+      await p.setViewportSize({ width, height });
+      const data = await p.evaluate(readSizes);
+      const item = { phase, width, height, ...data };
+      if (data.issues.length) {
+        issues.push(item);
+        if (issues.length < 6)
+          await p.screenshot({ path: out + '/layout-' + phase + '-' + width + '-' + height + '.png' });
+      }
+      results.push(item);
     }
-    results.push(item);
   }
   await writeFile(out + '/layout.json', JSON.stringify(results, null, 2) + '\n');
   console.log(
     tests.length,
-    'sizes. Smallest tap area side (CSS pixels):',
+    'sizes,',
+    results.length,
+    'layouts. Smallest tap area side (CSS pixels):',
     Math.min(...results.map((r) => r.target)),
     Math.min(...results.map((r) => r.button)),
     'buttons.'
@@ -178,6 +210,11 @@ export async function ordersCheck(p, out) {
             $('#check').click();
             if (x !== null) {
               check(phase() === 'answer', 'second step');
+              if (x > 10) {
+                check($('#basket strong').textContent === '10こ', 'full ten');
+                check($('#crate strong').textContent === x - 10 + 'こ', 'visible remainder');
+                check($('#prompt').textContent === 'かごと はこで なんこ？', 'ask about both');
+              }
               const options = [...document.querySelectorAll('#choices button')];
               for (const choice of options)
                 if (Number(choice.textContent) !== x) {

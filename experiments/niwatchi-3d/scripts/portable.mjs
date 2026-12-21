@@ -55,6 +55,9 @@ for (const name of orchard
           'actions',
           'actions-C-lite',
           'life-poses',
+          'C-orchard',
+          'orchard-actions',
+          'orchard-views',
           'turntable-A',
           'turntable-B',
           'turntable-C',
@@ -65,12 +68,12 @@ for (const name of orchard
 }
 for (const id of playOnly || orchard || life
   ? ['C-lite']
-  : [...Object.keys(JSON.parse(await readFile('qa/models.json'))), 'C-life']) {
+  : [...Object.keys(JSON.parse(await readFile('qa/models.json'))), 'C-life', 'C-orchard']) {
   const path = 'models/niwatchi-' + id + '.glb';
   files[path] = await embed(path);
 }
 // These links need a second HTML file on the HTTP server.
-html = html.replace(/<a [^>]*id="(?:meet|book|market)"[^>]*>[\s\S]*?<\/a\s*>/g, '');
+html = html.replace(/<a\s+[^>]*id="(?:meet|book|market)"[^>]*>[\s\S]*?<\/a\s*>/g, '');
 if (playOnly) {
   html = html
     .replace('<html lang="ja">', '<html lang="ja" data-play-only>')

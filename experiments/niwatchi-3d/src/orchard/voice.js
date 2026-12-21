@@ -70,13 +70,7 @@ export function voice(asset, onError) {
     const seconds = ctx.currentTime - current.at;
     if (seconds < 0 || seconds >= current.duration) return null;
     const hz = track.buf.sampleRate;
-    // A slight anticipatory opening, with a 45 ms RMS window over the
-    // decoded speech only. Bells never cause mouth movement.
-    const offset = Math.max(0, Math.round((current.start + seconds + 0.006) * hz));
-    const n = Math.min(Math.round(0.045 * hz), track.pixels.length - offset);
-    let energy = 0;
-    for (let i = 0; i < n; i++) energy += track.pixels[offset + i] ** 2;
-    return clamp(Math.sqrt(energy / Math.max(1, n)) * 6);
+    return loudness(track.pixels, hz, current.start + seconds);
   }
   function ding(n, kind = 'move') {
     if (!enabled || !ctx) return;
@@ -140,8 +134,19 @@ export function voice(asset, onError) {
     ding,
     speak,
     envelope,
+    duration: (text) => (enabled ? (track?.times[text]?.[1] ?? 1.15) : 0),
     get enabled() {
       return enabled;
     },
   };
+}
+
+export function loudness(pixels, hz, seconds) {
+  // A slight anticipatory opening, with a 45 ms RMS window over the
+  // decoded speech only. Bells never cause mouth movement.
+  const offset = Math.max(0, Math.round((seconds + 0.006) * hz));
+  const n = Math.min(Math.round(0.045 * hz), pixels.length - offset);
+  let energy = 0;
+  for (let i = 0; i < n; i++) energy += pixels[offset + i] ** 2;
+  return clamp(Math.sqrt(energy / Math.max(1, n)) * 6);
 }

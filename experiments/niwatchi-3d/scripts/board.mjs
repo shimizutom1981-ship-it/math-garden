@@ -96,14 +96,14 @@ export async function turntable(id, title, frame) {
   }
   await turn.save('turntable-' + id);
 }
-export async function poses(output, title, frame) {
+export async function poses(output, title, frame, labels = clips) {
   const actions = new Board(1530, 1584, 'にわっちのしぐさ', title + '　・　GLBから再生');
-  for (const [i, name] of Object.keys(clips).entries()) {
+  for (const [i, name] of Object.keys(labels).entries()) {
     const x = 38 + (i % 3) * 490,
       y = 126 + Math.floor(i / 3) * 479;
     actions.rect(x, y, 470, 461, 21, name === 'Jump' ? '#fff0d5' : '#fffdf8');
     await actions.stamp(frame('motion-' + name), x + 27, y, 416);
-    actions.text(clips[name], x + 235, y + 430, 24);
+    actions.text(labels[name], x + 235, y + 430, 24);
   }
   await actions.save(output);
 }

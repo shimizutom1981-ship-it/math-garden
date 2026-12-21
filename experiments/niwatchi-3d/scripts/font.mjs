@@ -15,6 +15,7 @@ const texts = await Promise.all(
     'life.html',
     'orchard.html',
     'src/orchard/main.js',
+    'src/orchard/gestures.js',
     'src/orchard/orders.js',
     'src/orchard/phrases.js',
     'src/life/main.js',

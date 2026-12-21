@@ -1,0 +1,60 @@
+{
+  "frames": 850,
+  "meshesTested": 24,
+  "clips": {
+    "Idle": {
+      "frames": 125,
+      "left": 125,
+      "right": 125,
+      "otherHits": 0
+    },
+    "Blink": {
+      "frames": 62,
+      "left": 62,
+      "right": 62,
+      "otherHits": 0
+    },
+    "Offer": {
+      "frames": 94,
+      "left": 94,
+      "right": 94,
+      "otherHits": 0
+    },
+    "Jump": {
+      "frames": 76,
+      "left": 76,
+      "right": 76,
+      "otherHits": 0
+    },
+    "Tilt": {
+      "frames": 97,
+      "left": 97,
+      "right": 97,
+      "otherHits": 0
+    },
+    "Count": {
+      "frames": 117,
+      "left": 117,
+      "right": 117,
+      "otherHits": 0
+    },
+    "Request": {
+      "frames": 90,
+      "left": 90,
+      "right": 90,
+      "otherHits": 0
+    },
+    "GroupTen": {
+      "frames": 95,
+      "left": 95,
+      "right": 95,
+      "otherHits": 0
+    },
+    "Thanks": {
+      "frames": 94,
+      "left": 94,
+      "right": 94,
+      "otherHits": 0
+    }
+  }
+}

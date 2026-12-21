@@ -1,5 +1,8 @@
 // Small, locally drawn controls. Each pictogram also has a text label.
+import { gestures } from './orchard/gestures.js';
 const paths = {
+  Ask: '<path fill="#fde7a1" d="M4 3h16q2 0 2 2v10q0 2-2 2h-6l-6 5 1-5H4q-2 0-2-2V5q0-2 2-2Z" stroke="#89532c"/><path stroke="#89532c" stroke-width="2.8" d="M7 10h.01M12 10h.01M17 10h.01"/>',
+  Ten: '<rect x="1" y="6" width="22" height="12" rx="2" fill="#daf09e" stroke="#2f804d"/><path stroke="#2f804d" stroke-width="1.2" d="M1 12h22M5 6v12M10 6v12M14 6v12M19 6v12"/>',
   back: '<path d="M20 12H4L11 5M4 12L11 19"/>',
   split: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M3 16l4-4 5 5M16 9h1M16 13h1"/>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/>',
@@ -86,13 +89,20 @@ export function renderIcons() {
   document.querySelectorAll('[data-icon]').forEach((el) => {
     el.innerHTML = symbol(el.dataset.icon);
   });
+  clipButtons(false);
+}
+// Reuse the controls when switching models, preserving focus and listeners.
+export function clipButtons(shop) {
   const container = document.querySelector('#clips');
-  for (const [name, [label]] of Object.entries(actions)) {
-    const button = document.createElement('button');
+  if (container.dataset.shop === String(shop)) return;
+  container.dataset.shop = String(shop);
+  const choices = shop ? gestures : actions;
+  for (const [i, [name, [label, key]]] of Object.entries(choices).entries()) {
+    const button = container.children[i] ?? document.createElement('button');
     button.type = 'button';
     button.dataset.clip = name;
-    button.innerHTML = symbol(name) + '<span>' + label + '</span>';
+    button.innerHTML = symbol(shop ? key : name) + '<span>' + label + '</span>';
     button.setAttribute('aria-pressed', String(name === 'Idle'));
-    container.append(button);
+    if (!button.isConnected) container.append(button);
   }
 }

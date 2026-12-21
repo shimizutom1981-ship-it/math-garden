@@ -1,0 +1,91 @@
+{
+  "C-orchard": {
+    "meshes": 25,
+    "vertices": 35935,
+    "triangles": 47975,
+    "materials": 10,
+    "textures": 6,
+    "targets": 23,
+    "sizeMetres": [
+      0.96591,
+      1.17722,
+      0.9433
+    ],
+    "minY": 0,
+    "clips": [
+      {
+        "name": "Idle",
+        "seconds": 4.133
+      },
+      {
+        "name": "Blink",
+        "seconds": 2.033
+      },
+      {
+        "name": "Offer",
+        "seconds": 3.1
+      },
+      {
+        "name": "Jump",
+        "seconds": 2.5
+      },
+      {
+        "name": "Tilt",
+        "seconds": 3.2
+      },
+      {
+        "name": "Count",
+        "seconds": 3.867
+      },
+      {
+        "name": "Request",
+        "seconds": 2.967
+      },
+      {
+        "name": "GroupTen",
+        "seconds": 3.133
+      },
+      {
+        "name": "Thanks",
+        "seconds": 3.1
+      }
+    ],
+    "speech": {
+      "Request": {
+        "text": "かごに 3こ いれてね",
+        "atlas": "orchard-voice.mp3",
+        "start": 44.33052,
+        "duration": 2.18477,
+        "delay": 0.23333333333333334
+      },
+      "GroupTen": {
+        "text": "まず かごを 10こに しよう",
+        "atlas": "orchard-voice.mp3",
+        "start": 131.87963,
+        "duration": 2.33477,
+        "delay": 0.23333333333333334
+      },
+      "Thanks": {
+        "text": "ありがとう！ ぜんぶ できたね！",
+        "atlas": "orchard-voice.mp3",
+        "start": 13.77054,
+        "duration": 2.31977,
+        "delay": 0.23333333333333334
+      }
+    },
+    "bytes": 2209104,
+    "sha256": "db5759b1acbcbab74a0031489ccb898c24ce96e8ee2937bcd92d61fc65f781b9",
+    "sourceSha256": "f9d3a5515cccc4fb19670f67973b497de74dbabcb9173216e33b370ed1f6f9d0",
+    "sampleHz": 30,
+    "newClips": 9,
+    "frames": 850,
+    "maxError": 0.000028392363795148867,
+    "validation": {
+      "version": "2.0.0-dev.3.10",
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0
+    }
+  }
+}

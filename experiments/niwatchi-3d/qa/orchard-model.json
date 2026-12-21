@@ -1,7 +1,7 @@
 {
   "samples": 66,
-  "minFingerMm": -1.446,
-  "maxFingerMm": -0.254,
-  "closestOtherVertexMm": 2.659,
-  "appleTriangles": 5120
+  "minFingerMm": -1.034,
+  "maxFingerMm": -0.598,
+  "closestOtherVertexMm": 3.167,
+  "appleTriangles": 5108
 }

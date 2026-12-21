@@ -2,7 +2,7 @@ import * as T from 'three';
 import { readCharacter } from './loader.js';
 import { newStage } from './studio.js';
 import { inspect } from './metrics.js';
-import { renderIcons, symbol } from './icons.js';
+import { renderIcons, symbol, clipButtons } from './icons.js';
 import { counting } from './counting.js';
 
 renderIcons();
@@ -36,9 +36,12 @@ let quality =
     : 'full';
 const extras = $('#extras');
 if (!playOnly && new URLSearchParams(location.search).get('life') === '1') quality = 'life';
+if (!playOnly && new URLSearchParams(location.search).get('orchard') === '1') quality = 'orchard';
 const variantFor = (id) => (id === 'C' && quality !== 'full' ? 'C-' + quality : id);
 const labelFor = (id) =>
-  id === 'C' ? { full: 'C 高精細版', lite: 'C 軽量版', life: 'C しぐさ版' }[quality] : id;
+  id === 'C'
+    ? { full: 'C 高精細版', lite: 'C 軽量版', life: 'C しぐさ版', orchard: 'C おみせ版' }[quality]
+    : id;
 const stillVariant = (id) => (variantFor(id) === 'C-life' ? 'C-lite' : variantFor(id));
 const topology = new T.MeshBasicMaterial({
   color: 0x104c59,
@@ -175,14 +178,19 @@ function enable3D(value) {
 }
 function stills(id) {
   if (isGame()) return;
-  $('#still-turn').src = asset('images/turntable-' + stillVariant(id) + '.webp');
+  const shop = variantFor(id) === 'C-orchard';
+  $('#still-turn').src = asset(
+    shop ? 'images/orchard-views.webp' : 'images/turntable-' + stillVariant(id) + '.webp'
+  );
   const life = variantFor(id) === 'C-life';
   $('#still-poses').src = asset(
-    life
-      ? 'images/life-poses.webp'
-      : variantFor(id) === 'C-lite'
-        ? 'images/actions-C-lite.webp'
-        : 'images/actions.webp'
+    shop
+      ? 'images/orchard-actions.webp'
+      : life
+        ? 'images/life-poses.webp'
+        : variantFor(id) === 'C-lite'
+          ? 'images/actions-C-lite.webp'
+          : 'images/actions.webp'
   );
   const label = life
     ? 'C しぐさ版の代表的な12場面'
@@ -226,6 +234,14 @@ async function load(id, restoredTime) {
   choose('[data-quality]', id === 'C' ? $('[data-quality=' + quality + ']') : null);
   choose('.choice', $('[data-design="' + id + '"]'));
   extras.disabled = true;
+  const shop = variant === 'C-orchard';
+  clipButtons(shop);
+  const meet = $('#meet');
+  if (meet) {
+    meet.href = shop ? './orchard.html' : './life.html';
+    meet.textContent = shop ? 'おみせへ' : 'ふれあい';
+    meet.title = shop ? 'にわっちの りんごやさん' : 'にわっちと いっしょ';
+  }
   poster.src = asset('images/' + stillVariant(id) + '.webp');
   const save = $('#save');
   save.setAttribute('aria-label', labelFor(id) + ' のGLBを保存');
@@ -308,7 +324,7 @@ function resize() {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
   if (!w || !h) return;
-  const lite = ['C-lite', 'C-life'].includes(model?.variant);
+  const lite = ['C-lite', 'C-life', 'C-orchard'].includes(model?.variant);
   const ratio = Math.min(devicePixelRatio, lite ? 1.5 : 2, (lite ? 960 : 1600) / Math.max(w, h));
   studio.renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
   dirty = true;
@@ -329,7 +345,7 @@ function draw(dt) {
   const phase = Math.sin((Math.PI * model.action.time) / model.action.getClip().duration) ** 2;
   const lift = clamp(model.bounce.position.y / 106, 0, 1);
   const life = model.variant === 'C-life';
-  const flying = clip === 'Jump' ? phase : life ? lift : 0;
+  const flying = model.variant === 'C-orchard' ? lift : clip === 'Jump' ? phase : life ? lift : 0;
   const wave = clip === 'Wave' ? Math.min(1, phase * 2.2) : 0;
   const travel = life ? model.root.children[0].position.z : 0;
   studio.ground.position.z = travel;
@@ -347,8 +363,9 @@ function draw(dt) {
   const comparing = !$('#original').hidden;
   const narrow = canvas.clientWidth < 430 && !comparing;
   const focus = clamp((zoom - 1) * 0.88, 0, 1);
+  const shop = model.variant === 'C-orchard' && !comparing;
   const span = Math.max(
-    (savedView ? 725 : comparing ? 775 : narrow ? 718 : 764) + 108 * flying,
+    (savedView ? 725 : comparing ? 775 : shop ? (narrow ? 845 : 790) : narrow ? 718 : 764) + 108 * flying,
     (comparing ? 644 : 630) / aspect
   );
   // Centre on the face as the user zooms in. At high elevations the model
@@ -357,7 +374,15 @@ function draw(dt) {
     (64 - 37 * wave - 26 * flying - 70 * focus) * Math.cos((yaw * Math.PI) / 180) -
     500 * travel * Math.sin((yaw * Math.PI) / 180);
   const cy =
-    (savedView ? 298 : comparing ? 300 : narrow ? clamp(canvas.clientHeight * 0.75 + 5, 258, 283) : 267) +
+    (savedView
+      ? 298
+      : comparing
+        ? 300
+        : shop
+          ? 295
+          : narrow
+            ? clamp(canvas.clientHeight * 0.75 + 5, 258, 283)
+            : 267) +
     60 * flying +
     103 * focus;
   studio.frame(yaw, pitch, span / zoom, cx, cy);

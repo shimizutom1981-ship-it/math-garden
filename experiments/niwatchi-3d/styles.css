@@ -610,8 +610,8 @@ body:has(.theatre) {
   background: #eff2e7;
 }
 .quality button {
-  min-width: 58px;
-  padding-inline: 5px;
+  min-width: 44px;
+  padding-inline: 3px;
   min-height: 35px;
   color: #466656;
   border-radius: 22px;
@@ -628,7 +628,13 @@ body:has(.theatre) {
   }
   .quality button {
     min-height: 39px;
-    min-width: clamp(54px, 17vw, 96px);
+    min-width: clamp(44px, 14vw, 83px);
+    font-size: clamp(12px, 3.55vw, 14px);
+  }
+}
+@media (min-width: 971px) and (max-width: 1300px) {
+  .quality {
+    font-size: 13px;
   }
 }
 @media (min-width: 971px) {
@@ -1879,5 +1885,15 @@ h1 .play-title {
   #meet {
     font-size: 13px;
     padding: 0 6px;
+  }
+}
+
+@media (max-width: 370px) {
+  #clips[data-shop='true'] button {
+    font-size: 12px;
+    gap: 3px;
+  }
+  #clips[data-shop='true'] svg {
+    width: 19px;
   }
 }

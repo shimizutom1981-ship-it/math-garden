@@ -169,7 +169,9 @@ function refresh() {
     else cell.removeAttribute('aria-pressed');
   }
   for (const [r, tray] of trays.entries()) {
-    const hide = answer && (rule.ten ? r === 1 : r === 0 || rule.fill);
+    // In a regrouping task the two visible quantities are the addends.
+    // A blank on just the box would ask for its remainder, not the sum.
+    const hide = answer && !rule.ten && (r === 0 || rule.fill);
     setCount(r, order.count(r), hide);
   }
   for (const btn of $$('#choices button'))
@@ -234,7 +236,8 @@ function advanceCount() {
   }
   const id = countGuide.list[countGuide.index++];
   count(id, true);
-  countGuide.next = player.clock + 0.88;
+  // Leave a breath between whole phrases, including longer counts like 13.
+  countGuide.next = player.clock + Math.max(0.88, audio.duration(numberVoice(marks.size)) + 0.09);
 }
 function guide() {
   if (pointer) return;

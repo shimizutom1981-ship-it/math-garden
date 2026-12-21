@@ -146,6 +146,9 @@ async function smoke(options) {
   assert.deepEqual(await totals(p), [10, 5]);
   await p.tap('#check');
   assert.equal(await attr(p, 'phase'), 'answer');
+  assert.equal(await p.textContent('#prompt'), 'かごと はこで なんこ？');
+  assert.equal(await p.textContent('#crate strong'), '5こ');
+  assert.equal(await p.textContent('#basket strong'), '10こ');
   await p.waitForTimeout(360);
   await p.locator('#choices button').filter({ hasText: /^5$/ }).tap();
   await p.waitForSelector('#choices .tried');

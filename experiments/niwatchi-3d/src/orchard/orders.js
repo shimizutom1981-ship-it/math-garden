@@ -84,7 +84,7 @@ export function task([kind, start, n]) {
   const question = pack
     ? ''
     : ten
-      ? 'ぜんぶで なんこ？'
+      ? 'かごと はこで なんこ？'
       : take
         ? 'のこりは なんこ？'
         : fill

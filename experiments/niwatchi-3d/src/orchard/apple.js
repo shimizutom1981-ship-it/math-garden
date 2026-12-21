@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clamp, smooth } from '../life/behavior.js';
 
 const { sin, cos, PI, exp } = Math;
@@ -16,17 +16,30 @@ function surface(n, m, point, closed = false) {
   const p = [],
     colors = [],
     faces = [];
+  // One tip per end of the leaf, shared by the whole triangle fan.
+  // Repeating the tip across a row would make zero-area faces and normals.
   const width = closed ? n : n + 1;
-  for (let j = 0; j <= m; j++)
+  let previous;
+  for (let j = 0; j <= m; j++) {
+    const row = [];
     for (let i = 0; i < width; i++) {
-      const [pos, shade] = point(i / n, j / m);
+      if (!closed && (j === 0 || j === m) && i > 0) {
+        row.push(row[0]);
+        continue;
+      }
+      const [pos, shade] = point(!closed && (j === 0 || j === m) ? 0.5 : i / n, j / m);
+      row.push(p.length / 3);
       p.push(...pos.toArray());
       colors.push(...shade.toArray());
-      if (j === m || i === n) continue;
-      const a = j * width + i,
-        b = j * width + ((i + 1) % width);
-      faces.push(a, b, a + width, b, b + width, a + width);
     }
+    if (previous)
+      for (let i = 0; i < n; i++) {
+        const k = (i + 1) % width;
+        if (previous[i] !== previous[k]) faces.push(previous[i], previous[k], row[i]);
+        if (row[i] !== row[k]) faces.push(previous[k], row[k], row[i]);
+      }
+    previous = row;
+  }
   const mesh = new T.BufferGeometry();
   mesh.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   mesh.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
@@ -109,8 +122,11 @@ export function appleGeometry(gold = false, hero = true) {
     gleam(-0.51, 0.49, 0.082, 0.16, '#ffddd0'),
     gleam(-0.68, 0.267, 0.04, 0.044, '#ffeac8'),
   ]);
-  mesh.computeBoundingSphere();
-  return mesh;
+  // Remove unused sphere seam vertices too. Blender only imports referenced
+  // corners and should retain exactly the same vertex count as the browser.
+  const compact = mergeVertices(mesh, 1e-6);
+  compact.computeBoundingSphere();
+  return compact;
 }
 export function skin() {
   return new T.MeshPhongMaterial({

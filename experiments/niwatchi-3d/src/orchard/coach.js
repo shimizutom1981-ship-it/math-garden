@@ -1,57 +1,21 @@
 import * as T from 'three';
 import { stage } from '../life/stage.js';
-import { smooth, clamp } from '../life/behavior.js';
-import { appleGeometry, skin, makeTrays } from './apple.js';
+import { withApple } from './hold.js';
+import { makeTrays } from './apple.js';
 
 // Actor and tabletop share a single WebGL context. Only the actor needs
 // a perspective projection; apple positions are in the UI's local CSS pixels.
 export async function coach(canvas, options) {
   const model = await stage(canvas, options);
   const { root, renderer, camera, scene } = model;
-  const find = (name) => root.getObjectByName(name);
-  const chest = find('Chest');
-  const fruit = new T.Mesh(appleGeometry(), skin());
-  fruit.name = 'OrchardApple';
-  chest.add(fruit);
-  const paws = [find('PawR'), find('PawL')];
-  const jaw = ['Cheeks', 'Tongue', 'Cinnamon'].map(find);
-  const hands = paws.map((paw, i) => ({ paw, s: i * 2 - 1 }));
-  const temp = new T.Quaternion(),
-    angles = new T.Euler();
+  const { fruit, perform } = withApple(root);
   const trays = makeTrays();
   const center = new T.Vector3();
   let portrait;
   function pose(mind, dt, layout, action, snap = false) {
     const { box } = layout;
     model.pose(mind, dt, snap, box.w / box.h);
-    const amount = clamp(action.hold);
-    const lift = action.lift || 0;
-    // Constrain both forepaws in the chest's local frame. The apple travels
-    // with the breathing chest, even as Niwatchi turns toward the learner.
-    for (const { paw, s } of hands) {
-      angles.set(0.62 - 0.132 * lift, -s * (0.386 - 0.036 * lift), -s * 0.36, 'YXZ');
-      paw.scale.z *= 1 + 0.09 * amount;
-      paw.quaternion.slerp(temp.setFromEuler(angles), amount);
-      for (const mesh of paw.children)
-        if (mesh.morphTargetInfluences)
-          mesh.morphTargetInfluences[0] = mesh.morphTargetInfluences[0] * (1 - amount) + 0.08 * amount;
-    }
-    fruit.visible = action.apple > 0;
-    fruit.scale.setScalar(action.apple * 49);
-    fruit.rotation.set(0.04, -0.11 + 0.23 * lift, -0.05);
-    fruit.position.set(0, 204 + 9 * lift, 152 + 4 * lift);
-    // Use the actual decoded voice envelope. Silent gaps close the mouth.
-    if (action.speaking && !mind.still) {
-      const amp = clamp(action.volume);
-      for (const part of jaw) {
-        const weights = part.morphTargetInfluences;
-        weights[0] = 0.94 - 0.9 * amp;
-        weights[1] = 0.25 * (1 - amp);
-        weights[2] = 0.65 * amp;
-      }
-      find('Head').rotation.x += 0.026 * (1 - amp);
-    }
-    root.updateMatrixWorld(true);
+    perform(mind, action);
     center.set(0, 0, 0).applyMatrix4(fruit.matrixWorld).project(camera);
     portrait = {
       x: box.x + (0.5 + 0.5 * center.x) * box.w,
