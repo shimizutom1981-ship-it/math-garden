@@ -93,6 +93,11 @@ export function gait(distance, sign) {
   const z = at * smooth(first) + (4 - at) * smooth(first - 2);
   return { z: 32 * (z - cycle), lift: 21 * (arc(first) + arc(first - 2)) };
 }
+// Tuck or extend each foot on its own arc. At least one foot stays planted.
+export function settleFoot(seat, sign) {
+  const phase = clamp(seat * 2 - (sign < 0 ? 0 : 1));
+  return { advance: smooth(phase), lift: 14 * arc(phase) };
+}
 
 export function puppet(gltf) {
   const root = gltf.scene;
@@ -177,7 +182,7 @@ export function puppet(gltf) {
     const nap = is('sleep') ? smooth(t / 1.28) : 0;
     const yawn = act('yawn', 1.25, 2.02, 3.52);
     const stretch = act('wake', 0.66, 1.13, 1.98);
-    const sit = fade('sit', is('sleep') || is('yawn') ? 1 : is('sit') ? smooth(t / 1.05) : 0, 5.2);
+    const sit = smooth(b.seat);
     const sleepy = fade('nap', nap, 7);
     const restful = fade('rest', Math.max(sleepy, yawn * 0.77), 8);
     const come = act('come', 0.5, 1.15, 1.84, 1.21);
@@ -244,7 +249,7 @@ export function puppet(gltf) {
     );
     body.position.y += -20 * sit + 5 * step + 4 * laugh;
     body.position.z -= 12 * sit;
-    body.position.x += -9 * walking;
+    body.position.x += -9 * walking + 7 * sin(2 * PI * b.seat);
     body.scale.set(
       1 + 0.55 * round + 0.005 * pulse,
       1 - round + 0.011 * pulse,
@@ -388,10 +393,11 @@ export function puppet(gltf) {
       for (const child of hand.children)
         if (child.morphTargetInfluences) child.morphTargetInfluences[0] = smooth((reach - 0.25) / 0.55);
       const leg = gait(b.travel, s);
-      foot.position.x += s * 9 * sit;
-      foot.position.z += leg.z + 54 * sit;
-      foot.position.y += leg.lift;
-      foot.rotation.y += s * 0.21 * sit;
+      const restFoot = settleFoot(b.seat, s);
+      foot.position.x += s * 9 * restFoot.advance;
+      foot.position.z += leg.z + 54 * restFoot.advance;
+      foot.position.y += leg.lift + restFoot.lift;
+      foot.rotation.y += s * 0.21 * restFoot.advance;
     }
     const hop = b.jumpTime < 1.6 ? jump(b.jumpTime) : 0;
     root.updateMatrixWorld(true);

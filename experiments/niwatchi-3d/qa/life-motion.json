@@ -116,10 +116,10 @@
     "sit": {
       "frames": 129,
       "minMarginsLTRB": [
-        0.18241,
-        0.08762,
+        0.17521,
+        0.09208,
         0.14049,
-        0.07757
+        0.07337
       ],
       "lowestVertexMm": 0,
       "highestLowerFootMm": 0
@@ -127,10 +127,10 @@
     "yawn": {
       "frames": 100,
       "minMarginsLTRB": [
-        0.16363,
-        0.15048,
+        0.16262,
+        0.09278,
         0.14049,
-        0.09065
+        0.07337
       ],
       "lowestVertexMm": 0,
       "highestLowerFootMm": 0
@@ -138,10 +138,10 @@
     "sleep": {
       "frames": 121,
       "minMarginsLTRB": [
-        0.18825,
-        0.12533,
+        0.18343,
+        0.07356,
         0.09219,
-        0.09065
+        0.07337
       ],
       "lowestVertexMm": 0,
       "highestLowerFootMm": 0
@@ -248,10 +248,10 @@
     "nearSleep": {
       "frames": 81,
       "minMarginsLTRB": [
-        0.1625,
-        0.09821,
-        0.09549,
-        0.03169
+        0.15575,
+        0.05643,
+        0.06056,
+        0.01287
       ],
       "lowestVertexMm": 0,
       "highestLowerFootMm": 0
@@ -303,10 +303,10 @@
     "getUp": {
       "frames": 121,
       "minMarginsLTRB": [
-        0.14968,
-        0.0932,
+        0.13594,
+        0.07356,
         0.09549,
-        0.07757
+        0.07337
       ],
       "lowestVertexMm": 0,
       "highestLowerFootMm": 0
@@ -340,6 +340,17 @@
         0.02374,
         0.15343,
         0.06955
+      ],
+      "lowestVertexMm": 0,
+      "highestLowerFootMm": 0
+    },
+    "sitWalk": {
+      "frames": 161,
+      "minMarginsLTRB": [
+        0.12943,
+        0.02453,
+        0.0591,
+        0.01287
       ],
       "lowestVertexMm": 0,
       "highestLowerFootMm": 0

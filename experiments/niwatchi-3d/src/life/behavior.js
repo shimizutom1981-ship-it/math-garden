@@ -59,6 +59,7 @@ export class Behavior {
     this.blinkAt = 2.9;
     this.blink = 0;
     this.travel = 0;
+    this.seat = 0;
     this.jumpAt = -Infinity;
     this.attempts = 0;
     this.streak = 0;
@@ -79,6 +80,9 @@ export class Behavior {
   }
   get walking() {
     return this.travel > 0 && this.travel < 1;
+  }
+  get seated() {
+    return this.name === 'sit' || this.name === 'yawn' || this.sleeping;
   }
   // The next question may already be on screen while the feet are in the air.
   // Keep the ballistic part running to the landing, even if the text changes.
@@ -109,13 +113,14 @@ export class Behavior {
     if (!auto) this.active();
     if ((name === 'jump' || name === 'bravo') && this.jumpTime >= 1.24) this.jumpAt = this.now;
     if (name === 'come') this.near = true;
-    if (name === 'back' || name === 'sleep' || this.quiz) this.near = false;
+    if (name === 'back' || this.quiz) this.near = false;
     if (name === 'chase') this.butterfly = true;
     else if (name !== 'catch') this.butterfly = false;
     if (this.still) this.travel = Number(this.near);
     this.side = side < 0 ? -1 : 1;
     this.t = 0;
     this.name = name;
+    if (this.still) this.seat = Number(this.seated);
     this.auto = auto;
     this.stroke = 0;
     this.gaze.ttl = 0;
@@ -167,6 +172,7 @@ export class Behavior {
     if (value) {
       this.travel = Number(this.near);
       if (this.auto && !this.sleeping && !this.butterfly) this.enter('idle');
+      this.seat = Number(this.seated);
     }
   }
   update(dt) {
@@ -178,7 +184,12 @@ export class Behavior {
     if (this.name === 'chase' || this.quiz || this.still) this.active();
     else this.rest += dt;
     const direction = this.near ? 1 : -1;
-    this.travel = this.still ? Number(this.near) : clamp(this.travel + (direction * dt) / 1.24);
+    // First plant the current step. A greeting while seated reverses the
+    // sit before any travel, including after a mid-step interruption.
+    if (!this.still) {
+      if (this.seat === 0) this.travel = clamp(this.travel + (direction * dt) / 1.24);
+      if (!this.walking) this.seat = clamp(this.seat + ((this.seated ? 1 : -1) * dt) / 0.9);
+    }
     if (this.t >= cues[this.name][0]) {
       this.enter(this.name === 'catch' ? 'chase' : 'idle', 1, true);
     }

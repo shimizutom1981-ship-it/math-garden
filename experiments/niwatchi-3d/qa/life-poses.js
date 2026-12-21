@@ -13,6 +13,7 @@ export async function studio() {
     b.enter(name, side);
     b.t = b.now = t;
     b.travel = Number(b.near);
+    b.seat = Number(b.seated);
     if (x !== undefined) b.watch(x, y);
     scene.render(b, 0, true);
     return canvas.toDataURL().split(',')[1];
@@ -84,6 +85,7 @@ export async function studio() {
       turnBack: ['come', 2],
       nearTouch: ['come', 6],
       quizGaze: ['count', 5],
+      sitWalk: ['come', 8],
     };
     for (const name of [...Object.keys(cues), ...Object.keys(transitions)]) {
       const stats = [1, 1, 1, 1, Infinity, 0];
@@ -116,6 +118,13 @@ export async function studio() {
           scene.pose(b, 0, true);
           for (let i = 0; i <= Math.floor(rate * duration); i++) {
             const t = i / rate;
+            if (name === 'sitWalk') {
+              if (i === 12) b.touch('sleep');
+              if (i === 57) b.touch('come');
+              if (i === 68) b.touch('sleep');
+              if (i === 96) b.touch('wake');
+              if (i === 102) b.touch('come');
+            }
             if (name === 'quizGaze') {
               b.watch(Math.sin(t * 4), 1);
               if (i === 23) b.enter('try', -1);

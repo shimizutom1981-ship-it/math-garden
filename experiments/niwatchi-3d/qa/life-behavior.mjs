@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Behavior, cues } from '../src/life/behavior.js';
-import { gait } from '../src/life/puppet.js';
+import { gait, settleFoot } from '../src/life/puppet.js';
 import { Detail } from '../src/life/detail.js';
 
 export function checkBehavior() {
@@ -85,8 +85,14 @@ export function checkBehavior() {
     const prior = [{}, {}];
     for (let i = 0; i <= 400; i++) {
       const d = dir === 1 ? i / 400 : 1 - i / 400;
-      let standing = 0;
+      let standing = 0,
+        planted = 0;
       for (let j = 0; j < 2; j++) {
+        const seat = settleFoot(d, 2 * j - 1);
+        if (seat.lift < 1e-8) {
+          assert(seat.advance === 0 || seat.advance === 1);
+          planted++;
+        }
         const leg = gait(d, 2 * j - 1);
         const z = leg.z + 128 * d;
         const down = leg.lift < 1e-8;
@@ -95,6 +101,7 @@ export function checkBehavior() {
         prior[j] = { down, z };
       }
       assert(standing >= 1);
+      assert(planted >= 1);
     }
   }
   console.log(

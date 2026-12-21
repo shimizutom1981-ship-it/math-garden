@@ -36,6 +36,7 @@ const clips = [
 function direct(b, clip, tick) {
   const t = tick / rate;
   if (clip === 'Pet' && t < 1.42) b.strokeHead(Math.sin(t * 8.1));
+  if ((clip === 'Sit' && tick === 70) || (clip === 'Yawn' && tick === 106)) b.enter('idle');
   if (clip === 'Nap') {
     if (tick === 33) b.enter('sleep');
     if (tick === 162) b.enter('wake');
