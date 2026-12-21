@@ -81,6 +81,7 @@ export function counting(root, react) {
       item.onclick = () => {
         if (solved || item.dataset.mark) return;
         mark(item);
+        root.dataset.result = 'ready';
         labels.textContent = marked + 'こ かぞえたよ';
         if (marked === count) react('Look');
       };

@@ -33,7 +33,7 @@ export function checkQuestions() {
   assert.equal(coverage.size, 30);
 }
 
-export async function testPlay(page, { touch = false, shot, fallback = false, enter = true } = {}) {
+export async function testPlay(page, { touch = false, shot, fallback = false } = {}) {
   const press = (item) => (touch ? item.tap() : item.click());
   const get = (selector) => page.locator(selector);
   const motion = async (name) => {
@@ -46,7 +46,7 @@ export async function testPlay(page, { touch = false, shot, fallback = false, en
       assert.equal(part, { Wave: '0% 0%', Look: '100% 0%', Tilt: '0% 100%', Jump: '100% 100%' }[name]);
     }
   };
-  if (enter) await press(get('#try'));
+  await press(get('#try'));
   await get('.puzzle').waitFor();
   if (!fallback) await get('[data-variant=C-lite]').waitFor();
   await motion('Wave');
@@ -67,15 +67,15 @@ export async function testPlay(page, { touch = false, shot, fallback = false, en
       assert.equal(await get('#steps .earned').count(), 0);
       await motion('Tilt');
     }
-    // Count from the right, including an accidental double tap.
-    await press(items.last());
-    await press(items.last());
+    // Try both counting directions, including an accidental double tap.
+    const item = (j) => items.nth(touch ? j : n - 1 - j);
+    await press(item(0));
+    await press(item(0));
     assert.equal(await get('#tray b').count(), 1);
-    if (i === 1) {
-      await press(items.first());
-      await shot?.(page, 'play-count');
+    for (let j = 1; j < n; j++) {
+      await press(item(j));
+      if (i === 1 && j === 1) await shot?.(page, 'play-count');
     }
-    for (let j = n - 2; j >= 0; j--) await press(items.nth(j));
     await motion('Look');
     assert.deepEqual(
       (await get('#tray b').allInnerTexts()).map(Number).sort(),

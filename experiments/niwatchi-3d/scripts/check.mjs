@@ -357,6 +357,11 @@ await session(async (page, url, browser) => {
   assert.equal(await mobile.getAttribute('[data-clip=Jump]', 'aria-pressed'), 'true');
   assert.equal(await mobile.getAttribute('#pause', 'aria-pressed'), 'true');
   await mobile.tap('#reset');
+  // Keep the example screenshots stable, including the five-item layout.
+  await mobile.evaluate(() => {
+    let seed = 1238;
+    Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  });
   await testPlay(mobile, { touch: true, shot });
   assert.deepEqual(await mobile.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
   await mobile.close();
