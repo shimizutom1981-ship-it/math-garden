@@ -1,11 +1,16 @@
 import { session } from './browser.mjs';
-import { writeFile } from 'node:fs/promises';
+import { writeFile, readFile } from 'node:fs/promises';
 import { strict as assert } from 'node:assert';
 
+const models = JSON.parse(await readFile('qa/models.json'));
+const mobile = process.argv.includes('--mobile');
+// Reverse the order on the second pass to expose runtime drift.
+const order = mobile ? ['C', 'C-lite', 'C-lite', 'C'] : ['A', 'B', 'C'];
 const info = { warmup: 6, frames: 40, results: {} };
+if (mobile) info.order = order;
 await session(async (page, url, browser) => {
   info.chromium = browser.version();
-  for (const id of 'ABC') {
+  for (const id of order) {
     const sample = await page.evaluate(
       async ({ id, warmup, frames }) => {
         const T = await import('three');
@@ -72,11 +77,27 @@ await session(async (page, url, browser) => {
     );
     console.log(id, sample);
     for (const run of sample.runs) {
-      assert.equal(run.modelDraws, 35);
-      assert.equal(run.drawsWithShadows, 39);
+      assert.equal(run.modelDraws, models[id].meshes);
+      assert.equal(run.modelTriangles, models[id].triangles);
+      assert.equal(run.drawsWithShadows, models[id].meshes + 4);
     }
     info.renderer = sample.gpu;
-    info.results[id] = sample.runs;
+    (info.results[id] ??= []).push(...sample.runs);
   }
 });
-await writeFile('qa/benchmark.json', JSON.stringify(info, null, 2) + '\n');
+if (mobile) {
+  info.pooledFps = {};
+  for (const [id, runs] of Object.entries(info.results)) {
+    info.pooledFps[id] = {};
+    for (const width of new Set(runs.map((x) => x.width))) {
+      const rows = runs.filter((x) => x.width === width);
+      const mean = rows.reduce((s, r) => s + r.meanMs, 0) / rows.length;
+      info.pooledFps[id][width + 'x' + rows[0].height] = +(1000 / mean).toFixed(2);
+    }
+  }
+  console.log(info.pooledFps);
+}
+await writeFile(
+  mobile ? 'qa/benchmark-mobile.json' : 'qa/benchmark.json',
+  JSON.stringify(info, null, 2) + '\n'
+);

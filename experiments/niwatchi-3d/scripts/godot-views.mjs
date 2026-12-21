@@ -1,0 +1,94 @@
+// A numeric check alone missed white fur and a displaced head. Compare
+// actual frames as well, with each renderer reading the GLB independently.
+import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { Board, ink, sub } from './board.mjs';
+import { session } from './browser.mjs';
+import { compareMasks } from './masks.mjs';
+
+const shots = [
+  ['Idle', 0.78],
+  ['Blink', 0.4],
+  ['Wave', 0.84, { cx: 30 }],
+  ['Jump', 0.6, { cx: 30, cy: 350, span: 798 }],
+  ['Tilt', 1],
+  ['Think', 2],
+  ['Walk', 0.3],
+  ['Look', 1.28],
+  ['Sad', 1.47],
+  ['Jump', 29 / 30, { name: 'Land' }],
+  ['Idle', 0.78, { name: 'Rear', yaw: 205, cx: -60 }],
+  ['Blink', 0.47, { name: 'Closed' }],
+].map(([clip, time, options]) => ({
+  name: clip,
+  clip,
+  time,
+  cx: 60,
+  cy: 296,
+  yaw: 12,
+  pitch: 5,
+  span: 740,
+  ...options,
+}));
+const dir = '.work/godot-views';
+const path = (engine, name) => dir + '/' + engine + '-' + name + '.png';
+export async function renderViews(run) {
+  await mkdir(dir, { recursive: true });
+  await writeFile(dir + '/shots.json', JSON.stringify(shots));
+  await session(async (page) => {
+    await page.evaluate(async () => {
+      window.shot = await (await import('/qa/capture.js')).capture('C-lite');
+    });
+    for (const params of shots) {
+      const image = await page.evaluate((p) => shot.draw({ ...p, shadow: false, size: 760 }), params);
+      await writeFile(path('three', params.name), Buffer.from(image, 'base64'));
+    }
+    await page.evaluate(() => shot.dispose());
+  });
+  const report = { poses: JSON.parse(await readFile('.work/godot.json')), views: {} };
+  for (const method of ['mobile', 'gl_compatibility']) {
+    for (const { name } of shots) await rm(path(method, name), { force: true });
+    run(
+      'godot-render',
+      [
+        '--rendering-method',
+        method,
+        '--audio-driver',
+        'Dummy',
+        '--resolution',
+        '320x320',
+        ...(method === 'mobile' ? ['--rendering-driver', 'vulkan'] : []),
+      ],
+      [method]
+    );
+    const results = [];
+    for (const { name } of shots)
+      results.push(await compareMasks(name, [path('three', name), path(method, name)]));
+    report.views[method] = results;
+    console.log(method, Math.min(...results.map((o) => o.iou)), Math.max(...results.map((o) => o.mae)));
+  }
+  const board = new Board(
+    1640,
+    1260,
+    'C 軽量版　エンジン別の見え方',
+    '同じGLB・同じ姿勢とカメラ　｜　影を除いて比較'
+  );
+  const columns = { Wave: '手をふる', Jump: 'やったね！', Land: '着地', Rear: '背面から' };
+  const rows = [
+    ['three', 'Three.js', 'WebGL 2'],
+    ['mobile', 'Godot', 'Mobile / Vulkan'],
+    ['gl_compatibility', 'Godot', '互換 / OpenGL'],
+  ];
+  for (const [i, [engine, title, note]] of rows.entries()) {
+    const y = 174 + 351 * i;
+    board.text(title, 134, y + 154, 30, ink);
+    board.text(note, 134, y + 195, 21, sub);
+    for (const [j, [name, caption]] of Object.entries(columns).entries()) {
+      const x = 249 + 341 * j;
+      if (!i) board.text(caption, x + 166, 150, 24);
+      board.rect(x, y, 332, 332, 23, i === 1 ? '#eef6e8' : '#fffefa');
+      await board.stamp(path(engine, name), x, y, 332);
+    }
+  }
+  await board.save('godot');
+  await writeFile('qa/godot-views.json', JSON.stringify(report, null, 2) + '\n');
+}

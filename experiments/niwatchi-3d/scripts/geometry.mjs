@@ -7,7 +7,7 @@ import { session } from './browser.mjs';
 const info = JSON.parse(await readFile('qa/models.json'));
 const report = {};
 await session(async (page) => {
-  for (const id of 'ABC') {
+  for (const id of Object.keys(info)) {
     const summary = await page.evaluate(async (id) => {
       const T = await import('three');
       const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');

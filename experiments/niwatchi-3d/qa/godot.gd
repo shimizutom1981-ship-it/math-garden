@@ -4,10 +4,62 @@ extends SceneTree
 func _initialize():
     call_deferred("run_checks")
 
+func compare_poses(model, player, data, file):
+    var values = FileAccess.get_file_as_bytes(file).to_float32_array()
+    var parts = []
+    var shapes = []
+    for i in data.nodes.size():
+        var part = model.find_child(data.nodes[i], true, false)
+        if not part:
+            push_error("Missing node " + data.nodes[i])
+            return {}
+        parts.append(part)
+        var ids = []
+        for label in data.shapes[i]:
+            var index = part.find_blend_shape_by_name(label)
+            if index < 0:
+                push_error("Missing blend shape " + label)
+                return {}
+            ids.append(index)
+        shapes.append(ids)
+    var err = [0.0, 0.0, 0.0]
+    var frame_count = 0
+    var cursor = 0
+    for clip in data.samples:
+        player.play(clip)
+        for tick in int(data.samples[clip]) + 1:
+            player.seek(tick / 30.0, true)
+            for n in parts.size():
+                var t = parts[n].global_transform
+                for column in 4:
+                    var actual = t.origin if column == 0 else t.basis[column-1]
+                    var expected = Vector3(values[cursor], values[cursor+1], values[cursor+2])
+                    cursor += 3
+                    if not actual.is_finite() or not expected.is_finite():
+                        push_error("Non-finite transform")
+                        return {}
+                    var field = 0 if column == 0 else 1
+                    err[field] = maxf(err[field], actual.distance_to(expected))
+                for id in shapes[n]:
+                    var delta = absf(parts[n].get_blend_shape_value(id) - values[cursor])
+                    if not is_finite(delta):
+                        push_error("Non-finite blend shape")
+                        return {}
+                    err[2] = maxf(err[2], delta)
+                    cursor += 1
+            frame_count += 1
+        player.stop()
+    if cursor != values.size() or frame_count != 753:
+        push_error("Truncated reference")
+        return {}
+    return {"frames":frame_count,"nodes":parts.size(),"position_m":err[0],"basis":err[1],"morph":err[2]}
+
 func run_checks():
     var report = {}
     var base = OS.get_cmdline_user_args()[0]
-    for design in ["A","B","C"]:
+    var metrics = JSON.parse_string(FileAccess.get_file_as_string(base.path_join("qa/models.json")))
+    var expected = JSON.parse_string(FileAccess.get_file_as_string("res://reference.json"))
+    for design in metrics:
         var doc = GLTFDocument.new()
         var state = GLTFState.new()
         var path = base.path_join("models/niwatchi-" + design + ".glb")
@@ -23,14 +75,19 @@ func run_checks():
             push_error("AnimationPlayer missing or duplicated")
             quit(1)
             return
-        var player = players[0]
+        var loader = load(base.path_join("godot/niwatchi.gd"))
+        var player = loader.configure(model)
+        if loader.configure(model) != player:
+            push_error("Repeated setup failed")
+            quit(1)
+            return
         var clips = player.get_animation_list()
         var meshes = model.find_children("*","MeshInstance3D",true,false)
         var summary = {}
         var bounce = model.find_child("Bounce",true,false)
         var iris = model.find_child("IrisR",true,false)
         var hand = model.find_child("PawRFingers",true,false)
-        if not (bounce and iris and hand) or clips.size()!=9 or meshes.size()!=35:
+        if not (bounce and iris and hand) or clips.size()!=9 or meshes.size()!=int(metrics[design].meshes):
             push_error("Missing nodes, meshes or clips")
             quit(1)
             return
@@ -60,6 +117,13 @@ func run_checks():
             "eye_closed":snapped(blink,.0001),"paw_open":snapped(spread,.0001)}
         if abs(lift-.212)>.002 or blink<.95 or spread<.95:
             push_error("Unexpected pose " + JSON.stringify(report[design]))
+            quit(1)
+            return
+        player.stop()
+        var error_max = compare_poses(model,player,expected[design],"res://" + design + ".poses")
+        report[design]["max_error"] = error_max
+        if error_max.is_empty() or error_max.position_m > 0.0001 or error_max.basis > 0.000002 or error_max.morph > 0.001:
+            push_error("Three.js vs Godot " + design + " " + JSON.stringify(error_max))
             quit(1)
             return
         root.remove_child(model)

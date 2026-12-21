@@ -119,6 +119,6 @@ def verify(letter, expected):
 
 
 values = json.loads((ROOT / "qa/models.json").read_text())
-report = {variant: verify(variant, values[variant]) for variant in "ABC"}
+report = {variant: verify(variant, values[variant]) for variant in values}
 (ROOT / ".work").mkdir(exist_ok=True)
 (ROOT / ".work/blender.json").write_text(json.dumps(report, indent=2) + "\n")

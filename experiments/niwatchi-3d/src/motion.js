@@ -119,7 +119,12 @@ function pose(rig, clip, t, duration) {
     ),
     position: position(head, 0, 3 * inspect + 3 * curiosity - 2 * blinkAmount, 4 * inspect),
   });
-  for (const node of [...eyes, ...lines]) set(node, { morphTargetInfluences: [blinkAmount, joy] });
+  for (const node of [...eyes, ...lines]) {
+    if (node.morphTargetDictionary.HalfBlink !== undefined) {
+      const half = 2 * Math.min(blinkAmount, 1 - blinkAmount);
+      set(node, { morphTargetInfluences: [blinkAmount - 0.5 * half, joy, half] });
+    } else set(node, { morphTargetInfluences: [blinkAmount, joy] });
+  }
   for (const node of rig.smileParts) set(node, { morphTargetInfluences: [quiet] });
   const swish = idle ? Math.sin(phase - 0.43) : 0;
   set(tail, {

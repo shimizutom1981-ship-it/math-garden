@@ -1,0 +1,138 @@
+{
+  "minIoU": 0.98999,
+  "maxRGBErrorMean": 6.659,
+  "samples": [
+    {
+      "name": "portrait",
+      "size": 390,
+      "iou": 0.99248,
+      "mae": 4.123
+    },
+    {
+      "name": "yaw-0",
+      "size": 390,
+      "iou": 0.99391,
+      "mae": 4.059
+    },
+    {
+      "name": "yaw-45",
+      "size": 390,
+      "iou": 0.99237,
+      "mae": 4.159
+    },
+    {
+      "name": "yaw-90",
+      "size": 390,
+      "iou": 0.99297,
+      "mae": 3.893
+    },
+    {
+      "name": "yaw-135",
+      "size": 390,
+      "iou": 0.99516,
+      "mae": 3.569
+    },
+    {
+      "name": "yaw-180",
+      "size": 390,
+      "iou": 0.99373,
+      "mae": 3.763
+    },
+    {
+      "name": "yaw-225",
+      "size": 390,
+      "iou": 0.99312,
+      "mae": 3.847
+    },
+    {
+      "name": "yaw-270",
+      "size": 390,
+      "iou": 0.99306,
+      "mae": 3.724
+    },
+    {
+      "name": "yaw-315",
+      "size": 390,
+      "iou": 0.99585,
+      "mae": 3.843
+    },
+    {
+      "name": "above",
+      "size": 390,
+      "iou": 0.99295,
+      "mae": 4.127
+    },
+    {
+      "name": "icon96",
+      "size": 96,
+      "iou": 0.98999,
+      "mae": 4.846
+    },
+    {
+      "name": "icon51",
+      "size": 51,
+      "iou": 0.9935,
+      "mae": 6.659
+    },
+    {
+      "name": "closing",
+      "size": 390,
+      "iou": 0.99237,
+      "mae": 4.338
+    },
+    {
+      "name": "motion-Idle",
+      "size": 390,
+      "iou": 0.99239,
+      "mae": 4.06
+    },
+    {
+      "name": "motion-Blink",
+      "size": 390,
+      "iou": 0.992,
+      "mae": 4.069
+    },
+    {
+      "name": "motion-Wave",
+      "size": 390,
+      "iou": 0.99277,
+      "mae": 3.995
+    },
+    {
+      "name": "motion-Jump",
+      "size": 390,
+      "iou": 0.99328,
+      "mae": 4.164
+    },
+    {
+      "name": "motion-Tilt",
+      "size": 390,
+      "iou": 0.99215,
+      "mae": 4.196
+    },
+    {
+      "name": "motion-Think",
+      "size": 390,
+      "iou": 0.99192,
+      "mae": 4.2
+    },
+    {
+      "name": "motion-Walk",
+      "size": 390,
+      "iou": 0.99277,
+      "mae": 4.053
+    },
+    {
+      "name": "motion-Look",
+      "size": 390,
+      "iou": 0.99176,
+      "mae": 3.997
+    },
+    {
+      "name": "motion-Sad",
+      "size": 390,
+      "iou": 0.99115,
+      "mae": 4.041
+    }
+  ]
+}

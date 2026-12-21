@@ -6,6 +6,7 @@ import {
   contour,
   filament,
   frames,
+  grid,
   mesh,
   mix,
   morph,
@@ -42,8 +43,12 @@ export function face(head, m, d) {
       t = x / (22 * smile);
     const inside = Math.min(topLip(t) - y, y - bottomLip(t), 22 * smile - a);
     const lip = 4.2 * bell(x / 28, (y + 48) / 11) - 3.1 * smooth(-4, 7, inside);
+    // Recess the centre of the muzzle as a broad arc across x. Keep this
+    // offset nearly constant along the mouth's vertical path so the tongue
+    // and head stay registered throughout the Close morph.
+    const recess = d.lite ? 6.45 * (1 - smooth(0, 32, a)) * smooth(-74, -52, y) * (1 - smooth(-10, 9, y)) : 0;
     return (
-      (rest ? 0 : lip) +
+      (rest ? 0 : lip - recess) +
       14 * bell(x / 48, (y + 6) / 30) +
       7.5 * muzzle(x, y) +
       3.1 * bell(x / 13, (y - 4) / 10) +
@@ -79,13 +84,29 @@ export function face(head, m, d) {
     }
     const fringe = bell((y + h * 0.82) / 15) * (1.6 * Math.sin(18 * q) + 1.3 * Math.cos(13 * q));
     return [
-      vec(x, y + fringe, z),
+      vec(x, y + fringe * (d.lite && f > 0 ? smooth(28, 56, a) : 1), z),
       tint,
       (q * 6) / (Math.PI * 2) + 0.14 * Math.sin(q * 2) * Math.sin(v * 4.5),
       (1 - v) * 2.55 + 0.21 * Math.cos(q * 2) * Math.cos(b),
     ];
   };
-  const cheeks = (rest) => patch(166, 94, (u, v) => skull(u, v, rest), { wrap: true });
+  // Concentrate the reduced grid at the eyes and lips. The deformed jaw
+  // shares this parametrisation, including the polar seam.
+  const cheeks = (rest) =>
+    patch(
+      ...grid(d, 166, 94, 84, 54),
+      (u, v) => {
+        if (!d.lite) return skull(u, v, rest);
+        const x = 2 * u - 1;
+        const y = v - 0.45;
+        return skull(
+          0.5 + 0.5 * x * (0.58 + 0.42 * x * x),
+          0.45 + y * (0.62 + 0.38 * (y / (y < 0 ? 0.45 : 0.55)) ** 2),
+          rest
+        );
+      },
+      { wrap: true }
+    );
   const jaw = mesh(head, 'Cheeks', morph(cheeks(false), cheeks(true), 'Close'), m.fur);
   fleece(
     head,
@@ -109,8 +130,7 @@ export function face(head, m, d) {
   function lock(path, breadth, depth) {
     const sections = frames(Array.from({ length: 13 }, (_, i) => vec(...contour(path, i / 12))));
     const shape = patch(
-      10,
-      12,
+      ...grid(d, 10, 12, 6, 6),
       (u, v) => {
         const { p, width, front } = sections[Math.round(v * 12)];
         const a = angle(u),
@@ -131,6 +151,12 @@ export function face(head, m, d) {
       const guide = vec().fromBufferAttribute(pos, i);
       guide.x *= 0.62;
       n.lerp(guide.normalize(), 0.84 - (0.16 * i) / pos.count).normalize();
+      // The simplified lock has fewer sections. Keep its shading normal
+      // in the same hemisphere as the local geometric normal.
+      if (d.lite) {
+        const base = vec().fromBufferAttribute(normals, i);
+        n.addScaledVector(base, Math.max(0, 0.16 - n.dot(base))).normalize();
+      }
       normals.setXYZ(i, n.x, n.y, n.z);
     }
     locks.push(shape);
@@ -216,19 +242,27 @@ export function face(head, m, d) {
       const z = skin(x, y) + 0.28 + (closed ? 0.03 : 5.7) * arch * Math.sin(v * Math.PI);
       return [vec(x, y, z), '#fffdfa', r, 1 - clamp((y - line + 10.1 * eye) / (47 * eye))];
     };
-    const shape = (closed) => patch(38, 18, (u, v) => point(u, v, closed));
-    const eyeMesh = mesh(
-      head,
-      'Iris' + side,
-      morph(morph(shape(false), shape(true), 'Blink'), shape(2), 'Joy'),
-      m.eye[sign === 1 ? 1 : 0]
-    );
+    const shape = (closed) => patch(...grid(d, 38, 18, 24, 12), (u, v) => point(u, v, closed));
+    const iris = morph(morph(shape(false), shape(true), 'Blink'), shape(2), 'Joy');
+    if (d.lite) {
+      // Remap rows towards the lids during closure. The highlight disappears
+      // under the upper lid while the visible part of the iris keeps its scale.
+      // A small slope avoids degenerate triangles along the folded edge.
+      const half = patch(24, 12, (u, v) => {
+        const p = point(u, v, false);
+        const slot = mix(clamp((v - 0.062) / 0.5), v, 0.025);
+        p[0] = point(u, slot, false)[0].lerp(point(u, slot, true)[0], 0.5);
+        return p;
+      });
+      morph(iris, half, 'HalfBlink');
+    }
+    const eyeMesh = mesh(head, 'Iris' + side, iris, m.eye[sign === 1 ? 1 : 0]);
     eyes.push(eyeMesh);
     const lid = (closed) => {
       // Form an inset band normal to the curve, with both edges sunk into the
       // skin. It is one-sided, so there is no stray line behind the far cheek.
       const band = (upper) =>
-        patch(44, 6, (u, v) => {
+        patch(...grid(d, 44, 6, 28, 4), (u, v) => {
           const pt = (t) => point(clamp(t), upper ? 1 : 0, closed)[0];
           const center = pt(u);
           const { x: dx, y: dy } = pt(u + 0.002)
@@ -257,7 +291,7 @@ export function face(head, m, d) {
     const y = rest ? -13.6 - 5 * t * t + 0.2 * v : mix(bottom, top, v);
     return [vec(x, y, skin(x, y, rest) + (rest ? 0.35 : 1.18)), '#ffffff', u, (-y - 10) / (42 * smile)];
   };
-  const smileSurface = (rest) => patch(46, 26, (u, v) => smilePt(u, v, rest));
+  const smileSurface = (rest) => patch(...grid(d, 46, 26, 24, 14), (u, v) => smilePt(u, v, rest));
   const mouth = mesh(head, 'Tongue', morph(smileSurface(false), smileSurface(true), 'Close'), m.lip);
   const trim = (rest) => {
     const features = [];
@@ -267,12 +301,11 @@ export function face(head, m, d) {
           (t) => smilePt(t, upper, rest)[0],
           (t) => (upper ? 0.99 : 0.57) * (0.42 + Math.sin(Math.PI * t) ** 0.48),
           upper ? '#6f281c' : '#8e4026',
-          36,
-          7
+          ...grid(d, 36, 7, 24, 5)
         )
       );
     features.push(
-      patch(4, 20, (u, v) => {
+      patch(...grid(d, 4, 20, 2, 10), (u, v) => {
         const x = (u - 0.5) * 1.12,
           y = rest ? -13.5 + 18.6 * v : -9.9 + 15 * v;
         return [vec(x, y, skin(x, y, rest) + 0.29), '#93543b'];
@@ -280,7 +313,7 @@ export function face(head, m, d) {
     );
     // The soft triangular nose is built directly onto the curved bridge.
     features.push(
-      patch(28, 16, (u, v) => {
+      patch(...grid(d, 28, 16, 16, 9), (u, v) => {
         const t = 2 * u - 1,
           arch = Math.sqrt(Math.max(0.0001, 1 - t * t));
         const x = 7.84 * t,

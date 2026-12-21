@@ -1,6 +1,19 @@
 # にわっち 3Dずかん
 
-「かずのにわ」のにわっち、Lv.5「わかばの しっぽ」を、同じ設計から3体に作り分けました。**まずはC案の「手をふる」と「やったね！」** を再生し、背中へ回って鞄の帯と巻き尾の根元を見てください。
+**採用モデルはLv.5「わかばの しっぽ」のC案です。** スマートフォンでの試遊には [C 軽量版（1.99 MB）](models/niwatchi-C-lite.glb)、毛先や葉脈の拡大確認には [C 高精細版（6.41 MB）](models/niwatchi-C.glb) を選べます。A・B・Cの3デザイン、GLBはCの2種類を含めて4ファイルです。
+
+[試遊動画を見る（19秒）](images/play.mp4) ・ [Cの画質比較](images/mobile.webp) ・ [検証レポート](REPORT.md) ・ [Godotでの比較](images/godot.webp)
+
+![にわっちと かずあそび。最初の問題、どんぐりを数えている途中、全問正解](images/play.webp)
+
+## にわっちと かずあそび
+
+ずかんの「あそぶ」か、起動後に [試遊画面](http://127.0.0.1:3000/#play) を開いてください。りんご、どんぐり、いちごを1〜5個の範囲で数える3問です。数えた順に番号がつき、同じ実を何度触っても1個です。直接答えを選ぶこともできます。数え直すときは首をかしげ、正解するとにわっちが跳ねて、星が1つ付きます。制限時間や減点はありません。
+
+- 試遊時は画面幅を問わずC軽量版を使います。WebGL 2が使えないときは同じGLBから撮った4種類の姿勢を切り替えます。端末の「動きを減らす」設定も尊重します。
+- 右上の「ずかんへ」またはEscで、入る前のモデル、画質、向き、倍率、背景や動作に戻ります。回答や進捗は保存しません。「数の庭」本体や利用者の記録と接続しない独立した試作です。
+
+## モデルを選ぶ
 
 ![原画とA・B・Cの同一視点比較](images/comparison.webp)
 
@@ -8,7 +21,8 @@
 |---|---|---:|---|
 | 原画と並べる立ち絵 | A　原画忠実版。長い葉耳と見上げる角度を重視 | [6.00 MB](models/niwatchi-A.glb) | [Aを見る](images/turntable-A.webp) |
 | 小さな顔アイコン | B　かわいさ重視版。目と双葉を大きく、頬を丸く | [6.02 MB](models/niwatchi-B.glb) | [Bを見る](images/turntable-B.webp) |
-| 交流や正解のごほうび | **C　立体感重視版**。葉の反り、胸と尾の厚み、毛先を強調 | [6.41 MB](models/niwatchi-C.glb) | [Cを見る](images/turntable-C.webp) |
+| 大きく表示して鑑賞 | **C　立体感重視版・高精細**。葉の反り、胸と尾の厚み、毛先を強調 | [6.41 MB](models/niwatchi-C.glb) | [Cを見る](images/turntable-C.webp) |
+| スマートフォン・試遊 | **C　軽量版**。同じ形から毛束や葉脈を減らし、まぶたと横顔を調整 | [1.99 MB](models/niwatchi-C-lite.glb) | [軽量版を見る](images/turntable-C-lite.webp) |
 
 各GLBにテクスチャ6枚と9動作を内蔵しています。1体だけでも使用できます。照明、床、背景はビューアー側にあります。
 
@@ -18,7 +32,7 @@
 
 ## 画面を開く
 
-この実験の採用モデルはC案です。実験ディレクトリは [GitHub Pages の配信対象外](../../_config.yml) です。起動時に学習用プログラムや保存データを読み込みません。
+[PR #23](https://github.com/shimizutom1981-ship-it/math-garden/pull/23) で最初の3案をmainに統合しました。[PR #24](https://github.com/shimizutom1981-ship-it/math-garden/pull/24) でC軽量版と試遊を追加しました。実験ディレクトリは [GitHub Pages の配信対象外](../../_config.yml) です。起動時に学習用プログラムや保存データを読み込みません。
 
 Node.js 22.12以上とnpmを使います。リポジトリが手元にある場合は、`experiments/niwatchi-3d` に移動し、次の最後の2行を実行します。
 
@@ -29,7 +43,7 @@ npm ci
 npm start
 ```
 
-同じ端末のブラウザで [http://127.0.0.1:3000/](http://127.0.0.1:3000/) を開きます。別ポートを使う際は `npm start -- --port 3030` のように指定します。確認だけなら `npm ci --omit=dev` でも起動できます。リポジトリの `index.html` はHTTPサーバーを介してモジュールとGLBを読み込みます。
+同じ端末のブラウザで [http://127.0.0.1:3000/](http://127.0.0.1:3000/) を開きます。別ポートを使う際は `npm start -- --port 3030` のように指定します。確認だけなら `npm ci --omit=dev` でも起動できます。実験フォルダーの `index.html` はHTTPサーバーを介してモジュールとGLBを読み込みます。
 
 ![PCの通常表示とスマートフォン幅の原画比較。縮小表示のため縦方向はスクロール部分を含む](images/viewer.webp)
 
@@ -38,6 +52,7 @@ npm start
 | 横や背面、斜め上から見る | 画面を左右・上下にドラッグ。指でも回せます。「自動回転」はドラッグすると止まります。 |
 | 表情を拡大する | 2本指を開く、ホイール、または＋／−。倍率を押すと100%に戻ります。 |
 | 構図を戻す | 回転ボタンの隣の丸い矢印。向き・倍率を戻し、自動回転を止めます。 |
+| 画質を変える | 「C の画質」で高精細／軽量を選びます。画面幅700px以下、高さ500px以下のタッチ端末、または通信量節約の指定がある場合は初回に軽量版を選択します。画面を回しても設定は変わりません。 |
 | 比べる | 「原画とくらべる」を押すと左が原画、右が3Dです。A/B/Cを切り替えても視点は保ちます。 |
 | しぐさを見る | 9つから選んで繰り返し再生。再生中は一時停止もできます。OSの動きを減らす設定では静止状態から始まります。 |
 | 形を確かめる | 5種類の背景、拡大表示、ワイヤーフレーム。網目は拡大すると見やすくなります。 |
@@ -48,7 +63,14 @@ npm start
 
 ## オフラインで持ち出す
 
-`npm run portable` で `.work/niwatchi-3d.html` を生成できます。Three.js、フォント、原画、3体のGLB、静止画モード用の画像を含む約30 MBの単一HTMLです。動画は別ファイルです。実行を許可するブラウザでHTMLを開きます。管理設定でローカルHTMLの実行が制限される場合は上のHTTP版を使います。
+用途に応じて1ファイルにまとめられます。持ち出すのは生成したHTMLだけです。
+
+| 使い方 | 生成コマンド | 出力先 | 容量 |
+|---|---|---|---:|
+| 3問をすぐに遊ぶ。C軽量版のみ、ずかんへの移動なし | `npm run portable:play` | `.work/niwatchi-play.html` | 3.65 MB |
+| 3Dずかんで原画と見比べ、4つのGLBを保存。試遊にも移動可能 | `npm run portable` | `.work/niwatchi-3d.html` | 31.22 MB |
+
+どちらもThree.js、表示用のフォント、静止画モードの画像を含みます。動画は別ファイルです。オフラインの空ページにHTML本文を読み込む方法で検証しました。端末の設定でローカルHTMLの実行が制限される場合は、上のHTTP版を使います。
 
 ## 再生成とテスト
 
@@ -58,6 +80,7 @@ npm start
 npm run build
 npm run baseline
 npm run render
+npm run mobile
 npm test
 npm run test:portable
 ```
@@ -65,27 +88,57 @@ npm run test:portable
 | コマンド | 内容と出力 |
 |---|---|
 | `npm run build` | 原画照合、形状生成、陰影計算、キーフレーム作成、GLB書き出し、Khronos検査、別シーン再読込。`models/` と [qa/models.json](qa/models.json) を更新します。 |
-| `npm run baseline` | 初回コミット `ee4a42c` のモジュールだけを `git show` で読み直し、初回の画像を `.work/baseline/` に再生成。作業ツリーの切り替えはありません。 |
+| `npm run build -- C-lite` | 軽量版だけを再生成します。モデル名を省略すると4ファイルとも生成します。 |
+| `npm run baseline` | Git履歴のある環境で、初回コミット `ee4a42c` のモジュールだけを `git show` で読み直し、初回の画像を `.work/baseline/` に再生成。作業ツリーの切り替えはありません。 |
 | `npm run render` | ディスク上の3体から8方向、原画比較、俯瞰、縮小、しぐさ、ジャンプを生成。初回データがあれば改善前後と輪郭図も更新します。 |
-| `npm test` | GLBの独立性、デスクトップ、タッチ入力、キーボード、比較、各種設定、9動作の切り替え、ダウンロード一致、静止画モードを検査。画面を `.work/ui/` に記録します。 |
-| `npm run viewer-shot` | `npm test` で撮影したPCとモバイルの画面を並べて [viewer.webp](images/viewer.webp) を作ります。 |
-| `npm run test:portable` | 単一HTMLを生成し、オフラインの空ページで3Dと静止画モード、外部読込の有無と保存データを検査します。 |
+| `npm run mobile` | Cの2種類を22条件で比較。8方向、しぐさ、横顔、まばたき、4姿勢の静止画と [測定値](qa/mobile.json) を更新します。 |
+| `npm test` | GLBの独立性、デスクトップ、タッチ入力、キーボード、比較、各種設定、9動作の切り替え、ダウンロード一致、静止画モード、数あそびの選択肢・再挑戦・全問達成・視点復帰、描画中断時やGLB取得失敗時の試遊を検査。画面を `.work/ui/` に記録します。 |
+| `npm run viewer-shot` | `npm test` で撮影したPCとモバイルの画面を並べて [viewer.webp](images/viewer.webp) と [play.webp](images/play.webp) を作ります。 |
+| `npm run font` | 画面の文言を変更したときに、必要な文字を抽出して [丸ゴシック](art/maru.woff2) を更新。`npm test` が更新漏れを検出します。 |
+| `npm run test:portable` | 単一HTMLを2種類生成し、通信を切った空ページで3Dと静止画での試遊、外部通信の有無、ずかんでのGLB保存を検査します。 |
 | `npm run geometry` | 頂点・面・境界辺・法線の向きと部品別の三角形数を [qa/geometry.json](qa/geometry.json) に記録します。 |
 | `npm run benchmark` | SwiftShaderで各案を2解像度、各40フレーム描画して [qa/benchmark.json](qa/benchmark.json) を更新します。ほかの重い処理を止めて測ります。 |
+| `npm run benchmark -- --mobile` | 高精細→軽量→軽量→高精細の順で測り [比較値](qa/benchmark-mobile.json) を更新します。 |
+| `npm run play-video` | Chromiumで3問を進め、タップ位置に輪を表示してFFmpegで [試遊動画](images/play.mp4) にします。 |
 | `npm run video` | FFmpegとlibx264を使用。C案の全9動作と回転を [MP4](images/niwatchi.mp4) にします。 |
 | `npm run test:blender` | Blender 4.3.2のglTFインポーターで全クリップと接地を検査。結果は `.work/blender.json` です。 |
 | `npm run cycles` | Blender CyclesのCPU描画で、C案にスタジオ照明を当てた3視点を作成。数分かかります。 |
-| `npm run test:godot` | Godot 4.7.2のヘッドレス読み込みと再生試験。実行ファイルは `GODOT` で指定可能。結果は `.work/godot.json` です。 |
-| `npm run test:engine -- firefox` | Playwright版Firefoxで3Dか静止画かを識別して比較・保存を確認。`webkit` も指定できます。対象エンジンとOSの依存ライブラリが必要です。 |
+| `npm run test:godot` | Godot 4.7.2のヘッドレス読み込みと再生試験。Three.jsと4ファイルの全身の座標、変形を30Hzで比較します。実行ファイルは `GODOT` で指定可能。結果は `.work/godot.json` です。 |
+| `npm run render:godot` | 上記の検査と、Vulkan・OpenGLで軽量版を12場面ずつ撮影し、[比較図](images/godot.webp) と [結果](qa/godot-views.json) を更新します。描画できるディスプレイか仮想画面が必要です。 |
+| `npm run test:engine -- firefox` | Playwright版Firefoxで3Dか静止画かを識別して比較・保存を確認。`webkit` も指定できます。`npm run test:engine -- firefox .work/niwatchi-play.html` のように生成した試遊専用HTMLを渡すと、オフラインで3問遊ぶ確認も行います。対象エンジンとOSの依存ライブラリが必要です。画面ありの場合は `HEADED=1`、実行ファイルは `FIREFOX_EXECUTABLE` または `WEBKIT_EXECUTABLE` を指定できます。 |
 
 `npm run baseline` だけが初回のGit履歴を必要とします。履歴のないZIPではこの手順を省略できます。その場合は保存済みの改善前後図と輪郭図を維持し、最終版の輪郭測定を `.work/silhouettes.json` に書きます。原画の照合にはリポジトリ内の `dist/forest-art.js` と `dist/art/companions.webp` を読み取ります。元画像のハッシュが変わると自動処理を止めるため、セルと実画像を再確認してください。
+
+## Godot 4.7での読み込み
+
+この実証で確認したのは実行時の `GLTFDocument` です。未加工の読み込みでは色や姿勢が崩れるため、[niwatchi.gd](godot/niwatchi.gd) とGLBを一緒に使います。以下はNode3Dにアタッチする例です。読み込むパスには生のGLBが必要です。書き出したゲームに同梱するときは、そのファイルをリソースとして変換せずに含めてください。
+
+```gdscript
+extends Node3D
+
+const Niwatchi = preload("res://godot/niwatchi.gd")
+
+func _ready():
+    var doc = GLTFDocument.new()
+    var state = GLTFState.new()
+    if doc.append_from_file("res://models/niwatchi-C-lite.glb", state) != OK:
+        push_error("にわっちを読み込めません")
+        return
+    var model = doc.generate_scene(state)
+    add_child(model)
+    var player = Niwatchi.configure(model)
+    player.play("Wave")
+```
+
+`configure` は初回再生前のインスタンスに対して呼びます。照明とカメラはゲーム側で用意します。[比較用シーン](qa/godot-render.gd) も参照してください。Godotのエディターが変換済みのシーンや、書き出したゲーム上での動作は未確認です。
 
 ## ファイルの見取り図
 
 - [モデルの設計値](src/model.js) を起点に、[曲面と断面](src/shape.js)、[頭と表情](src/face.js)、[胴・手足・尾](src/body.js)、[葉](src/foliage.js)、[鞄](src/satchel.js) を組み立てます。
+- [軽量化](src/mobile.js) と [GLBの格納処理](scripts/pack.mjs) はC軽量版だけに適用されます。
 - [毛束](src/fleece.js)、[材質とテクスチャ](src/paint.js)、[近接する部位の陰影](src/occlusion.js) が表面を作ります。
 - [動作](src/motion.js)、[書き出し](src/prepare.js)、[再読込検査](qa/roundtrip.js)、[撮影](qa/capture.js) は独立しています。
-- [index.html](index.html)、[styles.css](styles.css)、[操作処理](src/viewer.js)、[照明とカメラ](src/studio.js) が確認画面です。
+- [index.html](index.html)、[styles.css](styles.css)、[操作処理](src/viewer.js)、[3問の出題と反応](src/counting.js)、[照明とカメラ](src/studio.js) が確認画面です。
 - 制作中の確認には `node scripts/look.mjs C 12,45,90` で曲面を直接、`node scripts/poses.mjs C 12 glb` で書き出した動作を5時点ずつ撮影できます。正式な比較図は `npm run render` で作ります。
 
-にわっちの原画は本リポジトリの既存素材です。実験用に左上のセルだけを可逆形式で取り出しました。原画は比較に使い、GLBには含めていません。Three.js は [MIT](https://github.com/mrdoob/three.js/blob/r180/LICENSE)、Zen Maru Gothic は [SIL Open Font License 1.1](https://github.com/googlefonts/zen-marugothic/blob/main/OFL.txt) です。単一HTMLには両方のライセンス文を含めています。
+にわっちの原画は本リポジトリの既存素材です。実験用に左上のセルだけを可逆形式で取り出しました。原画は比較に使い、GLBには含めていません。Three.js は [MIT](https://github.com/mrdoob/three.js/blob/r180/LICENSE)、Zen Maru Gothic は [SIL Open Font License 1.1](art/OFL.txt) です。単一HTMLには両方のライセンス文を含めています。
