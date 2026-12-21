@@ -4,6 +4,9 @@ import { readFile, mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 import validator from 'gltf-validator';
 import { session } from './browser.mjs';
+import { checkQuestions, testPlay } from '../qa/counting.mjs';
+
+checkQuestions();
 
 const evidence = '.work/ui';
 await mkdir(evidence, { recursive: true });
@@ -88,6 +91,11 @@ async function size(page, width, height) {
     const left = document.querySelector('.spinners').getBoundingClientRect();
     const zoom = document.querySelector('.zoom').getBoundingClientRect();
     if (left.right >= zoom.left) list.push('viewer controls');
+    if (
+      document.querySelector('.crest').getBoundingClientRect().right >=
+      document.querySelector('.corner').getBoundingClientRect().left
+    )
+      list.push('viewer heading');
     return list;
   });
   assert.deepEqual(failures, [], 'Layout at ' + width + 'px ' + JSON.stringify(failures));
@@ -144,6 +152,8 @@ await session(async (page, url, browser) => {
     await save(local, 'C-lite');
     await local.click('#compare');
     await shot(local, 'offline');
+    await testPlay(local);
+    assert(await local.locator('#original').isVisible());
     assert.deepEqual(files, []);
     assert.deepEqual(errors, []);
     await local.close();
@@ -166,6 +176,8 @@ await session(async (page, url, browser) => {
       [1920, 1140],
       [1530, 1584],
     ]);
+    await save(still, 'B');
+    await testPlay(still, { fallback: true });
     await save(still, 'B');
     assert.deepEqual(files, []);
     assert.deepEqual(errors, []);
@@ -345,6 +357,8 @@ await session(async (page, url, browser) => {
   assert.equal(await mobile.getAttribute('[data-clip=Jump]', 'aria-pressed'), 'true');
   assert.equal(await mobile.getAttribute('#pause', 'aria-pressed'), 'true');
   await mobile.tap('#reset');
+  await testPlay(mobile, { touch: true, shot });
+  assert.deepEqual(await mobile.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
   await mobile.close();
   console.log('390 × 844 touch emulation at DPR 2 passed swipe, pinch and taps');
   const fallback = await browser.newPage();
@@ -366,6 +380,7 @@ await session(async (page, url, browser) => {
     Promise.all([...document.querySelectorAll('.archive img')].map((i) => i.decode()))
   );
   await save(fallback, 'A');
+  await testPlay(fallback, { fallback: true });
   await fallback.close();
   assert.deepEqual(errors, []);
   console.log('Static fallback and GLB save with WebGL disabled passed. No browser errors.');

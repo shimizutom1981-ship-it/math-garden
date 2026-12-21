@@ -1,5 +1,6 @@
 // Small, locally drawn controls. Each pictogram also has a text label.
 const paths = {
+  back: '<path d="M20 12H4L11 5M4 12L11 19"/>',
   split: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M3 16l4-4 5 5M16 9h1M16 13h1"/>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1.5 0h3"/><circle cx="12" cy="7.6" r=".55" fill="currentColor"/>',

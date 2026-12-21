@@ -23,9 +23,13 @@
           <img src="./art/mark.svg" alt="" width="62" height="62" />
           <div>
             <p>かずのにわ</p>
-            <h1>にわっち <span>3D</span>ずかん</h1>
+            <h1>
+              <span class="viewer-title">にわっち <span>3D</span>ずかん</span
+              ><span class="play-title">にわっちと かずあそび</span>
+            </h1>
           </div>
         </div>
+        <a href="#viewer" id="back" class="paper tool"><i data-icon="back"></i>ずかんへ</a>
         <nav aria-label="比較と保存">
           <button class="paper tool" id="compare" aria-pressed="false" aria-label="原画とくらべる">
             <i data-icon="split"></i>
@@ -58,6 +62,7 @@
                 aria-label="にわっちの3Dモデル。矢印で回転、プラスとマイナスで拡大縮小、ホームで視点リセット"
               ></canvas>
               <img class="poster" src="images/C.webp" alt="にわっちの静止画" />
+              <div class="cue-image" role="img" aria-label="にわっちのしぐさ"></div>
               <span class="tag3d">3D</span>
             </div>
           </div>
@@ -66,6 +71,9 @@
             <span>わかばの しっぽ</span>
           </div>
           <div class="corner">
+            <a class="glass" id="try" href="#play" title="軽量版Cでかずあそび"
+              ><i data-icon="paw"></i>あそぶ</a
+            >
             <button
               class="glass icon"
               id="info"
@@ -107,7 +115,21 @@
               <button class="icon" id="in" title="拡大" aria-label="拡大"><i data-icon="plus"></i></button>
             </div>
           </div>
+          <div class="cheer" aria-hidden="true">
+            <i data-icon="Jump"></i><i data-icon="Jump"></i><i data-icon="Jump"></i><i data-icon="Jump"></i>
+          </div>
           <div class="load" role="status" aria-live="polite">にわっちを呼んでいます…</div>
+        </section>
+        <section class="puzzle sheet" aria-labelledby="question" hidden>
+          <div class="trail">
+            <span id="round"></span>
+            <div id="steps" role="img"></div>
+          </div>
+          <h2 id="question" tabindex="-1"></h2>
+          <div id="tray" role="group" aria-label="ひとつずつ さわって かぞえよう"></div>
+          <div id="feedback" role="status" aria-live="polite"></div>
+          <div id="numbers" role="group" aria-label="こたえを えらぼう"></div>
+          <button id="next" hidden></button>
         </section>
         <aside class="settings sheet" aria-label="見た目の設定">
           <section class="designs">
@@ -256,7 +278,9 @@
       </div>
       <dl></dl>
       <p class="note">
-        描画回数はモデル単体の値です。足元の影で4回、ワイヤーフレーム表示でさらに35回増えます。
+        描画回数はモデル単体の値です。足元の影で4回、ワイヤーフレーム表示でさらに<span id="wire-count"
+          >35</span
+        >回増えます。
       </p>
     </dialog>
     <script type="module" src="./src/viewer.js"></script>

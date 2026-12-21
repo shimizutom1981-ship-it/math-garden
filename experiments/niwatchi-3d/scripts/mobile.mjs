@@ -181,3 +181,18 @@ for (const [i, angle] of profiles.entries()) {
   );
 }
 await mouths.save('profile');
+
+// A still per response for browsers without WebGL 2. Use transparent renders
+// of the exported meshes at the same instants as the motion sheet.
+const tiles = [];
+for (const [i, name] of ['Wave', 'Look', 'Tilt', 'Jump'].entries()) {
+  const input = await sharp(path('C-lite', 'motion-' + name))
+    .resize(448)
+    .png()
+    .toBuffer();
+  tiles.push({ input, left: (i % 2) * 448, top: Math.floor(i / 2) * 448 });
+}
+await sharp({ create: { width: 896, height: 896, channels: 4, background: '#00000000' } })
+  .composite(tiles)
+  .webp({ quality: 91, effort: 5 })
+  .toFile('images/cues.webp');

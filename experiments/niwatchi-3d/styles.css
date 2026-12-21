@@ -1398,3 +1398,417 @@ dd {
     font-size: 13px;
   }
 }
+
+/* In the counting exercise, the same canvas becomes the feedback character. */
+h1 .viewer-title,
+h1 .play-title {
+  color: inherit;
+}
+#back,
+.play-title,
+.cue-image,
+.cheer {
+  display: none;
+}
+#try {
+  color: #774921;
+  background: #ffecaf;
+  border-color: #fff9cf;
+  padding: 0 15px;
+  gap: 6px;
+  min-height: 44px;
+  font: 900 16px/1.4 var(--round);
+}
+#try:hover {
+  background: #ffde81;
+}
+.playing #back {
+  display: inline-flex;
+}
+.playing .play-title {
+  display: inline;
+}
+.playing :is(.viewer-title, .mast nav, .actions, .archive, .settings, .controls, .crest, .corner) {
+  display: none;
+}
+.playing main {
+  grid-template-areas: 'stage puzzle';
+  grid-template-columns: minmax(0, 1fr) clamp(374px, 35vw, 485px);
+  margin-bottom: 16px;
+}
+.playing .stage {
+  min-height: clamp(505px, 70svh, 760px);
+}
+.playing .viewport canvas {
+  touch-action: auto;
+  pointer-events: none;
+}
+.playing canvas[hidden] ~ .poster {
+  display: none;
+}
+.playing canvas[hidden] ~ .cue-image {
+  display: block;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  aspect-ratio: 1;
+  width: min(100%, 100cqh);
+  background: url('./images/cues.webp') left top/200% 200%;
+}
+.playing .viewport {
+  container-type: size;
+}
+.playing .stage[data-motion='Look'] .cue-image {
+  background-position: 100% 0;
+}
+.playing .stage[data-motion='Tilt'] .cue-image {
+  background-position: 0 100%;
+}
+.playing .stage[data-motion='Jump'] .cue-image {
+  background-position: 100% 100%;
+}
+.puzzle {
+  grid-area: puzzle;
+  padding: clamp(20px, 2.3vw, 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(16px, 2.5vh, 30px);
+  font-family: var(--round);
+  font-weight: 900;
+}
+.trail,
+#steps,
+#numbers,
+#tray {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.trail {
+  font-size: 17px;
+  color: var(--green);
+}
+#round {
+  padding: 6px 15px;
+  border-radius: 22px;
+  background: #e9f5df;
+}
+#steps {
+  gap: 5px;
+}
+#steps i {
+  opacity: 0.38;
+  filter: grayscale(1);
+  width: 33px;
+  height: 33px;
+}
+#steps .earned {
+  opacity: 1;
+  filter: none;
+}
+#question {
+  justify-content: center;
+  font-size: clamp(26px, 2.4vw, 34px);
+  letter-spacing: 0;
+  outline: none;
+}
+#tray {
+  border-radius: 28px;
+  min-height: clamp(116px, 20vh, 202px);
+  padding: 16px 5px;
+  gap: 1%;
+  justify-content: center;
+  background: #fff7e6;
+  border: 2px dashed #f2d89f;
+}
+#tray button {
+  position: relative;
+  width: 18.75%;
+  aspect-ratio: 1;
+  max-width: 85px;
+}
+#tray button svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px #975a2826);
+}
+#tray b {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: -4%;
+  top: -12%;
+  background: var(--green);
+  color: white;
+  width: clamp(24px, 2.2vw, 32px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid white;
+  font-size: 16px;
+}
+#feedback {
+  text-align: center;
+  color: #6b6848;
+  font-size: clamp(16px, 1.45vw, 21px);
+}
+.puzzle[data-result='win'] :is(#feedback, #question) {
+  color: var(--green);
+}
+.puzzle[data-result='retry'] #feedback {
+  color: #a45622;
+}
+#numbers {
+  gap: 12px;
+}
+#numbers button,
+#next {
+  min-height: clamp(72px, 10svh, 98px);
+  border: 2px solid #9ac9aa;
+  background: #ecf8e5;
+  box-shadow: 0 4px #add1ac;
+  color: #216247;
+  border-radius: 21px;
+  flex: 1;
+  font: 900 clamp(34px, 3.5vw, 48px)/1.2 var(--round);
+}
+#next {
+  flex: none;
+  color: white;
+  background: var(--green);
+  box-shadow: 0 4px #11563e;
+  border-color: #166f50;
+  font-size: 23px;
+  gap: 16px;
+}
+#next::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 3px 3px 0 0;
+  transform: rotate(45deg);
+}
+@media (hover: hover) {
+  #numbers button:hover {
+    background: #d4f3c2;
+  }
+  #tray button:hover {
+    transform: translateY(-3px);
+  }
+}
+.playing main:has(.puzzle[data-result='win']) .cheer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.cheer i {
+  position: absolute;
+  width: clamp(36px, 4.4vw, 64px);
+  height: auto;
+}
+.cheer i:nth-child(1) {
+  top: 23%;
+  left: 14%;
+  transform: rotate(-19deg);
+}
+.cheer i:nth-child(2) {
+  top: 54%;
+  left: 9%;
+  scale: 0.67;
+  transform: rotate(13deg);
+}
+.cheer i:nth-child(3) {
+  top: 14%;
+  right: 18%;
+  scale: 0.75;
+  transform: rotate(19deg);
+}
+.cheer i:nth-child(4) {
+  top: 33%;
+  right: 9%;
+  transform: rotate(-12deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cheer i {
+    animation: pop 0.54s 0.18s both;
+  }
+  #tray b,
+  #steps .earned {
+    animation: pop 0.3s both;
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      translate: 0 12px;
+      scale: 0.6;
+    }
+    66% {
+      opacity: 1;
+      translate: 0 -4px;
+      scale: 1.13;
+    }
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+@media (max-width: 970px) {
+  .playing main {
+    grid-template-areas: 'stage' 'puzzle';
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 670px;
+    margin: auto;
+  }
+  .playing .stage {
+    min-height: clamp(280px, 44svh, 480px);
+  }
+  .playing .stage .world {
+    inset: 0;
+  }
+  .puzzle {
+    padding: 18px 24px;
+    gap: 13px;
+  }
+  #tray {
+    min-height: 104px;
+  }
+  #numbers button,
+  #next {
+    min-height: 68px;
+  }
+}
+@media (max-width: 700px) {
+  #try {
+    min-height: 40px;
+    font-size: 14px;
+    padding: 0 12px;
+  }
+  .playing .mast {
+    height: 64px;
+  }
+  .playing .brand img {
+    width: 39px;
+    height: 39px;
+  }
+  .playing h1 {
+    font-size: clamp(16px, 4.45vw, 21px);
+  }
+  #back {
+    min-height: 37px;
+    font-size: 14px;
+    padding: 0 11px;
+  }
+  .puzzle {
+    gap: 11px;
+    padding: 15px 18px 19px;
+  }
+  #round {
+    padding: 3px 11px;
+    font-size: 14px;
+  }
+  #steps i {
+    width: 27px;
+    height: 27px;
+  }
+  #question {
+    font-size: 25px;
+  }
+  #tray {
+    min-height: clamp(86px, 12svh, 110px);
+  }
+  #numbers button,
+  #next {
+    min-height: 60px;
+    border-radius: 16px;
+  }
+  #next {
+    font-size: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .playing .brand img {
+    display: none;
+  }
+  #try {
+    padding: 0 11px;
+  }
+  #try i {
+    display: none;
+  }
+  .puzzle {
+    padding: 12px 13px 16px;
+    gap: 8px;
+  }
+  #question {
+    font-size: 22px;
+  }
+  #tray {
+    min-height: 78px;
+  }
+  #numbers button,
+  #next {
+    min-height: 53px;
+  }
+}
+@media (max-height: 700px) and (max-width: 700px) {
+  .playing .stage {
+    min-height: clamp(190px, 36svh, 260px);
+  }
+  .playing .mast {
+    height: 56px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) and (min-width: 610px) {
+  .playing .mast {
+    height: 50px;
+  }
+  .playing .brand img {
+    width: 39px;
+    height: 39px;
+  }
+  .playing .brand p {
+    display: none;
+  }
+  .playing h1 {
+    font-size: 20px;
+  }
+  .playing main {
+    grid-template-areas: 'stage puzzle';
+    grid-template-columns: minmax(0, 1fr) max(48%, 273px);
+    max-width: none;
+    gap: 12px;
+  }
+  .playing .stage {
+    min-height: 240px;
+  }
+  .puzzle {
+    gap: 6px;
+    padding: 10px 15px 14px;
+  }
+  #round {
+    padding: 2px 9px;
+    font-size: 14px;
+  }
+  #steps i {
+    width: 21px;
+    height: 21px;
+  }
+  #question {
+    font-size: 21px;
+  }
+  #tray {
+    min-height: 72px;
+    padding: 12px 4px;
+  }
+  #tray button {
+    max-width: 50px;
+  }
+  #numbers button,
+  #next {
+    min-height: 48px;
+  }
+}

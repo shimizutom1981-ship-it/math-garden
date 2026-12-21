@@ -3,6 +3,7 @@ import { firefox, webkit } from 'playwright';
 import { mkdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { serve } from './serve.mjs';
+import { testPlay } from '../qa/counting.mjs';
 
 const family = process.argv[2] ?? 'firefox';
 const browserType = { firefox, webkit }[family];
@@ -12,7 +13,7 @@ const server = await serve();
 let browser;
 try {
   browser = await browserType.launch({
-    headless: true,
+    headless: process.env.HEADED !== '1',
     executablePath: process.env[family.toUpperCase() + '_EXECUTABLE'],
   });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -49,12 +50,17 @@ try {
   const file = await saved;
   assert((await readFile('models/niwatchi-C-lite.glb')).equals(await readFile(await file.path())));
   await page.screenshot({ path: '.work/ui/' + family + '.png', fullPage: true });
+  await testPlay(page, {
+    fallback,
+    shot: (p, name) => p.screenshot({ path: '.work/ui/' + family + '-' + name + '.png' }),
+  });
+  assert(await page.locator('#original').isVisible());
   assert.deepEqual(errors, []);
   console.log(
     family,
     browser.version(),
     fallback ? '2D only' : 'WebGL 2',
-    'switches, original comparison and GLB save passed.'
+    'switches, original comparison, GLB save and three counting rounds passed.'
   );
 } finally {
   await browser?.close();
