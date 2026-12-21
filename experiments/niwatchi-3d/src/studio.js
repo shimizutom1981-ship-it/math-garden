@@ -1,0 +1,52 @@
+import * as T from 'three';
+
+export function newStage(canvas, capture=false) {
+  const renderer = new T.WebGLRenderer({canvas,antialias:true,alpha:true,
+    preserveDrawingBuffer:capture,powerPreference:'low-power'});
+  renderer.setClearColor(0,0);
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-1,1,1,-1,.05,30);
+  const sun=(color,intensity,x,y,z)=>{
+    const light=new T.DirectionalLight(color,intensity);
+    light.position.set(x,y,z);
+    scene.add(light);
+  };
+  scene.add(new T.HemisphereLight(0xfffaff,0xffdbbe,1.93));
+  sun(0xfff6e9,2.06,-3,5,5);
+  sun(0xfff4ca,2.28,-4,4,-4);
+  sun(0xfff9f2,.54,4,1,2);
+  const shadowMap = document.createElement('canvas');
+  shadowMap.width = shadowMap.height = 128;
+  const ctx=shadowMap.getContext('2d');
+  const gradient=ctx.createRadialGradient(64,64,0,64,64,64);
+  gradient.addColorStop(0,'#5f381fde');gradient.addColorStop(.5,'#724a2780');gradient.addColorStop(1,'#92693900');
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);
+  const map=new T.CanvasTexture(shadowMap);
+  map.colorSpace=T.SRGBColorSpace;
+  const ground=new T.Group();
+  scene.add(ground);
+  function shade(x,z,width,depth,alpha){
+    const mat=new T.MeshBasicMaterial({map,transparent:true,opacity:alpha,depthWrite:false});
+    const p=new T.Mesh(new T.PlaneGeometry(width,depth),mat);
+    p.rotation.x=-Math.PI/2;
+    p.position.set(x,-.002,z);
+    ground.add(p);
+  }
+  shade(.044,0,.91,.6,.38);
+  shade(-.13,.057,.28,.39,.48);
+  shade(.13,.057,.28,.39,.48);
+  shade(.35,-.15,.51,.56,.16);
+  function frame(yaw=12, pitch=4, span=700, cx=52, cy=300) {
+    const a=yaw*Math.PI/180,b=pitch*Math.PI/180;
+    const aspect=canvas.width/canvas.height;
+    const h=span*.001;
+    camera.left=-h*aspect;camera.right=h*aspect;
+    camera.bottom=-h;camera.top=h;
+    camera.updateProjectionMatrix();
+    // Pan in the view plane so every turntable shot keeps the same scale.
+    const center=new T.Vector3(cx*.002*Math.cos(a),cy*.002,-cx*.002*Math.sin(a));
+    camera.position.set(4*Math.sin(a)*Math.cos(b),4*Math.sin(b),4*Math.cos(a)*Math.cos(b)).add(center);
+    camera.lookAt(center);
+  }
+  return {renderer,scene,camera,ground,frame,draw:()=>renderer.render(scene,camera)};
+}

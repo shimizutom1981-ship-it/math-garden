@@ -1,0 +1,24 @@
+{
+  "name": "niwatchi-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "render": "node scripts/render.mjs",
+    "test": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright": "1.62.1",
+    "sharp": "0.34.5",
+    "three-mesh-bvh": "0.9.5"
+  }
+}
