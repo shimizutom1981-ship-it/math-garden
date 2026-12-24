@@ -89,7 +89,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await shot('firstFlower');
     assert.match(await p.locator('h1').innerText(),/ひまわり/);
     assert.doesNotMatch(await p.locator('.mb-end').innerText(),/こたえは/);
-    await act('home');await shot('bloom');
+    await act('stop');await act('home');await shot('bloom');
     assert.match(await p.locator('.mb-bloom').getAttribute('aria-label'),/ひまわり/);
     assert.match(await p.locator('.mb-promise').innerText(),/チューリップ/);
     await tap('.mb-bloom');
@@ -125,7 +125,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await shot('finished');
     assert.equal(await p.locator('.mb-bouquet svg').count(),20);
     assert.doesNotMatch(await p.locator('.mb-end').innerText(),/こたえは/);
-    await act('home');assert.match(await p.locator('.mb-bloom').getAttribute('aria-label'),/すずらん/);
+    await act('stop');await act('home');assert.match(await p.locator('.mb-bloom').getAttribute('aria-label'),/すずらん/);
     const stock=await p.evaluate(()=>person().rainbow.stock);
     assert.deepEqual(stock,[5,5,5,5,0]);await act('start');assert.equal((await get()).visits,20);
     assert.match(await p.locator('.mb-top').innerText(),/21かいめ/);await shot('visit21');
@@ -142,7 +142,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
       }
     });
     assert.equal((await get()).visits,21);assert.equal(await p.evaluate(()=>game().coins),6000);
-    await act('home');await tap('.mb-tools summary');await tap('#listeningMode');assert.equal(await p.evaluate(()=>data.noListening),false);
+    await act('stop');await act('home');await tap('.mb-tools summary');await tap('#listeningMode');assert.equal(await p.evaluate(()=>data.noListening),false);
     // Test a fresh advanced lesson with speech intercepted locally.
     await p.evaluate(()=>{
       data.sound=true;

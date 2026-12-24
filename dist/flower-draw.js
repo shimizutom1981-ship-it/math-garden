@@ -20,9 +20,9 @@
     const f=game().bloom;
     return btn('open','draw',sprout+(f.pending?'けっか':'ガチャ '+f.tickets),'fd-entry');
   }
-  function button(){
-    const f=game().bloom;
-    return btn('open','draw',sprout+(f.pending?'ガチャをひく ・ けっかを みる':'ガチャをひく　'+ticket+f.tickets),'fd-entry');
+  function button(make){
+    const label=game().bloom.pending?'ガチャの けっかを みる':'ガチャを ひく';
+    return make('draw',sprout+label,'fl-btn fd-entry','data-id="draw"');
   }
   function link(){
     return btn('tab','exchange',petal+'はなびら こうかん');
@@ -42,11 +42,34 @@
       '<div class="fl-actions">'+btn('draw-use','','いますぐ つける'+(item.room?'（かざる）':''),'fl-yes',owned?'':'disabled')+
       btn('draw-keep','','しまっておく')+btn('draw-book','','ずかんを みる')+'</div></div>';
   }
+  function lessonResult(r){
+    const g=game(),item=C.get(r.id),owned=S.owns(g,item);
+    const worn=!item.room&&g.equipped[item.slot]===item.id;
+    const change=!item.room&&!worn&&owned;
+    const note=r.duplicate?'かわりに '+petalLabel(r.petals)+' ＋ '+coinLabel(r.coins)+' もらったよ！':
+      '<span class="fl-new">NEW</span> もちものに はいったよ！';
+    const comment=r.duplicate?'まえにも みつけたね！':item.room?'すてきな おへやに なるね！':
+      worn?'わあ、ぴったり！':'にあうかな？';
+    const status=!owned?'もどす箱に あるよ':item.room?'おへやの おためし':worn?'✓ つけたよ！':'おためし';
+    const look=C.wear({...g.equipped},item);
+    const swapped=change&&Object.keys(g.equipped).some(slot=>look[slot]!==g.equipped[slot]);
+    return '<div class="fd-result" data-receipt="'+r.number+'"><div class="fd-prize">'+
+      '<div class="fd-note">'+note+'</div><h2>'+H.badge(item)+' '+item.name+'</h2>'+
+      '<div class="fd-scene"><div class="fd-medal">'+FlowerArt.icon(item.id)+'</div>'+
+        '<div class="fd-model">'+H.preview(item)+'<b>'+status+'</b></div></div>'+
+      '<p class="fd-comment">にわっち「'+comment+'」</p>'+
+      (change?btn('draw-wear','','これを つける','fd-wear')+
+        (swapped?'<small>いまの ふくや かざりは とっておくよ</small>':''):
+        worn?'<b class="fd-wearing" role="status">この すがたで いっしょだよ！</b>':
+        item.room&&owned?'<b>あとで おへやに かざせるよ</b>':'')+
+      '</div><div class="fd-choices"><b>'+FlowerTrail.coin+'つぎは コインが <span class="fd-rate">'+FlowerTrail.nextRate()+'</span>ばいだよ！</b>'+
+      btn('draw-next','',FlowerTrail.again,'fl-yes')+btn('draw-stop','',FlowerTrail.stop,'fd-stop')+'</div></div>';
+  }
   function page(){
     const f=game().bloom;
     if(f.pending){
       if(H.ui.opening===f.pending.number)return B.html(C.get(f.pending.id));
-      return result(f.pending);
+      return H.ui.lesson?lessonResult(f.pending):result(f.pending);
     }
     return '<div class="fd-welcome">'+sprout+'<h2>おはなの ガチャ</h2>'+
       '<p>'+ticket+' けんが <b>'+f.tickets+'まい</b> あるよ。</p>'+
@@ -54,7 +77,7 @@
       '<div class="fl-actions">'+btn('draw-start','','けん 1まいで ひく','fl-yes',f.tickets?'':'disabled')+
       (deviceStill()?'<p>この きかいの せっていで うごきを へらしているよ。</p>':
       btn('draw-motion','','うごきを へらす　'+(reduced()?'オン':'オフ'),'','aria-pressed="'+!!reduced()+'"'))+
-      link()+btn('home','','にわへ かえる')+'</div></div>';
+      (H.ui.lesson?btn('back','','ひかずに もどる'):link()+btn('home','','にわへ かえる'))+'</div></div>';
   }
   function close(action){
     const receipt=game().bloom.pending;
@@ -71,6 +94,19 @@
       }else home();
     });
   }
+  function decide(action){
+    const receipt=game().bloom.pending,lesson=H.ui.lesson;
+    if(!receipt||!lesson)return;
+    const item=C.get(receipt.id);
+    if(action==='draw-wear'){
+      if(item.room||game().equipped[item.slot]===item.id)return;
+      return H.write(g=>g.bloom.pending===receipt&&S.wear(g,g,item),()=>H.show());
+    }
+    const start=action==='draw-next';
+    if(!start&&action!=='draw-stop')return;
+    H.write(g=>L.dismiss(g,receipt.number)&&(!start||lesson.prepare(g)),
+      ()=>start?lesson.show():lesson.stop(receipt),start);
+  }
   function act(action){
     if(H.ui.tab!=='draw')return;
     if(action==='draw-water')return B.water();
@@ -81,15 +117,21 @@
     }
     if(action==='draw-start'){
       if(game().bloom.pending||!game().bloom.tickets)return;
-      return H.write(g=>L.draw(g),receipt=>{
+      return H.write(g=>{
+        const receipt=L.draw(g);
+        if(receipt&&H.ui.lesson)receipt.lesson=H.ui.lesson.date;
+        return receipt;
+      },receipt=>{
         H.ui.opening=reduced()?0:receipt.number;
         H.show();
       });
     }
+    if(H.ui.lesson)return decide(action);
     if(['draw-use','draw-keep','draw-book'].includes(action))close(action);
   }
   function back(){
     if(H.ui.opening)return B.finish();
+    if(H.ui.lesson)return H.ui.lesson.back();
     home();
   }
   root.FlowerDraw={rules,entry,button,link,page,trade:L.trade,exchange,act,back,mounted:B.mount};

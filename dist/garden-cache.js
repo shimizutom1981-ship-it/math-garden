@@ -1,7 +1,7 @@
 /* Static teaching materials only. Bump the release for every offline build.
    The app's records stay in localStorage and IndexedDB, outside Cache Storage. */
 'use strict';
-const release='20261221-garden-1';
+const release='20261224-garden-1';
 const scope=self.registration.scope;
 const absolute=path=>new URL(path,scope).href;
 const prefix='kazunoniwa-materials:'+encodeURIComponent(scope)+':';

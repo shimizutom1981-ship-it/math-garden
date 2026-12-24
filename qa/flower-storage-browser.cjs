@@ -161,7 +161,7 @@ async function upgrade(browser){
     assert.equal(after.game.coins,old.game.coins+100);
     assert.equal(after.game.bloom.xp,first.game.bloom.xp+200);
     assert.equal(after.game.bloom.tickets,1);
-    await m(p,'home');
+    await m(p,'stop');await m(p,'home');
     await fl(p,'open','draw');await fl(p,'draw-start');
     await p.locator('.fd-result').waitFor();
     const received=await state(p);

@@ -3,6 +3,7 @@
 const {launch}=require('./flower-platform.cjs');
 const fs=require('node:fs'),path=require('node:path');
 const source=process.env.SCREEN_DIR;
+const lessonsOnly=process.env.LESSONS_ONLY==='1';
 if(!source)throw Error('Set SCREEN_DIR to the folder containing the flower QA screenshots.');
 const output=path.join(__dirname,'../docs/flowers/images');
 const style=`
@@ -30,6 +31,14 @@ const screens=[
     ['book-390','ずかん'],['looks-390','コーデ'],['room-390','おへや'],['celebration-390','シリーズの おいわい']]],
   ['rest','じぶんの ペースで',[
     ['lesson-end1-390','1にちぶん'],['lesson-end2-390','2にちぶん'],['lesson-end3-390','3にちぶん']]],
+  ['continue','ガチャの あとで えらべるよ',[
+    ['continue-end','1にちぶん できた！'],['continue-preview-390','おためし'],['continue-worn','ここで つける']]],
+  ['together','あたらしい ふくで いっしょに',[
+    ['continue-question','もんだい'],['continue-retry','もういちど'],['continue-right','できた！']]],
+  ['garden','がんばった あとは にわへ',[
+    ['continue-summary','きょうの おはなと もちもの'],['continue-garden','にわで あそぶ'],['continue-closet','きせかえ']]],
+  ['draws','おはなの ガチャ',[
+    ['continue-ticket','けんを つかう まえに'],['continue-room','おへやの おためし'],['continue-duplicate','おなじ ものが でたら']]],
   ['results','おはなからの おくりもの',[
     ['result-N','ぼうしを つける'],['result-SR','おへやで みる'],['result-UR','きてみる']]]
 ];
@@ -42,7 +51,7 @@ function row(items,kind='device'){
 }
 async function gallery(){
   fs.mkdirSync(output,{recursive:true});
-  for(const name of ['catalog-1','catalog-2','catalog-3','catalog-4','outfits','friends']){
+  if(!lessonsOnly)for(const name of ['catalog-1','catalog-2','catalog-3','catalog-4','outfits','friends']){
     fs.copyFileSync(path.join(source,name+'.png'),path.join(output,name+'.png'));
   }
   const browser=await launch();
@@ -55,7 +64,11 @@ async function gallery(){
       await p.evaluate(async()=>{await document.fonts.ready;await Promise.all(Array.from(document.images,i=>i.decode()))});
       await p.locator('article').screenshot({path:path.join(output,name+'.png')});
     }
-    for(const [name,title,items] of screens)await shot(name,title,'390 × 844 px',row(items),68+items.length*390+(items.length-1)*19);
+    for(const [name,title,items] of screens){
+      if(lessonsOnly&&['shopping','collection','results'].includes(name))continue;
+      await shot(name,title,'390 × 844 px',row(items),68+items.length*390+(items.length-1)*19);
+    }
+    if(lessonsOnly)return;
     const frames=['たねを もつ','うえる','みずを あげる','めが でる','つぼみが ゆれる','はなが さく','おくりもの','いっしょに よろこぶ']
       .map((label,i)=>['bloom-UR-'+(i+1),(i+1)+'　'+label]);
     const ranks=['N','R','SR','SSR','UR'].map((r,i)=>['bloom-'+r+'-6',r+'　'+['しろい はな','ちょうちょ','あおい ほし','きんいろの はな','にじの にわ'][i]]);

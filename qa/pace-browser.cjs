@@ -105,7 +105,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     });
     assert.equal((await get()).visits,1);assert.equal(await p.evaluate(()=>game().coins),initial+100);
     await shot('extended');const atEnd=await state();
-    await choose('long');await shot('six');assert.equal((await get()).pace.run.deck.length,6);
+    await act('stop');await act('home');await choose('long');await shot('six');assert.equal((await get()).pace.run.deck.length,6);
     await complete();assert.equal(await state(),atEnd);
     assert.deepEqual(errors,[]);
     console.log('PASS four course sizes, five viewports, warm return, timers, profile isolation, saved practice, no bonus reward');

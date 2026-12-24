@@ -49,6 +49,7 @@
     const {coins,petals}=duplicate?recycle(item):{coins:0,petals:0};
     if(!duplicate&&!S.grant(g,item))return false;
     g.coins+=coins;
+    if(duplicate)root.FlowerRewards.recordDrawCoins(f,coins);
     f.petals+=petals;
     f.tickets--;
     f.draws++;

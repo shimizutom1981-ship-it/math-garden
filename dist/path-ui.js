@@ -26,13 +26,14 @@
       Array.from({length:n},(_,i)=>'<span>'+A.flower(i%4)+'</span>').join('')+'</div>';
   }
   function control(b){
-    const p=M.progress(b),action=b.current||p.slot?'つづきから':'きょうの がくしゅう';
-    const choice=pace.entry(b),f=game().bloom;
+    const p=M.progress(b),choice=pace.entry(b),f=game().bloom,today=f.days[L.jst()];
+    const action=today?.finished?'おべんきょうを つづける':b.current||p.slot?'つづきから':'きょうの がくしゅう';
     const run=f.run?.visit===p.visit?f.run:null;
-    const mult=L.multiplier(run?.round||L.nextRound(f,L.jst()));
+    const mult=L.nextMultiplier(f,p.visit);
     const left=FlowerSettings.lesson.coins*mult-(run?.coins||0);
-    const path=D.bar(b)+(window.FlowerShop?.home()||'');
-    if(choice.auto)return '<div class="mb-entry">'+button('pace-auto','<span>'+A.seed+'</span><strong>'+choice.label+'</strong><span>→</span>')+
+    const path=D.bar(b)+(window.FlowerShop?.home()||'')+
+      (today?.finished&&!run&&!b.pace?.run?pace.after(b,{end:true,extra:today.extra}):'');
+    if(choice.auto&&(!today?.finished||b.pace?.run))return '<div class="mb-entry">'+button('pace-auto','<span>'+A.seed+'</span><strong>'+choice.label+'</strong><span>→</span>')+
       '<div class="mb-promise">'+choice.promise+'</div></div>'+choice.menu+path+
       button('start','いつもの レッスンへ','mb-soft');
     return '<div class="mb-entry">'+button('start','<span>'+A.book+'</span><strong>'+action+'</strong><span>→</span>')+
@@ -49,16 +50,23 @@
   function syncHomeDate(){
     if(document.hidden||homeDate===L.jst())return;
     if(view==='home')return home();
+    watchDate();
+    if(view==='flower'){
+      const rate=app.querySelector('.fd-rate');
+      if(rate)rate.textContent=D.nextRate();
+      return;
+    }
     // Do not promise yesterday's bonus when the decision screen sits open
     // overnight. The receipt below still describes the completed visit.
     if(view==='month'&&finishDate&&owner===person()&&currentRoot?.isConnected){
       const line=currentRoot.querySelector('.ft-praise');
-      if(line&&finishDate!==L.jst()){
-        line.innerHTML='あたらしい いちにちだね！<br>つぎは コインが '+L.multiplier(1)+'ばいだよ。';
-      }
+      if(line&&finishDate!==L.jst())line.innerHTML=D.message({finishedOn:finishDate});
+      const label=currentRoot.querySelector('.ft-day');
+      if(label)label.textContent=dayLabel(finishDate);
     }
   }
   document.addEventListener?.('visibilitychange',syncHomeDate);
+  window.addEventListener?.('pageshow',syncHomeDate);
   const hostHome=home;
   home=function(){
     studio.stop();
@@ -66,7 +74,13 @@
       const b=book(),q=b?.current?.q;
       if(q&&b.current.phase==='ask'&&timer.read(q)>=5000){P.pause(b,todayKey());save()}
     }
-    timer.start(null);currentRoot=null;hostHome();
+    timer.start(null);currentRoot=null;
+    const pending=game().bloom.pending;
+    if(pending?.lesson){
+      refresh();view='home';watchDate();
+      return openDraw(pending.lesson);
+    }
+    hostHome();
     const scene=app.querySelector('.rw-home');
     if(!scene?.querySelector('.rw-land')?.after)return;
     const b=validBook()||M.create(M.defaults(person()));
@@ -218,11 +232,13 @@
     const lesson=T[id],preview=c.phase==='guide'||c.phase==='reveal';
     const section=c.support&&(preview||id===c.bridge)?'にわっちと いっしょに':preview?'にわっちの おてほん':c.q.review?'おもいだそう':G.isNew(id,c.q.index)?'べつの もんだいに ちょうせん':c.mixed?'おさらい':'やってみよう';
     let html='<div class="mb-top">'+back()+'<span>'+(p.visit+1)+'かいめ<span class="ft-session"> ・ '+(p.slot+1)+' / '+p.subjects.length+' レッスン</span></span></div>'+D.bar(b,'quiz',receipt)+
-      '<article class="mb-lesson"><div class="mb-meta"><i>'+ico[c.kind]+'</i><span>'+M.labels[c.kind]+'　'+lesson.title+'</span></div>';
+      '<article class="mb-lesson"><div class="mb-meta">'+(preview?'<i>'+ico[c.kind]+'</i>':
+        '<span class="mb-teacher ft-buddy">'+petArt(FRIENDS[0],false)+'</span>')+'<span>'+M.labels[c.kind]+'　'+lesson.title+'</span></div>';
     let actions='',feedback='';
     spoken=null;
     const audio=voiceOn()?button('listen','🔊 きく','mb-soft'):'';
-    html+=receipt?D.gain(receipt):'<div class="mb-section">'+(preview?'<div class="mb-teacher">'+petArt(FRIENDS[0],false)+'</div>':'')+section+'</div>';
+    const encouragement=!preview&&c.phase==='ask'&&c.q.wrong.length?'だいじょうぶ！ いっしょに やろう。':section;
+    html+=receipt?D.gain(receipt):'<div class="mb-section">'+(preview?'<div class="mb-teacher">'+petArt(FRIENDS[0],false)+'</div>':'')+encouragement+'</div>';
     if(preview){
       const reveal=c.phase==='reveal',guide=c.tutor?G.guide(id):lesson.guide;
       const picture=guide.touch?counting(guide,c,reveal):guide.art;
@@ -302,13 +318,51 @@
     }
     if(c.phase!=='right')speakStep(intro);
   }
+  function prepareVisit(g,b=validBook()){
+    if(!b)return false;
+    person().learningPath=b;
+    M.start(b,todayKey());L.begin(g,b.visits);
+    return true;
+  }
   function begin(){
     const b=validBook();
     if(!b){
       openPage(back()+title('きろくを たしかめよう')+'<p>学習記録を読み込めません。記録は上書きしていません。おうちの方へお知らせください。</p>');return;
     }
-    person().learningPath=b;
-    M.start(b,todayKey());L.begin(game(),b.visits);save();showLesson();
+    if(FlowerStore.commit(g=>prepareVisit(g,b),true))showLesson();
+  }
+  const dayLabel=date=>date===L.jst()?'きょう':Number(date.slice(5,7))+'がつ '+Number(date.slice(8))+'にち';
+  function openDraw(date){
+    const end=currentRoot;
+    const restore=()=>{
+      if(!end)return;
+      view='month';app.replaceChildren(end);currentRoot=end;
+      window.scrollTo?.(0,0);
+      if(date!==L.jst()){
+        end.querySelector('.ft-praise').innerHTML=D.message({finishedOn:date});
+        end.querySelector('.ft-day').textContent=dayLabel(date);
+      }
+    };
+    // A previously unacknowledged garden draw must also be shown just once.
+    const pending=game().bloom.pending;
+    if(pending&&!pending.lesson&&!FlowerStore.commit(g=>{g.bloom.pending.lesson=date;return true}))return;
+    FlowerShop.open('draw',0,'',{date,back:restore,prepare:prepareVisit,show:showLesson,stop:r=>summary(date,r)});
+  }
+  function summary(date,r){
+    const b=book(),f=game().bloom,totals=L.summary(f,date);
+    const items=totals.items,drawCoins=f.days[date]?.drawCoins||0;
+    if(r&&!r.duplicate&&!items.includes(r.id))items.push(r.id);
+    const finds=items.map(id=>'<li>'+FlowerArt.icon(id)+'<span class="fl-new">NEW</span>'+FlowerCatalog.get(id).name+'</li>').join('');
+    const flowers=Array.from({length:Math.min(12,totals.finished)},(_,i)=>A.flower((b.visits-1-i)%4)).reverse().join('');
+    openPage('<article class="mb-lesson ft-summary"><div class="mb-teacher">'+petArt(FRIENDS[0],false)+'</div>'+
+      title('いっしょに できて うれしいな！')+
+      '<b class="ft-count"><span class="ft-day">'+dayLabel(date)+'</span>は '+totals.finished+'にちぶん できたよ！</b>'+
+      '<div class="ft-flowers">'+flowers+'</div>'+D.rewards(totals,b.visits)+
+      (drawCoins?'<p class="ft-bonus">ガチャで ＋'+drawCoins+' コイン。<br>あわせて '+(totals.coins+drawCoins)+' コイン！</p>':'')+
+      '<p>ガチャけんは のこり '+f.tickets+'まい。'+(f.tickets?'<br>いつでも つかえるよ。':'')+'</p>'+
+      (finds?'<h2>あたらしい もちもの</h2><ul>'+finds+'</ul>':'')+
+      button('home','にわで あそぶ','mb-main')+'</article>');
+    finishDate=date;watchDate();
   }
   function reward(result) {
     if(!result.end)return;
@@ -413,17 +467,17 @@
       return;
     }
     const name=blossom(v-1),line=name+'が さいたよ！';
-    const next=('<div class="mb-promise">'+nextBud(v)+'<span>つぎは '+blossom(v)+'の つぼみ</span></div>');
-    const hero='<div class="mb-celebrate"><span class="mb-teacher">'+petArt(FRIENDS[0],false)+'</span>'+
-      '<i class="mb-medal">'+A.flower((v-1)%4)+'</i></div>';
+    finishDate=receipt.finishedOn;
+    const count=game().bloom.days[finishDate].finished;
+    const hero='<div class="ft-celebrate"><span class="mb-teacher">'+petArt(FRIENDS[0],false)+'</span>'+
+      '<div><b class="ft-count"><span class="ft-day">'+dayLabel(finishDate)+'</span>は '+count+'にちぶん！</b>'+
+      title(line)+(receipt.level?'<b>にわっちが Lv.'+receipt.level+' に なったよ！</b>':'')+'</div></div>';
     openPage('<article class="mb-lesson mb-end">'+hero+
-      title(result.milestone?v+'かい できたよ！':line)+
-      (result.milestone?'<p class="path-bunch">'+line+' <span>はなたば '+v/20+'こめ！</span></p>'+bouquet(20):'')+
-      '<p class="ft-praise">'+D.message(receipt)+'</p>'+D.bar(b,'end',receipt)+
-      '<p class="mb-gift"><span>ぜんぶで '+v+' かい</span><span>おはな ＋1</span><span>🪙 ＋'+receipt.coins+'</span><span>＋'+receipt.xp+' XP</span></p>'+
-      (receipt.level?'<b>にわっちが Lv.'+receipt.level+' に なったよ！</b>':'')+
-      D.endButtons(button)+review+next+FlowerShop.goal()+growth.examInvite(b)+growth.gained(b,result.grown)+pace.after(b,result)+familyCard(b)+'</article>');
-    watchDate();finishDate=homeDate;
+      '<p class="ft-praise">'+D.message(receipt)+'</p>'+D.rewards(receipt,v)+D.bar(b,'end',receipt)+
+      D.endButtons(button)+
+      (result.milestone?'<p class="path-bunch">'+v+'かい できたよ！ はなたば '+v/20+'こめ！</p>'+bouquet(20):'')+
+      review+growth.gained(b,result.grown)+familyCard(b)+'</article>');
+    watchDate();
     if(result.advanced)S.reaction('advance');
     else if(result.milestone)S.reaction('bouquet');
     else S.reaction(v%3===0?'bloom':'finish',N.grade(q.id));
@@ -482,6 +536,8 @@
     }
     if(a.startsWith('gc-'))return classroom.click(el);
     if(a==='home')return home();
+    if(a==='stop')return summary(finishDate);
+    if(a==='draw')return openDraw(finishDate);
     if(a==='start')return begin();
     const b=validBook();if(!b)return;
     if(a==='review-voice'&&voiceOn())return N.read(reviewPart);
@@ -547,7 +603,10 @@
     if(success){
       L.begin(game(),progress.visit);
       receipt=L.settle(game(),{...progress,c,done:!!result});
-      if(result){result.receipt=receipt;reward(result)}
+      if(result&&receipt){
+        result.receipt=receipt;reward(result);
+        if(result.end)game().bloom.days[receipt.finishedOn].extra=!!result.extra;
+      }
     }
     // One localStorage write commits the answer, flower, XP, coins and ticket.
     // A failed write must not leave a spendable balance in this tab.

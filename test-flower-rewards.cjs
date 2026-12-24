@@ -124,3 +124,22 @@ for(const corrupt of [f=>f.xp=-1,f=>f.run={},f=>f.days={x:1},f=>f.tickets=2.5,f=
 }
 assert.equal(run('JSON.stringify(data)'),old);
 console.log('PASS 370 real adaptive visits, missed attempts, hints, XP beyond Lv.100, profile-safe backup and rejection of damaged data');
+
+// Legacy v1 has finished/bonus but no daily coin totals. The third visit
+// starts on day one and is the only visit to finish on day two so far.
+const carried=blank();
+for(let i=0;i<2;i++)visit(carried,i,'mj',4,3);
+visit(carried,2,'mj',4,3,0,date,tomorrow);
+for(const d of Object.values(carried.bloom.days))delete d.coins;
+const unchanged=JSON.stringify(carried);
+assert.deepEqual(copy(R.summary(carried.bloom,tomorrow)),{finished:1,coins:300,xp:200,tickets:1,items:[]});
+assert.equal(R.summary(carried.bloom,date).coins,300);
+assert.equal(JSON.stringify(carried),unchanged);
+assert.equal(R.nextMultiplier(carried.bloom,3,tomorrow),1);
+visit(carried,3,'mj',4,3,0,tomorrow,tomorrow);
+assert.equal(R.summary(carried.bloom,tomorrow).coins,400);
+R.begin(carried,4,tomorrow);
+assert.equal(R.nextMultiplier(carried.bloom,4,'2027-01-02'),2);
+assert.equal(R.nextMultiplier(carried.bloom,5,'2027-01-02'),1);
+assert.equal(R.valid(carried),true);
+console.log('PASS daily totals across midnight, legacy v1 recovery without new credits and actual next visit rate');

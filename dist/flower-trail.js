@@ -35,7 +35,7 @@
     const previous=receipt?Math.max(0,progress-1/(count*(c?R.capacity(c):4))):progress;
     const walk='<div class="ft-path">'+meter('ぜんたい',pct,100,'ft-total')+
       '<span class="ft-walker" aria-hidden="true" style="--from:'+previous*100+'%;left:'+100*progress+'%">'+petArt(FRIENDS[0],false)+'</span></div>';
-    const rewards='<div class="ft-prizes"><span class="ft-mult">'+coin+'×'+mult+'</span>'+
+    const rewards='<div class="ft-prizes"><span class="ft-mult">'+(end?'こんかい ':'')+coin+'×'+mult+'</span>'+
       '<span class="ft-stat">Lv.'+xp.level+meter('けいけんち',xp.inLevel,xp.need,'ft-xp')+
       '<span>'+xp.inLevel+'/'+xp.need+' XP</span></span>'+
       '<span class="ft-stat">'+ticket+meter('ガチャけんまで',pct,100,'ft-ticket')+'<span>'+(end?'＋'+settings.tickets+'まい':pct+'%')+'</span></span></div>';
@@ -47,15 +47,26 @@
     return '<div class="ft-gain" role="status">'+(r.done?'<b>'+LearningPath.labels[r.kind]+' できた！</b> ':'')+coin+
       '＋'+r.deltaCoins+'　＋'+r.deltaXP+' XP'+(r.level?'　Lv.'+r.level+' に なったよ！':'')+'</div>';
   }
+  const nextRate=()=>R.nextMultiplier(game().bloom,person().learningPath?.visits??0);
   function message(r){
-    if(r.date!==R.jst())return 'ひづけが かわっても、つづきが できたね！<br>つぎは コインが '+r.next+'ばいだよ。';
-    if(r.round===1)return 'すごいね！<br>きょうの おべんきょう おわったよ！<br>ここからは コインが '+r.next+'ばいだよ！';
-    if(r.round===2)return 'すごい！ すごーい！<br>もう 2にちぶんも できたね！<br>ここからは コインが '+r.next+'ばいだよ！';
-    return 'いっぱい がんばったね！<br>ちょっと いっしょに ひとやすみしよう！';
+    const next=nextRate();
+    if(r.finishedOn!==R.jst())return 'あたらしい いちにちだね！<br>つぎは コインが '+next+'ばいだよ！';
+    if(r.date!==r.finishedOn)return 'ひづけが かわっても、つづきが できたね！<br>つぎは コインが '+next+'ばいだよ！';
+    if(r.round===1)return 'すごーい！ きょうの おべんきょう できたね！<br>つぎは コインが '+next+'ばいだよ！';
+    if(r.round===2)return 'すごいすごい！ 2にちぶんも できたね！<br>つぎから コインが '+next+'ばいだよ！';
+    const rest=['たくさん がんばったね！<br>ひとやすみ しても いいよ。','いっしょに できて うれしいな！<br>のびを しても いいね。','じっくり かんがえたね！<br>おみずを のんで ひとやすみ。'];
+    return rest[(r.round-3)%rest.length]+'<br>コインは '+next+'ばいのままだよ！';
   }
+  function rewards({coins,xp,tickets=settings.tickets,finished=1},visit){
+    const cell=(icon,value,label)=>'<span>'+icon+'<b>'+value+'</b><small>'+label+'</small></span>';
+    return '<div class="ft-earned">'+cell(coin,coins,'コイン')+cell(RainbowArt.sun,xp,'けいけんち XP')+
+      cell(ticket,tickets+'まい','ガチャけん')+cell(RainbowArt.flower((visit+3)%4),finished+'ほん','おはな')+'</div>';
+  }
+  const cottage='<svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#ffe6af" stroke="#9c6438" stroke-width="1.6" d="M6 15v16h24V15L18 5Z"/><path fill="#db765a" stroke="#a94e38" stroke-linejoin="round" stroke-width="2" d="M2 16 18 2l16 14-3 3L18 8 5 19Z"/><path fill="#408362" d="M13 31V21a5 5 0 0 1 10 0v10"/><circle fill="#ffea8d" cx="20" cy="25" r="1.4"/></svg>';
+  const again=RainbowArt.book+'もう1にちぶん やる',stop=cottage+'きょうは おしまい';
   function endButtons(button){
-    return '<div class="ft-decide">'+button('home','きょうは おしまい','mb-main')+
-      (root.FlowerShop?.drawButton()||'')+button('start','もっと おべんきょうする','mb-soft')+'</div>';
+    return '<div class="ft-decide">'+root.FlowerShop.drawButton(button)+
+      button('start',again,'mb-main')+button('stop',stop,'mb-soft')+'</div>';
   }
   function parentsPanel(g){
     const f=g.bloom,key=R.jst().slice(0,7),month=R.month(f,key),xp=R.status(f.xp);
@@ -82,5 +93,5 @@
         '<circle r="4" fill="#f29e44"/></g></svg>';
     }).join('')+'</div>';
   }
-  root.FlowerTrail={garden,plant,coin,ticket,bar,gain,message,endButtons,parentsPanel};
+  root.FlowerTrail={garden,plant,coin,ticket,bar,gain,message,nextRate,rewards,again,stop,endButtons,parentsPanel};
 })(globalThis);
