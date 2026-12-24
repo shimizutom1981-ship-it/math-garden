@@ -4,9 +4,9 @@ const folder=process.env.SCREEN_DIR;
 if(folder)fs.mkdirSync(folder,{recursive:true});
 const first='2026-12-31',second='2027-01-01';
 const praise=[
-  'すごいね！\nきょうの おべんきょう おわったよ！\nここからは コインが 2ばいだよ！',
-  'すごい！ すごーい！\nもう 2にちぶんも できたね！\nここからは コインが 3ばいだよ！',
-  'いっぱい がんばったね！\nちょっと いっしょに ひとやすみしよう！'
+  'すごーい！ きょうの おべんきょう できたね！\nつぎは コインが 2ばいだよ！',
+  'すごいすごい！ 2にちぶんも できたね！\nつぎから コインが 3ばいだよ！',
+  'たくさん がんばったね！\nひとやすみ しても いいよ。\nコインは 3ばいのままだよ！'
 ];
 async function run(browser,width,height){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:mobile&&width<740,
@@ -16,6 +16,14 @@ async function run(browser,width,height){
   p.setDefaultTimeout(8000);
   const tap=sel=>p.locator(sel).first().tap();
   const action=n=>tap('[data-month="'+n+'"]');
+  const rest=async()=>{
+    await action('stop');
+    const {days,d}=await state();
+    const count=days[d].finished;
+    assert.deepEqual(await p.locator('.ft-summary .ft-earned b').allTextContents(),
+      [String(days[d].coins),String(count*200),count+'まい',count+'ほん']);
+    await action('home');
+  };
   const pick=async n=>p.locator('.profile-button').nth(n).tap();
   async function shot(name){
     const layout=await p.evaluate(()=>{
@@ -114,21 +122,21 @@ async function run(browser,width,height){
       assert.deepEqual([f.visits,f.coins,f.xp,f.tickets,f.days[first].bonus],[index+1,total,(index+1)*200,index+1,index+1]);
       assert.equal(await p.locator('.ft-praise').innerText(),praise[index]);
       assert.equal(await p.locator('.ft-decide button').count(),3);
-      assert.equal(await p.locator('.ft-decide [data-month=home]').innerText(),'きょうは おしまい');
-      assert.match(await p.locator('.ft-decide [data-id=draw]').innerText(),/ガチャをひく/);
-      assert.equal(await p.locator('.ft-decide [data-month=start]').innerText(),'もっと おべんきょうする');
+      assert.equal(await p.locator('.ft-decide [data-month=stop]').innerText(),'きょうは おしまい');
+      assert.match(await p.locator('.ft-decide [data-id=draw]').innerText(),/ガチャを ひく/);
+      assert.equal(await p.locator('.ft-decide [data-month=start]').innerText(),'もう1にちぶん やる');
       await shot('lesson-end'+(index+1));
       await p.clock.fastForward(6500);
       assert.deepEqual(await state(),f);
       assert.equal(await p.locator('.mb-end').count(),1);
       if(!index){
-        await action('home');await p.reload();await pick(0);
+        await rest();await p.reload();await pick(0);
         assert.equal(await p.locator('.ft-mult').innerText(),'×2');
       }
     }
     // Stopping after three leaves the bonus intact. Carry a *fourth* visit
     // into the next Japanese calendar month while the device is still in December.
-    await action('home');await action('start');
+    await rest();await action('start');
     await p.evaluate(()=>{
       for(let n=0;n<6;n++){
         const b=person().learningPath,c=b.current;
@@ -150,12 +158,12 @@ async function run(browser,width,height){
     const end=await state();
     assert.deepEqual([end.visits,end.coins,end.xp,end.tickets],[4,900,800,4]);
     assert.match(await p.locator('.ft-praise').innerText(),/1ばい/);
-    await action('home');assert.equal(await p.locator('.ft-mult').innerText(),'×1');
+    await rest();assert.equal(await p.locator('.ft-mult').innerText(),'×1');
     await action('start');await finish();const rollover=await state();
     assert.deepEqual([rollover.visits,rollover.coins,rollover.xp,rollover.tickets],[5,1000,1000,5]);
     assert.equal(rollover.level,5);
     assert.deepEqual([rollover.days[first].finished,rollover.days[second].finished,rollover.days[second].bonus],[3,2,1]);
-    await action('home');await tap('#parent');
+    await rest();await tap('#parent');
     assert.match(await p.locator('.ft-record').innerText(),/学習 1日 ・ 完了 2回/);
     await p.locator('.ft-record details').first().locator('summary').first().tap();
     assert.match(await p.locator('.ft-record').innerText(),/2026-12\s+学習 1日\s+完了 3回/);
@@ -164,7 +172,7 @@ async function run(browser,width,height){
     await p.evaluate(()=>home());await action('start');await finish();
     await p.clock.fastForward(86400000);
     assert.match(await p.locator('.ft-praise').innerText(),/1ばい/);
-    await action('home');assert.equal(await p.locator('.ft-mult').innerText(),'×1');
+    await action('stop');await action('home');assert.equal(await p.locator('.ft-mult').innerText(),'×1');
     await p.evaluate(()=>showWelcome());await pick(1);
     assert.equal((await state()).tickets,0);assert.equal((await state()).coins,0);
     await action('start');await finish();
@@ -216,14 +224,21 @@ async function firstDay(browser){
     assert.ok(seen>0);
     const result=await raw();
     assert.deepEqual([result.learningPath.visits,result.game.coins,result.game.bloom.xp,result.game.bloom.tickets],[1,100,200,1]);
-    await h('open','draw');await h('draw-start');
+    await m('draw');await h('draw-start');
     await page.locator('.fd-theatre').waitFor();
     const receipt=(await raw()).game.bloom.pending;
     assert.ok(receipt.id&&!receipt.duplicate);
     await page.locator('.fd-result').waitFor();
-    await h('draw-use');
     const descriptor=await page.evaluate(id=>FlowerCatalog.get(id),receipt.id);
-    if(descriptor.room){await page.locator('.fl-note').waitFor();await h('home')}
+    if(!descriptor.room){await h('draw-wear');await page.locator('.fd-wearing').waitFor()}
+    await h('draw-stop');
+    await page.locator('.ft-summary').waitFor();
+    assert.ok((await page.locator('.ft-summary').innerText()).includes(descriptor.name));
+    await m('home');
+    if(descriptor.room){
+      await h('open','room');await h('try',receipt.id);await h('use',receipt.id);
+      await page.locator('.fl-note:not(:empty)').waitFor();await h('home');
+    }
     await page.locator('.mb-entry').waitFor();
     const after=(await raw()).game;
     assert.equal(after.bloom.tickets,0);assert.ok(!after.bloom.pending);assert.equal(after.coins,100);

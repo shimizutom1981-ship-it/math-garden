@@ -95,35 +95,92 @@
  .ft-quiz+.mb-lesson:has(.mb-solution) .mb-visual{min-height:52px}
  .ft-quiz+.mb-lesson .mb-feedback{margin-block:5px}
 }
+/* Keep the familiar teacher in the space previously used by a subject icon. */
+.mb-meta .ft-buddy{width:35px;height:35px;margin:0;flex:none;transform:scale(1.4)}
+.ft-buddy .pet-scene,.ft-celebrate .pet-scene,.ft-summary .pet-scene{min-height:0;margin:0}
+.ft-buddy *{animation:none!important}
+.mb-end,.ft-summary{max-width:596px;margin:0 auto;padding:clamp(12px,3vh,24px) clamp(12px,3vw,30px);
+ background:linear-gradient(#fff7dd,#fffef9 180px);border-color:#e5d9ba}
+.ft-celebrate{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,16px)}
+.ft-celebrate .mb-teacher,.ft-summary .mb-teacher{width:clamp(84px,14vh,124px);height:auto;aspect-ratio:1}
+.ft-celebrate .mb-teacher{margin:0;flex:none}
+.ft-celebrate h1{font-size:clamp(17px,4.55vw,25px);margin:3px auto;line-height:1.3}
+.ft-celebrate b{font-size:clamp(13px,3.65vw,16px)}
+.ft-count{display:inline-block;padding:3px 12px;border-radius:22px;color:#8e481c;background:#ffe7b7}
+.ft-earned{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;line-height:1.3;
+ background:#fff;border-radius:18px;border:1px solid #e5dcc5;padding:10px 0;margin:10px auto}
+.ft-earned span{display:grid;justify-items:center;gap:2px;font-size:clamp(16px,4.5vw,21px)}
+.ft-earned span+span{border-left:1px solid #efe6ce}
+.ft-earned svg{height:32px;width:38px;display:block}
+.ft-earned small{font-size:clamp(11px,2.7vw,13px);font-weight:700}
+.ft-earned span:first-child b{color:#965510}
+.ft-earned span:nth-child(3) b{color:#a13f4d}
+.ft-earned span:last-child b{color:#236045}
+.ft-celebrate+.ft-praise{font-size:clamp(15px,4vw,18px);line-height:1.5;text-wrap:balance}
+.mb-end .ft-decide{max-width:420px;gap:12px}
+.ft-decide button{display:flex;align-items:center;justify-content:center;gap:7px}
+.ft-decide button>svg,.fd-choices button>svg{width:26px;height:26px;flex:none}
+.mb-end .ft-decide button,.ft-summary button{min-height:52px;border-radius:17px;padding:9px 6px;font-size:clamp(17px,4.45vw,20px);width:100%}
+.mb-end .ft-decide .mb-soft,.fd-lesson .fd-stop{background:#edf5ed;color:#194834;border:1px solid #9abea8;box-shadow:0 3px #afd1bc}
+.mb-end .ft-end{padding:8px 12px;font-size:13px}
+.ft-summary h2{font-size:18px;margin-bottom:6px}
+.ft-flowers{display:flex;align-items:end;justify-content:center;margin:12px auto}
+.ft-flowers svg{width:64px;min-width:0}
+.ft-summary ul{display:flex;flex-wrap:wrap;list-style:none;padding:0;justify-content:center;gap:8px;max-height:24vh;overflow:auto;margin:4px 0 16px}
+.ft-summary li{display:grid;place-items:center;position:relative;width:calc((100% - 16px)/3);max-width:146px;font-weight:750;font-size:clamp(12px,3.4vw,15px);line-height:1.35;text-wrap:balance}
+.ft-summary li svg{width:min(82px,100%);height:76px}
+.ft-summary button{max-width:400px}
+.fl-new{background:#b43c50;color:white;padding:2px 6px;border-radius:9px;letter-spacing:.04em;font-size:11px;font-weight:850}
+.fl-card .fl-new,.ft-summary .fl-new{position:absolute;left:4px;top:5px;z-index:1}
+.fl-entry>div+div{margin-top:7px}
 @media(max-width:480px){
- .mb-end .mb-celebrate{float:left;padding:0;margin:0}
- .mb-end .mb-celebrate .mb-teacher,.mb-end .mb-celebrate .mb-medal{width:48px}
- .mb-end .mb-celebrate .mb-medal{width:33px}
- .mb-end .mb-celebrate+h1{font-size:18px;min-height:46px;margin:0;display:flex;align-items:center;justify-content:center}
- .mb-end .ft-praise{clear:both;margin:4px auto 8px}
- .mb-end .ft-end{margin:5px auto}
- .mb-end .mb-gift{margin:6px auto;gap:2px 8px;font-size:14px}
- .mb-end .ft-decide{margin-block:8px;gap:9px}
- .mb-end .ft-decide button{min-height:46px;padding:9px}
  .mb-between i.mb-medal{width:64px}
+ .rw .mb-entry .mb-main:has(strong){padding-inline:3%;font-size:clamp(16px,4.7vw,19px)}
+ .mb-end .ft-end{font-size:12px;padding:6px}
+ .mb-end .ft-earned svg{height:27px}
+ .mb-end .ft-earned{padding:7px 0}
 }
-
-@media(max-width:355px){
- .mb-end .mb-celebrate .mb-medal{width:24px}
- .mb-end .mb-celebrate .mb-teacher{width:37px}
- .mb-end .mb-celebrate+h1{font-size:16px;min-height:38px}
+@media(max-height:790px){
+ .mb-page:has(.mb-end){margin-block:2px}
+ .mb-end{padding:10px}
+ .ft-celebrate .mb-teacher{width:76px}
+ .mb-end .ft-decide{gap:10px;margin-block:10px}
+ .mb-end .ft-earned,.mb-end .ft-praise,.mb-end .ft-end{margin-block:7px}
+ .ft-earned svg{height:24px}
+ .ft-earned{padding:5px 0}
+ .ft-summary .mb-teacher{width:72px}
+ .ft-summary h1{margin-block:5px;font-size:19px}
+ .ft-summary p{font-size:14px;margin:6px}
+ .ft-flowers{margin:4px auto}
+ .ft-flowers svg{max-height:42px}
+ .ft-summary ul{max-height:110px}
+ .ft-summary h2{font-size:16px;margin:5px}
 }
-
-@media(min-width:600px) and (max-height:850px){
- .mb-end .ft-decide{max-width:530px;grid-template-columns:1fr 1fr;gap:12px;margin-block:12px}
- .mb-end .ft-decide .mb-main{grid-column:1/-1;justify-self:center;width:100%}
- .mb-end .mb-celebrate .mb-teacher,.mb-end .mb-celebrate .mb-medal{width:82px}
- .mb-end .mb-celebrate{padding-top:0}
- .mb-end .mb-gift,.mb-end .ft-praise,.mb-end h1{margin-block:7px}
- .mb-end .mb-bouquet{padding:4px 6px;max-width:310px}
- .mb-end .path-bunch{margin-block:4px}
+@media(max-height:700px){
+ .mb-meta .ft-buddy{width:26px;height:26px}
+ .mb-end .ft-decide button{min-height:48px;padding-block:8px}
+ .mb-end .ft-end .ft-name,.mb-end .ft-end .ft-prizes{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .mb-end .ft-end .ft-path{margin-block:2px}
+ .mb-end .ft-end{padding-block:2px 6px}
+ .mb-end .ft-end .ft-walker{width:24px}
+ .mb-end .ft-praise{font-size:15px}
+ .ft-celebrate .mb-teacher{width:68px}
+ .ft-celebrate .ft-count{padding:2px 6px}
 }
-
+@media(max-height:600px){
+ .mb-end .ft-earned,.mb-end .ft-praise,.mb-end .ft-end{margin-block:4px}
+ .mb-end .ft-decide{gap:8px}
+ .mb-end .ft-earned svg{height:21px}
+ .mb-end .ft-earned{padding:4px 0}
+ .mb-end .ft-praise{font-size:14px;line-height:1.38}
+ .ft-celebrate .mb-teacher{width:55px}
+ .mb-end .ft-earned small{font-size:10px}
+ .ft-summary .mb-teacher{width:54px}
+ .ft-summary li svg{height:57px}
+ .ft-summary{padding:10px}
+ .ft-summary ul{max-height:90px;margin-bottom:9px}
+ .ft-summary h1{font-size:16px}
+}
 /* Room for an illustrated two-line question and the numeric keyboard on a
    short phone, keeping the drawing and the 44px targets at full size. */
 @media(max-height:620px) and (orientation:portrait){

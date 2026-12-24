@@ -42,8 +42,11 @@
     if(f===undefined)return true;
     if(!record(f)||f.v!==1||![f.xp,f.tickets,f.draws,f.petals,g.coins,g.growth].every(integer)||
       !record(f.days)||!Object.entries(f.days).every(([k,d])=>dateKey(k)&&record(d)&&
-      [d.clears,d.finished,d.bonus].every(integer))||!Array.isArray(f.history)||
+      [d.clears,d.finished,d.bonus].every(integer)&&(d.coins===undefined||integer(d.coins))&&
+      (d.drawCoins===undefined||integer(d.drawCoins))&&(d.extra===undefined||typeof d.extra==='boolean'))||!Array.isArray(f.history)||
       !f.history.every(h=>Array.isArray(h)&&integer(h[0])&&dateKey(h[1])))return false;
+    if(f.pending?.lesson!==undefined&&!dateKey(f.pending.lesson))return false;
+    if(f.foundOn!==undefined&&(!record(f.foundOn)||!Object.values(f.foundOn).every(dateKey)))return false;
     const r=f.run;
     if(r&&(!record(r)||!dateKey(r.date)||![r.visit,r.round,r.coins,r.xp,r.slot,r.n].every(integer)||
       !r.round||r.coins>lesson.coins*multiplier(r.round)||r.xp>lesson.xp))return false;
@@ -55,6 +58,30 @@
   const multiplier=round=>lesson.multipliers[Math.min(round,lesson.multipliers.length)-1];
   const nextRound=(f,date)=>(f.days[date]?.bonus||0)+1;
   const day=(f,date)=>f.days[date]??={clears:0,finished:0,bonus:0};
+  // The next tap resumes an existing visit at its original rate, even after midnight.
+  const nextMultiplier=(f,visit,date=jst())=>multiplier(f.run?.visit===visit?f.run.round:nextRound(f,date));
+  // Older v1 ledgers count starts (bonus) and finishes separately. At most one
+  // visit can cross into this day. Recover its rate from the last start day.
+  function previousCoins(f,date,finished){
+    if(!finished)return 0;
+    const prior=Object.keys(f.days).filter(k=>k<date).sort();
+    const carry=prior.reduce((n,k)=>n+f.days[k].bonus-f.days[k].finished,0)>0;
+    const last=carry&&prior.reverse().find(k=>f.days[k].bonus);
+    const sameDay=finished-Number(!!last);
+    let units=last?multiplier(f.days[last].bonus):0;
+    for(let n=1;n<=Math.min(sameDay,lesson.multipliers.length);n++)units+=multiplier(n);
+    return lesson.coins*(units+Math.max(0,sameDay-lesson.multipliers.length)*lesson.multipliers.at(-1));
+  }
+  // Compensation is displayed separately so it never inflates the lesson rate.
+  function recordDrawCoins(f,coins,date=jst()){
+    const d=day(f,date);
+    d.drawCoins=(d.drawCoins||0)+coins;
+  }
+  function summary(f,date=jst()){
+    const d=f.days[date],finished=d?.finished||0;
+    return {finished,coins:d?.coins??previousCoins(f,date,finished),xp:finished*lesson.xp,
+      tickets:finished*lesson.tickets,items:Object.keys(f.foundOn||{}).filter(id=>f.foundOn[id]===date)};
+  }
   function month(f,key){
     let days=0,finished=0;
     for(const [k,d] of Object.entries(f.days)){
@@ -109,7 +136,10 @@
     day(f,date).clears++;
     const receipt={...r,deltaCoins:coins,deltaXP:xp,level,mult,subjects,done,end,kind:c.kind};
     if(end){
-      day(f,date).finished++;
+      const completed=day(f,date);
+      completed.coins=(completed.coins??previousCoins(f,date,completed.finished))+r.coins;
+      completed.finished++;
+      receipt.finishedOn=date;
       day(f,r.date).bonus++;
       f.tickets+=lesson.tickets;
       delete f.run;
@@ -117,6 +147,6 @@
     }
     return receipt;
   }
-  root.FlowerRewards={ensure,inherit,valid,jst,status,threshold,legacyXP,month,nextRound,multiplier,
-    capacity,begin,target,settle};
+  root.FlowerRewards={ensure,inherit,valid,jst,status,threshold,legacyXP,month,nextRound,multiplier,nextMultiplier,summary,
+    capacity,begin,target,settle,recordDrawCoins};
 })(globalThis);

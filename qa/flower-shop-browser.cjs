@@ -96,6 +96,8 @@ async function run(browser,width){
     await tap('book-edit',0);await tap('book-remove',0);await tap('book-erase',0);
     assert.equal((await state()).bloom.looks.length,1);
     await tap('back');await select('friend','main');await tap('tab','room');
+    assert.equal(await p.locator('[data-fl-select=sort]').inputValue(),'recent');
+    await select('sort','catalog'); // The placement fixture uses the original first shelf.
     await tap('try','bed');await tap('use','bed');
     await tap('room-spot',1);await tap('try','bookshelf');await tap('use','bookshelf');
     await tap('room-move');await tap('room-spot',0);

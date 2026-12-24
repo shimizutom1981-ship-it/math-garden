@@ -42,6 +42,7 @@
     if(f.looks.length>lookLimit||!f.looks.every(look=>record(look)&&typeof look.name==='string'&&look.name.length<=32&&
       record(look.equipped)&&!(look.equipped.suit&&(look.equipped.hat||look.equipped.dress))&&
       Object.values(look.equipped).every(id=>f.seen.includes(id))&&Object.entries(look.equipped).every(([slot,id])=>C.wearSlots.includes(slot)&&C.get(id)?.slot===slot)))return false;
+    if(f.foundOn&&!Object.keys(f.foundOn).every(id=>C.get(id)?.rarity&&f.seen.includes(id)))return false;
     if(f.pending!=null){
       const result=f.pending;
       if(!record(result)||!f.draws||result.number!==f.draws||!C.get(result.id)?.rarity||!f.seen.includes(result.id)||
@@ -74,6 +75,7 @@
     if(!item?.rarity||f.seen.includes(item.id)||owns(g,item)||inBox(g,item.id))return false;
     inventory(g,item).push(item.id);
     f.seen.push(item.id);
+    (f.foundOn??={})[item.id]=R.jst();
     if(f.wishes.includes(item.id))remove(f.wishes,item.id);
     if(!f.series.includes(item.series)&&C.groups[item.series].every(i=>f.seen.includes(i.id))){
       f.series.push(item.series);
@@ -150,8 +152,11 @@
   }
   // All gameplay fields remain inside the original profile. If the single
   // compare-and-write fails, discard the tentative inventory and receipt.
-  function commit(action){
-    const p=person(),before=JSON.stringify({game:p.game,avatar:p.avatar});
+  function commit(action,includeLesson=false){
+    // A lesson draw can acknowledge the result and start the next visit in
+    // one save. Roll both back on quota failures or a newer tab's write.
+    const p=person(),before=JSON.stringify({game:p.game,avatar:p.avatar,
+      learningPath:includeLesson?p.learningPath:undefined});
     let success=false;
     try{
       const result=action(p.game);
@@ -162,6 +167,9 @@
       if(!success){
         const old=JSON.parse(before);
         p.game=old.game;
+        if(includeLesson){
+          if(old.learningPath)p.learningPath=old.learningPath;else delete p.learningPath;
+        }
         if(old.avatar)p.avatar=old.avatar;else delete p.avatar;
       }
     }

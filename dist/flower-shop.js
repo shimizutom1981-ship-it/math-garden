@@ -28,7 +28,8 @@
     return Object.entries(list).map(([id,name])=>'<option value="'+id+'" '+(current===id?'selected':'')+'>'+name+'</option>').join('');
   }
   function reset(tab='shop',place=0){
-    ui={tab,page:0,category:'',series:'',sort:'catalog',filter:'',only:false,place,friend:game().activeFriend||'main',
+    const recent=['wear','room','book'].includes(tab)&&FlowerRewards.summary(game().bloom).items.length;
+    ui={tab,page:0,category:'',series:'',sort:recent?'recent':'catalog',filter:'',only:false,place,friend:game().activeFriend||'main',
       message:'',detail:'',confirm:'',lastY:0};
   }
   function goal(){
@@ -41,12 +42,15 @@
   }
   function entry(){
     const g=game();
+    const free=g.bloom.days[FlowerRewards.jst()]?.finished;
+    const more=free?'<div>'+btn('open','book',A.icon('rainbowcrown')+'ずかん')+
+      btn('open','room',A.icon('bed')+'おへや')+'</div>':'';
     return (root.FlowerFestival?.invitation()||'')+'<section class="fl-entry" aria-label="きせかえと おかいもの">'+goal()+'<div>'+
       btn('open','shop',sign+'おみせ '+coinLabel(g.coins))+
       btn('open','wear',A.icon('bluebow')+'きせかえ')+
-      (root.FlowerDraw?.entry()||btn('open','room',A.icon('bed')+'おへや'))+'</div></section>';
+      (root.FlowerDraw?.entry()||btn('open','room',A.icon('bed')+'おへや'))+'</div>'+more+'</section>';
   }
-  function open(tab='shop',place=0,id=''){
+  function open(tab='shop',place=0,id='',lesson=null){
     if(!['home','pet','flower','month'].includes(view))return;
     owner=person();
     leaveQuizScreen();session=null;view='flower';
@@ -54,6 +58,7 @@
     reset(tab,Math.max(0,Math.min(place,NiwatchiLife.capacity()-1)));
     ui.detail=id;
     if(tab==='draw'){
+      ui.lesson=lesson;
       ui.friend='main';
       ui.place=Math.max(0,NiwatchiLife.state().placements.slice(0,NiwatchiLife.capacity()).indexOf('none'));
     }
@@ -77,7 +82,7 @@
     if(ui.tab==='box'||ui.tab==='wear')for(const k of ['new','want','missing'])delete filter[k];
     return '<div class="fl-filters">'+select('category',{'':choices[ui.tab],...cats},ui.category,'しゅるい')+
       select('series',{'':'ぜんシリーズ',...C.series},ui.series,'シリーズ')+
-      select('sort',{catalog:'ならびかた',cheap:'やすい じゅん',dear:'たかい じゅん',rare:'レアな じゅん',common:'レアどが ひくい じゅん'},ui.sort,'ならびかた')+
+      select('sort',{catalog:'ならびかた',recent:'あたらしい じゅん',cheap:'やすい じゅん',dear:'たかい じゅん',rare:'レアな じゅん',common:'レアどが ひくい じゅん'},ui.sort,'ならびかた')+
       (ui.tab==='exchange'?'':select('filter',filter,ui.filter,'もっている・ほしい'))+
       (ui.tab!=='wear'?'<label><input type="checkbox" data-fl-select="only" '+(ui.only?'checked':'')+'>'+
         (ui.tab==='exchange'?'とりかえられる':'かえる もの')+'</label>':'')+'</div>';
@@ -95,6 +100,10 @@
         own||!i.rarity||g.coins<S.price(g,i)))return false;
       return true;
     });
+    if(ui.sort==='recent'){
+      const order=new Map(Object.keys(f.foundOn||{}).map((id,n)=>[id,n+1]));
+      arr.sort((a,b)=>(order.get(b.id)||0)-(order.get(a.id)||0));
+    }
     if(ui.sort==='cheap'||ui.sort==='dear')arr.sort((a,b)=>(ui.sort==='cheap'?1:-1)*(S.price(g,a)-S.price(g,b)));
     if(ui.sort==='rare'||ui.sort==='common')arr.sort((a,b)=>(ui.sort==='rare'?-1:1)*(rarity.indexOf(a.rarity)-rarity.indexOf(b.rarity)));
     if(ui.filter==='want'&&ui.sort==='catalog')arr.sort((a,b)=>f.wishes.indexOf(a.id)-f.wishes.indexOf(b.id));
@@ -107,7 +116,8 @@
       ui.tab==='exchange'?petalLabel(FlowerSettings.rarity[i.rarity].exchange):
       on?'つかっている':own?tick+'もっている':box?'はこ '+coinLabel(S.price(g,i)):i.rarity?coinLabel(i.cost):'おでかけ';
     const label=g.bloom.favorites.includes(i.id)?lock:g.bloom.wishes.includes(i.id)?frame(heart(24,25,18,rose)):'';
-    return btn('try',i.id,'<span class="fl-icon">'+A.icon(i.id)+'</span><strong>'+i.name+'</strong>'+
+    const fresh=g.bloom.foundOn?.[i.id]===FlowerRewards.jst()?'<span class="fl-new">NEW</span>':'';
+    return btn('try',i.id,fresh+'<span class="fl-icon">'+A.icon(i.id)+'</span><strong>'+i.name+'</strong>'+
       '<span class="fl-label">'+badge(i)+'<span>'+hint+'</span></span>'+(label?'<span class="fl-mark">'+label+'</span>':''),
       'fl-card'+(on?' fl-on':''));
   }
@@ -192,7 +202,9 @@
     const t=ui.tab,inside=!!ui.festival||!!ui.detail||t==='looks'||t==='exchange'||t==='draw';
     generation++;
     const welcome=t==='draw'||ui.festival||ui.confirm?'':root.FlowerFestival?.invitation()||'';
-    app.innerHTML='<section class="fl-shop'+(game().bloom.still?' fl-still':'')+'"><header>'+btn(inside?'back':'home','',inside?'← もどる':'← にわへ')+funds()+'</header>'+
+    const decision=ui.lesson&&game().bloom.pending&&!ui.opening;
+    const header=decision?'':'<header>'+btn(inside?'back':'home','',inside?'← もどる':'← にわへ')+funds()+'</header>';
+    app.innerHTML='<section class="fl-shop'+(game().bloom.still?' fl-still':'')+(decision?' fd-lesson':'')+'">'+header+
       (inside?'':'<nav aria-label="おみせと もちもの">'+Object.entries(tabs).map(([id,name])=>btn('tab',id,name,'','aria-pressed="'+(id===t)+'"')).join('')+'</nav>')+
       '<div class="fl-note" role="status" aria-live="polite">'+esc(message)+'</div>'+welcome+content()+'</section>';
     window.scrollTo?.(0,y);
@@ -203,7 +215,7 @@
   }
   // Two tabs may start with the same snapshot. Use an origin lock when it
   // exists and recheck both the rendered screen and the saved JSON inside.
-  async function write(action,success){
+  async function write(action,success,includeLesson=false){
     if(busy||!live())return;
     busy=true;
     const epoch=generation;
@@ -215,7 +227,7 @@
     const run=()=>{
       entered=true;
       if(!live()||epoch!==generation)return;
-      const result=S.commit(action);
+      const result=S.commit(action,includeLesson);
       if(!result)return failed();
       success(result);
     };
@@ -313,5 +325,5 @@
   });
   root.FlowerShop={home:entry,goal,open,show,reset,btn,stage,preview,shelf,card,select,friend,friendPick,pet,level,
     badge,coinLabel,petalLabel,frame,sign,sprout,petal,lock,write,live,get ui(){return ui},
-    drawButton:()=>root.FlowerDraw?.button()||'',rules:()=>root.FlowerDraw?.rules()||''};
+    drawButton:button=>root.FlowerDraw.button(button),rules:()=>root.FlowerDraw?.rules()||''};
 })(globalThis);
