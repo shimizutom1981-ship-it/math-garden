@@ -133,11 +133,21 @@
       btn('clear','','ぜんぶ みる')+'</div>');
   }
   function stage(equipped,who=friend(),lv=level()){
-    return '<div class="fl-fit">'+ForestArt.pet(who,lv,equipped,avatarState(),false)+'</div>';
+    const avatar=avatarState();
+    const model=root.FlowerFitting?.enabled&&ForestArt.petKey(who.id,lv,avatar,new Date())==='main';
+    return '<div class="fl-fit">'+ForestArt.pet(who,lv,equipped,avatar,false)+
+      (model?root.FlowerFitting.stage(equipped):'')+'</div>';
   }
   function preview(item){
     if(item.room)return root.FlowerRoom?.preview(item,ui.place)||'<div class="fl-fit">'+A.icon(item.id)+'</div>';
     return stage(C.wear({...pet().equipped},item));
+  }
+  // The optional 3D build adds a read-only fitting room for Niwatchi.
+  function fittingButton(item){
+    if(!root.FlowerFitting||friend().id!=='main'||item?.room)return '';
+    const match=ForestArt.petKey('main',level(),avatarState(),new Date())==='main';
+    return (match?btn('fit-mode','',root.FlowerFitting.enabled?'2Dに もどす':'3Dに する'):'')+
+      btn('fit-3d',item?.id||'',match?'3D しちゃくしつ':'Lv.5で 3Dしちゃく');
   }
   function detail(i){
     const g=game(),f=g.bloom,own=S.owns(g,i),saved=S.inBox(g,i.id);
@@ -166,7 +176,7 @@
     const clash=i.slot==='suit'?'ぼうしと ふくは はずれるよ。':
       pet().equipped.suit&&['dress','hat'].includes(i.slot)?'きぐるみは はずれるよ。':'';
     return '<div class="fl-single"><div class="fl-sample">'+(trial&&ui.actual?stage(pet().equipped):preview(i))+
-      '<div class="fl-chooser">'+(i.room?root.FlowerRoom?.picker(i,ui.place)||'':friendPick()+compare)+'</div></div>'+
+      '<div class="fl-chooser">'+(i.room?root.FlowerRoom?.picker(i,ui.place)||'':friendPick()+compare+fittingButton(i))+'</div></div>'+
       '<div class="fl-info"><div>'+badge(i)+' '+(C.series[i.series]||'')+' ・ '+C.categories[i.slot]+'</div>'+
       '<h2>'+i.name+'</h2><p>'+where+' '+clash+'</p><div class="fl-actions">'+actions+'</div></div></div>';
   }
@@ -191,7 +201,7 @@
     if(t==='room'&&root.FlowerRoom)return root.FlowerRoom.page();
     if(t==='exchange')return root.FlowerDraw.exchange()+shelf();
     const intro=t==='wear'?'<div class="fl-dresser">'+stage(pet().equipped)+'<div>'+friendPick()+
-      (root.FlowerCollection?.wardrobe()||'')+btn('pet','','ともだちと あそぶ')+'</div></div>':
+      fittingButton()+(root.FlowerCollection?.wardrobe()||'')+btn('pet','','ともだちと あそぶ')+'</div></div>':
       t==='box'?'<p>うった ときと おなじ コインで、いつでも もどせるよ。</p>':
       '<div class="fl-quick">'+btn('want','','ほしいもの '+game().bloom.wishes.length,'','aria-pressed="'+(ui.filter==='want')+'"')+
       (root.FlowerDraw?.link()||'')+'</div>';
@@ -296,6 +306,16 @@
       case 'favorite':return write(g=>S.favorite(g,i),()=>show(game().bloom.favorites.includes(id)?'うれないように まもったよ。':'ロックを はずしたよ。'));
       case 'ask':ui.confirm=id;return show();
       case 'confirm':return transact(i);
+      case 'fit-mode':
+        if(!root.FlowerFitting)return;
+        root.FlowerFitting.enabled=!root.FlowerFitting.enabled;
+        return show();
+      case 'fit-3d':{
+        if(!root.FlowerFitting||friend().id!=='main'||i?.room)return;
+        const outfit=C.clean(pet().equipped);
+        if(i&&!ui.actual)C.wear(outfit,i);
+        return root.FlowerFitting.open(outfit);
+      }
       case 'compare':ui.actual=!ui.actual;return show();
       case 'use':
         if(i.room)return root.FlowerRoom?.use(i);

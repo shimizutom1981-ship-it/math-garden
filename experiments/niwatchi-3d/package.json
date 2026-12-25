@@ -7,6 +7,9 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "wardrobe": "node scripts/wardrobe.mjs --game",
+    "wardrobe:export": "node scripts/wardrobe.mjs --qa && node scripts/wardrobe-test.mjs --export --gallery",
+    "test:wardrobe": "node scripts/wardrobe.mjs --qa && node scripts/wardrobe-test.mjs && npm run wardrobe && node scripts/wardrobe-game-test.mjs",
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "render": "node scripts/render.mjs",
