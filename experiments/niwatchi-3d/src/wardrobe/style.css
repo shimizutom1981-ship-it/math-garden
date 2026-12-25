@@ -1,0 +1,400 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f6ef;
+  font:
+    15px/1.5 system-ui,
+    'Yu Gothic',
+    sans-serif;
+  color: #21483d;
+}
+main {
+  max-width: 1120px;
+  margin: auto;
+  padding: 21px 26px;
+}
+header,
+.logo,
+.line,
+.filter,
+.poses,
+#angleBar,
+.size label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header,
+.line {
+  justify-content: space-between;
+}
+header {
+  margin-bottom: 19px;
+}
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.3;
+}
+h1 {
+  font-size: clamp(21px, 3vw, 27px);
+}
+h2 {
+  font-size: 18px;
+}
+small,
+footer {
+  font-size: 13px;
+  color: #5e796a;
+}
+small {
+  font-weight: 650;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+}
+.left,
+.right {
+  min-width: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #fffefa;
+  border: 1px solid #e4e4d7;
+  box-shadow: 0 8px 32px #4a503708;
+}
+.left {
+  display: flex;
+  flex-direction: column;
+}
+.right {
+  padding: 18px 21px;
+}
+button,
+input,
+select {
+  font: inherit;
+  font-size: 14px;
+  min-width: 0;
+  color: #264e42;
+}
+button,
+select,
+input[type='search'] {
+  padding: 8px 15px;
+  border: 1px solid #d6e3d7;
+  background: #fff;
+  min-height: 40px;
+  border-radius: 24px;
+}
+button,
+select {
+  cursor: pointer;
+  font-weight: 650;
+}
+button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+button:enabled:hover {
+  border-color: #5b9c78;
+}
+button:focus-visible {
+  outline: 3px solid #ecad4a;
+}
+#photo,
+.poses [aria-pressed='true'] {
+  color: white;
+  border-color: #21624c;
+  background: #21624c;
+}
+#random {
+  background: #eaf3e1;
+  border-color: transparent;
+}
+.stage {
+  background: radial-gradient(ellipse at 50% 47%, #fffef5 10%, #fcf2d9 64%, #e3ecda);
+  position: relative;
+  flex: 1;
+  min-height: 425px;
+}
+canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% - 45px);
+  touch-action: pan-y;
+  cursor: grab;
+}
+canvas:active {
+  cursor: grabbing;
+}
+#notice {
+  position: absolute;
+  top: 43%;
+  left: 10%;
+  width: 80%;
+  text-align: center;
+  background: #fffc;
+  border-radius: 20px;
+  padding: 12px;
+}
+#angleBar {
+  position: absolute;
+  bottom: 9px;
+  left: 5%;
+  width: 90%;
+}
+input[type='range'] {
+  accent-color: #28644e;
+  flex: 1;
+  height: 26px;
+}
+output {
+  min-width: 43px;
+  font-size: 13px;
+  text-align: right;
+}
+#zoom,
+#reset {
+  border: none;
+  background: #fff9;
+  min-height: 34px;
+  padding: 6px 13px;
+}
+#zoom {
+  position: absolute;
+  right: 13px;
+  top: 12px;
+}
+.poses {
+  padding: 15px 18px 0;
+  gap: 6px;
+}
+.poses button {
+  flex: 1;
+  padding: 7px 1px;
+}
+.outfit {
+  padding: 12px 19px 17px;
+}
+#clear,
+#toggle {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  padding: 0 3px;
+  min-height: 32px;
+}
+#worn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 56px;
+  overflow-x: auto;
+}
+#worn button {
+  width: 54px;
+  flex-shrink: 0;
+  padding: 1px;
+  border-radius: 15px;
+  background: #f6f5ed;
+}
+#worn svg {
+  width: 48px;
+  height: 48px;
+  display: block;
+}
+.filter {
+  margin: 13px 0;
+}
+.filter > * {
+  flex: 1;
+  width: 50%;
+  padding: 7px 12px;
+}
+#shelf {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#shelf button {
+  border-radius: 17px;
+  background: #faf8f1;
+  border: 2px solid transparent;
+  position: relative;
+  padding: 5px 1px;
+  line-height: 1.25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  height: 102px;
+}
+#shelf button svg {
+  width: 85%;
+  height: 64px;
+  flex-shrink: 1;
+}
+#shelf button[aria-pressed='true'],
+#shelf button:hover,
+#worn button[aria-pressed='true'] {
+  background: #edf6e7;
+  border-color: #39815f;
+}
+#shelf button[aria-pressed='true']:after {
+  content: '✓';
+  font-size: 13px;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border-radius: 100%;
+  color: white;
+  background: #297252;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+}
+#shelf p {
+  grid-column: 1/-1;
+}
+.pager {
+  justify-content: center;
+  margin: 10px 0;
+  gap: 20px;
+}
+.pager button {
+  font-size: 19px;
+  padding: 0 16px;
+  min-height: 34px;
+}
+#page {
+  font-size: 13px;
+  min-width: 65px;
+  text-align: center;
+}
+.size {
+  background: #f2f5ed;
+  border-radius: 17px;
+  padding: 6px 15px 9px;
+}
+.size label {
+  font-size: 13px;
+}
+footer {
+  text-align: center;
+  margin: 14px 0;
+}
+@media (max-width: 760px) {
+  main {
+    padding: 9px 10px;
+  }
+  .logo svg {
+    width: 35px;
+  }
+  .logo {
+    gap: 6px;
+  }
+  header {
+    margin-bottom: 10px;
+  }
+  small {
+    font-size: 11px;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  button {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .columns {
+    display: block;
+  }
+  .stage {
+    min-height: 0;
+    height: clamp(260px, 40svh, 410px);
+    flex: none;
+  }
+  .poses {
+    padding: 8px 10px 0;
+  }
+  .outfit {
+    padding: 3px 12px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .outfit h2 {
+    display: none;
+  }
+  #clear {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  #worn {
+    min-height: 40px;
+  }
+  #worn button {
+    width: 40px;
+    border-radius: 11px;
+  }
+  #worn svg {
+    height: 36px;
+    width: 36px;
+  }
+  .right {
+    margin-top: 10px;
+    padding: 10px 12px;
+  }
+  .filter {
+    margin: 8px 0;
+  }
+  #shelf button {
+    font-size: 12px;
+    height: 88px;
+  }
+  #shelf button svg {
+    height: 53px;
+  }
+  #shelf {
+    gap: 5px;
+  }
+  #zoom {
+    right: 6px;
+    top: 6px;
+    font-size: 12px;
+  }
+  #angleBar {
+    bottom: 5px;
+  }
+}
+
+.compact,
+.compact main,
+.compact .columns,
+.compact .left,
+.compact .stage,
+.compact canvas {
+  display: block;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+.compact :is(header, footer, .poses, .outfit, .right, #zoom, #angleBar) {
+  display: none;
+}

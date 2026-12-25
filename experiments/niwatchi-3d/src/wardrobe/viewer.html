@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>にわっちの試着室｜かずのにわ</title>
+<style>@@style@@</style>
+<main>
+<header>
+<div class="logo"><svg viewBox="0 0 52 52" width="48" aria-hidden="true"><rect width="52" height="52" rx="17" fill="#23604f"/><path d="M25 40Q28 26 15 20" stroke="#eff2c4" stroke-width="3" fill="none"/><path d="M25 29Q8 31 8 15Q26 12 25 29" fill="#c8db82"/><path d="M26 26Q25 9 43 9Q44 26 26 26" fill="#f0eca1"/><circle cx="37" cy="36" r="5" fill="#ffa97a"/></svg>
+<div><small>かずのにわ　 /　Lv.5</small><h1>にわっちの試着室</h1></div></div>
+<button id="photo">写真を保存</button>
+</header>
+<div class="columns">
+<section class="left">
+<div class="stage">
+<canvas id="stage" aria-label="にわっちの3Dモデル。左右にドラッグすると回転します"></canvas>
+<div id="notice" role="status">試着の準備中…</div>
+<button id="zoom" type="button">拡大</button>
+<div id="angleBar"><button id="reset">正面</button><input aria-label="向き" id="yaw" type="range" min="-180" max="180" value="0"><output id="degrees" for="yaw">0°</output></div>
+</div>
+<div class="poses" id="poses"><button data-pose="Idle">いつもの</button><button data-pose="Tilt">首かしげ</button><button data-pose="Wave">手ふり</button><button data-pose="Bravo">ばんざい</button></div>
+<div class="outfit"><div class="line"><h2>いまのコーデ</h2><button id="clear">全部はずす</button></div><div id="worn"></div></div>
+</section>
+<section class="right">
+<div class="line"><h2>アイテム <small id="total"></small></h2><button id="random">おまかせ</button></div>
+<div class="filter"><select id="slot" aria-label="種類"></select><input type="search" placeholder="名前で探す" aria-label="名前で探す" id="search"></div>
+<div id="shelf"></div>
+<div class="line pager"><button id="prev" aria-label="前のページ">←</button><span id="page"></span><button id="next" aria-label="次のページ">→</button></div>
+<div class="size">
+<div class="line"><strong id="name" aria-live="polite"></strong><button id="toggle">はずす</button></div>
+<label>高さ<input aria-label="装着する高さ" id="lift" type="range" min="-20" max="20" value="0"><output id="offset" for="lift">0</output></label>
+</div></section></div>
+<footer>左右にドラッグして、横や後ろも見てみよう。<br>試着専用です。ゲームの持ち物やコインは変わりません。</footer>
+</main>
+<script>@@game@@</script>
+<script type="application/octet-stream" id="glb">@@model@@</script>
+<script>@@code@@</script>
+<!-- @@license@@ -->
+</html>
