@@ -192,17 +192,96 @@
     },left);
   }
   // A touch keypad keeps the prompt in view. Always accept hardware-keyboard input too.
+  // The two visible fraction fields share the existing one-string draft.
   function entryPad(q,t){
     const {symbols,unit,placeholder}=GardenAnswers.pad(q,t);
     const initial=q.input==='letters'&&/^[A-Z]/.test(t.answer)?t.answer[0]:'';
-    const keys=[...symbols].map(s=>button('key',esc(s===initial.toLowerCase()?initial:s),'path-key','data-key="'+esc(s)+'"')).join('');
+    const split=q.input==='number'&&symbols.includes('/');
+    const keys=[...symbols].map(s=>button('key',esc(s===initial.toLowerCase()?initial:s),'path-key','data-key="'+esc(s)+'"'+
+      (split&&s==='/'?' aria-label="分母へ"':''))).join('');
     const erase=button('key','⌫','path-key erase','data-key="back" aria-label="ひとつ けす"');
     const model=GardenAnswers.model(q)?'<div class="unit-copy">お手本を見て うつそう　<b lang="en">'+esc(t.answer)+'</b></div>':'';
-    return model+'<div class="path-try"><input id="path-answer" inputmode="none" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="24" aria-label="こたえ" placeholder="'+
-      placeholder+'">'+(unit?'<strong>'+esc(unit)+'</strong>':'')+button('check','決定')+'</div>'+
+    const field=(id,name,hint)=>'<input id="'+id+'" inputmode="none" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="'+(split?12:24)+'" aria-label="'+name+'" placeholder="'+hint+'">';
+    const fields=split?field('path-answer','分子','分子')+'<span aria-hidden="true">/</span>'+field('path-bottom','分母','分母'):field('path-answer','こたえ',placeholder);
+    return model+'<div class="path-try'+(split?' path-fraction':'')+'">'+fields+
+      (unit?'<strong>'+esc(unit)+'</strong>':'')+button('check','決定')+'</div>'+
+      (split?'<div class="path-note" role="status"></div>':'')+
       '<div class="path-pad'+(q.input==='time'?' pad-time':'')+(symbols.length%4===3?' pad-last':'')+'" aria-label="こたえのキー">'+keys+erase+'</div>';
   }
-
+  function bindEntry(box,q){
+    const top=box.querySelector('#path-answer');
+    if(!top)return;
+    const bottom=box.querySelector('#path-bottom'),check=box.querySelector('[data-month$="check"]');
+    const dot=box.querySelector('[data-key="."]');
+    const draft=String(q.draft||'');
+    let active=top;
+    function select(input){
+      active=input;
+      if(bottom)for(const el of [top,bottom])el.classList.toggle('path-active',el===input);
+    }
+    function update(write){
+      const value=entryValue(box);
+      check.disabled=GardenAnswers.unfinished(q,value)||!!dot&&!value;
+      if(bottom){
+        const zero=/^0+$/.test(bottom.value);
+        bottom.setAttribute('aria-invalid',String(zero));
+        box.querySelector('.path-note').textContent=zero?'分母には 0 以外の数を入れよう。':'';
+      }
+      if(dot)dot.disabled=value.includes('.');
+      if(write){
+        q.draft=bottom&&!bottom.value&&active===top?top.value:value;
+        save();
+      }
+    }
+    if(bottom){
+      const [n,d]=draft.split('/');
+      top.value=n;
+      bottom.value=d||'';
+      select(d===undefined?top:bottom);
+    }else top.value=draft;
+    for(const input of [top,bottom].filter(Boolean)){
+      input.addEventListener('focus',()=>select(input));
+      input.addEventListener('input',()=>{
+        if(q.input==='number'){
+          const raw=input.value.normalize('NFKC');
+          if(bottom){
+            const parts=raw.split('/');
+            input.value=parts[0].replace(input===top?/[^0-9.]/g:/\D/g,'');
+            if(input===top&&parts.length>1){
+              bottom.value=parts.slice(1).join('').replace(/\D/g,'').slice(0,12);
+              bottom.focus({preventScroll:true});
+            }
+          }else if(dot){
+            const [whole,...decimals]=raw.split('.');
+            input.value=decimals.length?whole+'.'+decimals.join(''):whole;
+          }
+        }
+        update(true);
+      });
+      input.addEventListener('keydown',e=>{
+        if(e.isComposing)return;
+        if(bottom&&input===top&&(e.key==='/'||e.key==='Enter'&&!input.value.includes('.'))){
+          e.preventDefault();bottom.focus({preventScroll:true});update(true);
+        }else if(e.key==='Enter'){e.preventDefault();check.click()}
+      });
+    }
+    box.querySelector('.path-pad').addEventListener('click',e=>{
+      const key=e.target.closest('[data-key]');
+      if(!key||key.disabled)return;
+      const k=key.dataset.key;
+      if(bottom&&k==='/'){select(bottom);update(true);return}
+      if(bottom&&active===bottom&&k==='back'&&!bottom.value){select(top);update(true);return}
+      active.value=(k==='back'?active.value.slice(0,-1):active.value+(active.value?k:key.textContent)).slice(0,active.maxLength);
+      active.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    update(false);
+  }
+  function entryValue(box){
+    const a=box.querySelector('#path-answer').value.trim(),b=box.querySelector('#path-bottom');
+    // A hardware keyboard may supply an equivalent decimal in one field.
+    if(!b||a.includes('/')||(!b.value&&a.includes('.')))return a;
+    return a+'/'+b.value.trim();
+  }
   const R=GardenReview;
   function miniLesson(q,t){
     const item=R.probe(q,t),p=q.probe;
@@ -303,6 +382,7 @@
       feedback=GardenAnswers.label(feedback);
       if(!spoken)spoken=right?N.explanation(id,t,t.why||help.explain):
         q.help?N.clue(id,t,help,q):N.question(id,t);
+      if(q.help&&!right&&G.acrossZero(id,t))actions+=button('gc-open','▶ 0をこえて くり下げる','gc-open','data-topic="diff1000"');
       if(q.review&&!q.help)intro='review';
       if(t.touch&&intro==='hint')intro=null;
       if(t.voice&&voiceOn()&&(q.help||right))actions+=button('model','英語をきく','mb-soft');
@@ -312,8 +392,7 @@
     openPage(html);
     if(c.phase==='ask'){
       if(!document.hidden)timer.start(c.q);
-      const input=currentRoot.querySelector('#path-answer');
-      if(input)input.value=c.q.draft||'';
+      bindEntry(currentRoot,c.q);
       guardRetry(c.q);
     }
     if(c.phase!=='right')speakStep(intro);
@@ -482,17 +561,6 @@
     else if(result.milestone)S.reaction('bouquet');
     else S.reaction(v%3===0?'bloom':'finish',N.grade(q.id));
   }
-  app.addEventListener('keydown',e=>{
-    if(e.target.id==='path-answer'&&e.key==='Enter'&&!e.isComposing){
-      e.preventDefault();currentRoot?.querySelector('[data-month="check"],[data-month="gro-check"]')?.click();
-    }
-  });
-  app.addEventListener('input',e=>{
-    if(e.target.id==='path-answer'&&view==='month'&&owner===person()&&currentRoot?.contains(e.target)){
-      const q=e.target.closest('.gro-trip')?book()?.trip?.q:book()?.current?.q;
-      if(q?.input){q.draft=e.target.value.slice(0,24);save()}
-    }
-  });
   app.addEventListener('click',e=>{
     const more=e.target.closest?.('.week-more');
     if(more&&view==='parent'&&app.contains(more)){
@@ -532,7 +600,7 @@
     if(a==='gc-open'){
       const fromGarden=!!el.closest('.gro-garden');
       gardenPage=fromGarden?{root:currentRoot,opener:el,top:window.scrollY}:null;
-      return classroom.enter(el.dataset.topic,fromGarden);
+      return classroom.enter(el.dataset.topic,fromGarden,!fromGarden&&book()?.current?.phase==='ask');
     }
     if(a.startsWith('gc-'))return classroom.click(el);
     if(a==='home')return home();
@@ -564,12 +632,6 @@
       return;
     }
     if(a==='count')return tapObject(b,el);
-    if(a==='key'&&c.phase==='ask'&&c.q.input&&!c.q.help){
-      const input=currentRoot.querySelector('#path-answer');
-      input.value=(el.dataset.key==='back'?input.value.slice(0,-1):input.value+(input.value?el.dataset.key:el.textContent)).slice(0,24);
-      input.dispatchEvent(new Event('input',{bubbles:true}));
-      return;
-    }
     if(a.startsWith('mini-')&&c.phase==='ask'&&c.q.probe){
       const q=c.q,t=M.question(b),p=q.probe;
       if(a==='mini-open'&&!p.done)p.open=true;
@@ -586,7 +648,7 @@
     if(a==='next'&&c.phase!=='ask'){M.next(b);save();return showLesson()}
     if(!['answer','check'].includes(a)||c.phase!=='ask')return;
     const task=M.question(b),date=todayKey();
-    const value=a==='check'?currentRoot.querySelector('#path-answer').value.trim():Number(el.dataset.i);
+    const value=a==='check'?entryValue(currentRoot):Number(el.dataset.i);
     if(value==='')return currentRoot.querySelector('#path-answer').focus();
     const ms=timer.read(c.q);
     const snapshot=JSON.stringify(person()),progress=M.progress(b);
@@ -709,7 +771,7 @@
   const priorWelcome=showWelcome;
   showWelcome=function(){studio.stop();return priorWelcome()};
   const pace=GardenPaceUI({openPage,button,title,back,begin,validBook,voiceOn,clock,counting,answerGrid,guardRetry,ico,timer});
-  const growth=GardenGrowthUI({openPage,button,title,back,validBook,voiceOn,clock,counting,tapObject,entryPad,ico,names});
+  const growth=GardenGrowthUI({openPage,button,title,back,validBook,voiceOn,clock,counting,tapObject,entryPad,bindEntry,entryValue,ico,names});
   document.querySelector('#parent').onclick=parents;
   if(view==='home')home();
 })();

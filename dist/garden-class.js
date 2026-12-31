@@ -119,6 +119,36 @@
       ],[[0,0,'32'],[3,0,'30 ＋ ？ ＝ 32','rod'],[3,2,'30 ＋ 2 ＝ '+mark('32'),'ones']],
       '10の たばが 3つと、ばらが 2こ。32が できたよ！')};
   }
+  // Exchange a hundred for ten rods, then one rod for ten units.
+  function acrossZero(){
+    function board(h,t,u,eq,swap){
+      const columns=['百','十','一'].map((name,i)=>rect(120*i+2,1,116,178,['#e4edf9','#dff4e8','#fff0cf'][i])+
+        label(60+120*i,25,name,'#244e40',20)+label(60+120*i,168,[h,t,u][i])).join('');
+      const plates=repeat(h,i=>rect(14+i%2*49,33+Math.floor(i/2)*36,43,31,'#4877bd',4));
+      const rods=repeat(t,i=>{
+        const stick=rect(132+i%5*20,34+Math.floor(i/5)*52,14,46,'#198263',3);
+        return swap==='hundred'?moving(stick,-120,0,45*i):stick;
+      });
+      const units=repeat(u,i=>{
+        const cube=rect(251+i%5*20,47+Math.floor(i/5)*30,16,16,'#df8015',3);
+        return swap==='ten'&&i>=u-10?moving(cube,-120,0,45*(i-u+10)):cube;
+      });
+      return svg(columns+plates+rods+units,'百が'+h+'こ、十が'+t+'こ、一が'+u+'こ')+line(eq);
+    }
+    const work=[
+      ['603 − 208。百を1こくずすと、十は何こ？','10こ','1こ','100は10がいくつかな？'],
+      ['十を1こくずすと、一は何こ？','13こ','10こ','もとの3こに10こをたそう。'],
+      ['一の位は13 − 8。十は9こ、百は5こから2こ引くよ。答えは？','395','405','百は3こ。十を1こくずしたことも思い出そう。']
+    ].map(([prompt,answer,other,tip])=>({prompt,answer,choices:[answer,other],tip}));
+    const practice=[[6,0,3,'603 − 208'],[5,10,3,'500 ＋ 100 ＋ 3','hundred'],
+      [5,9,13,'500 ＋ 90 ＋ 13','ten'],[3,9,5,'603 − 208 ＝ '+mark('395')]];
+    return {frames:[
+      frame(board(4,0,4,'404 − 186'),'4から6は引けないね。十の位も0。百の位からくずそう。'),
+      frame(board(3,10,4,'404 ＝ 300 ＋ 100 ＋ 4','hundred'),'百を1こ、十のたば10こにかえたよ。ぜんぶで404のまま。'),
+      frame(board(3,9,14,'404 ＝ 300 ＋ 90 ＋ 14','ten'),'十のたばを1こくずそう。十は9こ、一は4と10で14こだよ。'),
+      frame(board(2,1,8,'404 − 186 ＝ '+mark('218')),'一は14−6で8。十は9−8で1。百は3−1で2。答えは218だね。')],
+      exercise:{...move(work[0].prompt,work.length,'えらぶ',n=>board(...practice[n]),'百から十へ、十から一へ。395になったね！'),work}};
+  }
   function columns(id){
     if(id==='tens')return {frames:[
       frame(blocks(5,2,'52 − 18'),'52から 18を 引くよ。ばらは 2こ。8こを 取るには たりないね。'),
@@ -285,6 +315,7 @@
   }
   root.GardenClass={teachers,frame,move,choose,svg,label,rect,repeat,moving,line,mark,apple,
     buildMath(id){
+      if(id==='diff1000')return acrossZero();
       if(id==='tenPlace'||id==='tenSkip')return placeValue(id);
       if(['sum100','diff100','tens'].includes(id))return columns(id);
       if(id==='more')return compare();

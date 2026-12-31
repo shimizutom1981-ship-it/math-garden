@@ -39,6 +39,7 @@
 .ink-sheet .ink-check{margin-top:8px}
 .ink-sheet .ink-check button{font-size:16px;padding:7px 10px}
 .ink-sheet .ink-credit{font-size:12px}
+.ink-values{display:flex;justify-content:center;gap:1em;font-weight:750;font-variant-numeric:tabular-nums}
 .ink-question{background:#fffdf6;border-radius:18px;border:1px solid #dddaca;padding:9px}
 .ink-question .mb-visual{margin:0 auto;font-size:19px}
 .ink-question .mb-visual svg{max-width:195px;max-height:128px}
