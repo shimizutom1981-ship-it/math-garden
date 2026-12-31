@@ -65,7 +65,7 @@
         '<div class="gc-do">'+btn('move',esc(x.action),'mb-main')+
           '<span aria-label="すすみぐあい">'+hits+' / '+x.steps+'</span></div>':
         '<div class="gc-choices">'+x.choices.map((v,i)=>btn('pick',esc(v),'mb-choice','data-idx="'+i+'" '+(room.tried.includes(i)?'disabled':''))).join('')+'</div>':
-        '<div class="gc-done">'+btn('exit',fromGarden?'まなびの にわへ':'おてほんに もどる','mb-main')+'</div>':'';
+        '<div class="gc-done">'+btn('exit',fromGarden?'まなびの にわへ':room.fromQuestion?'もんだいに もどる':'おてほんに もどる','mb-main')+'</div>':'';
       const progress=[0,1,2,3].map(i=>`<i class="${i<=at?'lit':''}"></i>`).join('');
       stage.innerHTML=`<div class="gc-progress"><span>${label}</span>${progress}${audio}</div>
         <div class="gc-cast">${actor}<div class="gc-bubble ${done?'won':''}" role="status">${done?'✓ ':''}${esc(caption)}</div></div>
@@ -80,7 +80,7 @@
       if(announce&&(!x.draw||x.work||!trial||hits===0||done||miss))read();
       schedule();
     }
-    function enter(id,fromGarden){
+    function enter(id,fromGarden,fromQuestion=false){
       const course=C.build(id);if(!course)return;
       cancel();
       const {k}=M.byId[id],f=FRIENDS[C.teachers[k]];
@@ -92,9 +92,9 @@
       for(const list of lists)for(let n=list.length-1;n>0;n--){
         const i=Math.floor(Math.random()*(n+1));[list[i],list[n]]=[list[n],list[i]];
       }
-      openPage(`<article class="mb-lesson gc-room"><div class="gc-header">${btn('exit',fromGarden?'← にわへ':'← おてほん')}${title(esc(T[id].title))}</div>
+      openPage(`<article class="mb-lesson gc-room"><div class="gc-header">${btn('exit',fromGarden?'← にわへ':fromQuestion?'← もんだい':'← おてほん')}${title(esc(T[id].title))}</div>
         <div class="gc-scene"></div></article>`);
-      room={id,course,at:0,hits:0,tried:[],actor,box:app.querySelector('.gc-room'),play:!reduced(),fromGarden};
+      room={id,course,at:0,hits:0,tried:[],actor,box:app.querySelector('.gc-room'),play:!reduced(),fromGarden,fromQuestion};
       draw();
     }
     function click(el){

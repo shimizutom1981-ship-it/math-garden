@@ -99,6 +99,9 @@
     return `<g transform="scale(${1000/109})" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <g stroke="${check?'#e56029':'#d3ddd9'}" stroke-width="${check?3.2:5}">${base}</g>${step}</g>`;
   }
+  // Column boundaries and decimal points stay under the ink on every redraw.
+  const decimalGrid=()=>'<g aria-hidden="true"><path d="M50 200H950M50 440H950M50 680H950M50 920H950M350 200V920M650 200V920" stroke="#adcaca" stroke-width="5" fill="none"/>'+
+    ['一の位','0.1の位','0.01の位'].map((s,i)=>'<text x="'+(200+300*i)+'" y="140" text-anchor="middle" fill="#326461" font-size="57">'+s+'</text><circle cx="350" cy="'+(390+i*240)+'" r="18" fill="#b94a31"/>').join('')+'</g>';
   const grid=(step=100)=>`<defs><pattern id="paper-rules" width="${step}" height="${step}" patternUnits="userSpaceOnUse">
     <path d="M0 ${step}V0H${step}" fill="none" stroke="#add0d7" stroke-width="4"/></pattern></defs>
     <rect width="1000" height="1000" fill="url(#paper-rules)"/>`;
@@ -180,14 +183,16 @@
 
     function board(){
       const {key,lines}=page,blank=type==='free'||memo;
+      const t=memo&&root.LearningPath.question(person().learningPath);
+      const decimal=memo&&lesson.q.id==='decimal'&&!t.applied;
       const name=write?'もじを かく':memo?'けいさんようし':I.math[key][0];
       const guide=write?`${B('hide','おてほんを かくす','soft')}<div class="ink-steps">
         ${B('prev-stroke','‹','soft','','aria-label="まえの かく"')}<b aria-live="polite"></b>
         ${B('next-stroke','›','soft','','aria-label="つぎの かく"')}</div>`:'';
       let prompt='';
       if(memo){
-        const t=root.LearningPath.question(person().learningPath);
-        prompt='<div class="ink-question"><b>'+t.text+'</b><div class="mb-visual">'+t.art+'</div></div>';
+        const picture=decimal?'<div class="ink-values">'+t.choices.map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>':t.art;
+        prompt='<div class="ink-question"><b>'+t.text+'</b><div class="mb-visual">'+picture+'</div></div>';
       }else if(write){
         const ex=examples[key];
         prompt='<div class="ink-word"><b>'+key+'</b>　'+(ex?esc(ex.word)+'（'+esc(ex.reading)+'）':I.tabs[group])+'</div>';
@@ -205,7 +210,7 @@
         <div class="ink-controls">${guide}</div>
         <div class="ink-tools">${tools}</div>
         <div class="ink-frame"><svg viewBox="0 0 1000 1000" class="ink-paper" role="img" aria-label="ゆびや ペンで かく ところ">
-          ${write?cross:grid()}<g class="ink-base">${task?.base||''}</g><g class="ink-guide"></g>
+          ${write?cross:decimal?decimalGrid():grid()}<g class="ink-base">${task?.base||''}</g><g class="ink-guide"></g>
           <g class="ink-dry"></g><g class="ink-current"></g><g class="ink-answer"></g>
         </svg></div>
         <div class="ink-tray">${inks}${B('undo','↶ もどす')}${B('clear','ぜんぶけす')}</div>

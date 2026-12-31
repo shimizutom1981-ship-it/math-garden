@@ -442,6 +442,12 @@ global6 世界の国が集まり平和のために話し合う国際連合。短
     const art=unit<=24?'<div class="tutor-bars" aria-hidden="true">'+bar(left)+bar(right)+'</div>':'';
     return {rule,art};
   }
+  function acrossZero(id,t){
+    if(id!=='diff1000'||t.applied)return false;
+    const [x,y]=numbers(t);
+    return x%100<10&&x%10<y%10;
+  }
+  G.acrossZero=acrossZero;
   function midway(id,t){
     const a=t.answer,[x,y,z,w]=numbers(t);
     if(t.form)return t.step;
@@ -471,6 +477,7 @@ global6 世界の国が集まり平和のために話し合う国際連合。短
     if(t.solution)return t.solution+'。'+(t.answer.endsWith('袋')?'あまりを入れず、いっぱいの袋だけを数えよう。':(parseInt(t.answer)-1)+'＋1で全員が乗れるよ。');
     if(t.touch)return 'まだ さわっていない えを さわってね。';
     if(id==='unlike'||id==='subUnlike5')return fractionStep(id,[x,y,z,w]).rule;
+    if(acrossZero(id,t))return '百を1こくずすと十が10こ。そのうち1こをくずすと十は9こ、一は'+(10+x%10)+'こ。まず '+(10+x%10)+'−'+y%10+' をしよう。';
     switch(id){
       case 'carry':return `${x}と ${10-x}で 10。${y}から ${10-x}を とると あと いくつ？`;
       case 'borrow':return `10−${y}＝${10-y}。のこして おいた ${x-10}を たそう。`;

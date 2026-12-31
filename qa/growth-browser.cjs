@@ -145,7 +145,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
           return t.answer.replace(unit,'').trim().toLowerCase();
         });
         for(const ch of expected)await tap('[data-key="'+ch+'"]');
-        assert.equal(await p.inputValue('#path-answer'),expected);
+        const values=await p.locator('.path-try input').evaluateAll(inputs=>inputs.map(i=>i.value));
+        assert.equal(values.join('/'),expected);
         await act('check');
         assert.equal((await state()).current.phase,'right');
       }

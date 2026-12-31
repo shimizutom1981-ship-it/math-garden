@@ -95,6 +95,7 @@ for(const id of all.filter(A.supports)){
     const answer=t.answer.replace(pad.unit,'').trim().toLowerCase();
     for(const ch of answer)assert.ok(pad.symbols.includes(ch),id+' '+answer+' '+pad.symbols);
     assert.ok(A.matches(q,t,t.answer));
+    assert.ok(!A.unfinished(q,t.answer),id+' '+t.answer);
     assert.ok(A.matches(q,t,answer));
     assert.ok(!A.matches(q,t,'?#'));
     assert.ok(!A.matches(q,t,''));
@@ -105,6 +106,7 @@ for(const id of all.filter(A.supports)){
 }
 assert.ok(decks>120);
 for(const id of ['decimal','evenodd5','readingAdvanced0','position4','formula5'])assert.ok(!A.supports(id));
+for(const raw of ['2/','2//6','/6','2/0','2.','2..8'])assert.ok(A.unfinished({input:'number'},raw),raw);
 const num=(answer,value,id='fracMul')=>A.matches({input:'number',id},{answer},value);
 assert.ok(num('2/4','１／２'));
 assert.ok(num('2/4','０．５'));

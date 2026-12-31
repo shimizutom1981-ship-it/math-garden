@@ -370,7 +370,7 @@
     if(c?.phase!=='ask')return false;
     const q=c.q,t=question(b);
     if(q.input&&!q.help){
-      if(typeof i!=='string'||!i.trim())return false;
+      if(typeof i!=='string'||!i.trim()||root.GardenAnswers.unfinished(q,i))return false;
       if(!root.GardenAnswers.matches(q,t,i)){
         root.GardenReview.notice(q,t,i);
         q.help=true;q.tried=true;delete q.draft;return false;

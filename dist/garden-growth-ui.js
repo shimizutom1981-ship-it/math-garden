@@ -3,7 +3,7 @@
    keypad, counting pictures and sound settings. */
 (function(root){
   'use strict';
-  root.GardenGrowthUI=function({openPage,button,title,back,validBook,voiceOn,clock,counting,tapObject,entryPad,ico,names}){
+  root.GardenGrowthUI=function({openPage,button,title,back,validBook,voiceOn,clock,counting,tapObject,entryPad,bindEntry,entryValue,ico,names}){
     const F=root.GardenGrowth,H=root.GardenTrail,M=root.LearningPath,T=root.PathTopics,G=root.GardenTutor;
     const band=g=>g?'小'+g:'入門';
     const act=(a,label,cls='mb-soft',attrs='')=>button('gro-'+a,label,cls,attrs);
@@ -156,8 +156,7 @@
           (exam&&!q.help?act('hint','ヒント'):'')+act('skip','パス'))+'</div></article>'+
         act('discard',exam?'ぼうけんを やりなおす':'もりを おわる','gro-quiet');
       openPage(html);
-      const input=app.querySelector('.gro-trip #path-answer');
-      if(input)input.value=q.draft||'';
+      bindEntry(app.querySelector('.gro-trip'),q);
       shown=clock();
       if(!right&&!q.help)listen(x);
     }
@@ -198,11 +197,6 @@
       }
       const x=b.trip;if(!x)return;
       if(a==='listen'&&x.q)return listen(x);
-      if(a==='key'&&x.phase==='ask'&&x.q.input&&!x.q.help){
-        const input=el.closest('.gro-trip').querySelector('#path-answer');
-        input.value=(el.dataset.key==='back'?input.value.slice(0,-1):input.value+el.dataset.key).slice(0,24);
-        input.dispatchEvent(new Event('input',{bubbles:true}));return;
-      }
       if(a==='hint'&&x.type==='exam'&&x.phase==='ask'){
         x.q.help=true;save();trip(b);return listen(x,'hint');
       }
@@ -230,7 +224,7 @@
           trip(b);GardenSpeech.reaction('adventure');return;
         }
       }else if(a==='answer'||a==='skip'||a==='check'){
-        const value=a==='check'?el.closest('.gro-trip').querySelector('#path-answer').value:a==='skip'?null:Number(el.dataset.i);
+        const value=a==='check'?entryValue(el.closest('.gro-trip')):a==='skip'?null:Number(el.dataset.i);
         if(!H.answer(b,value,clock()-shown>=450))return;
       }else return;
       save();trip(b);

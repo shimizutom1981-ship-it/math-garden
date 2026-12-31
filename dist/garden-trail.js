@@ -52,7 +52,7 @@
     if(x?.phase!=='ask')return false;
     const q=x.q,t=question(x),skip=value===null;
     const entry=q.input&&!q.help;
-    if(!skip&&(entry?typeof value!=='string'||!value.trim():!Number.isInteger(value)||!t.choices[value]))return false;
+    if(!skip&&(entry?typeof value!=='string'||!value.trim()||root.GardenAnswers.unfinished(q,value):!Number.isInteger(value)||!t.choices[value]))return false;
     q.correct=!skip&&(entry?root.GardenAnswers.matches(q,t,value):t.choices[value]===t.answer);
     delete q.draft;
     q.ok=q.correct&&!q.help&&unhurried;

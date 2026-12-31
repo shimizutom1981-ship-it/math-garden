@@ -84,6 +84,13 @@
     if(min>=60||Number(match[1])<1||Number(match[1])>12)return;
     return Number(match[1])*60+min;
   }
+  // Do not score a partial number as a mathematical mistake.
+  function unfinished(q,raw){
+    if(q.input!=='number'||typeof raw!=='string')return false;
+    const s=numberParts(raw.trim())?.digits||norm(raw);
+    if(s.includes('/'))return !/^\d+\/\d+$/.test(s)||/\/0+$/.test(s);
+    return s.includes('.')&&!/^\d+\.\d+$/.test(s);
+  }
   function matches(q,t,raw){
     if(typeof raw!=='string'||!raw.trim()||raw.length>32)return false;
     const value=norm(raw),answer=norm(t.answer);
@@ -126,5 +133,5 @@
   const picture=(id,s)=>id==='jpFirst'&&s.startsWith('<svg ')&&s.endsWith('</svg>');
   const label=s=>s.replace(/<svg [^>]*aria-label="([^"]+)"[^>]*>[\s\S]*?<\/svg>/g,'$1');
   const choice=(id,s)=>picture(id,s)?s:esc(s);
-  root.GardenAnswers={choice,picture,label,supports,mode,prepare,enable,model,record,demonstrated,matches,pad};
+  root.GardenAnswers={choice,picture,label,supports,mode,prepare,enable,model,record,demonstrated,unfinished,matches,pad};
 })(globalThis);
