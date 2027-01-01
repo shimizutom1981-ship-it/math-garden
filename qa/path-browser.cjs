@@ -111,7 +111,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         if(c.phase==='ask'){
           now+=1500;
           const t=LearningPath.question(b);ss.add(c.q.id);
-          if(c.q.input&&!c.q.help){document.querySelector('#path-answer').value=t.answer;tap('check');continue}
+          if(c.q.input&&!c.q.help){const input=document.querySelector('#path-answer');input.value=t.answer;input.dispatchEvent(new Event('input',{bubbles:true}));tap('check');continue}
           document.querySelector('[data-i="'+t.choices.indexOf(t.answer)+'"]').click();
         }else tap('next');
       }
@@ -137,7 +137,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
         if(!c){tap('start');continue}
         if(c.phase!=='ask'){tap('next');continue}
         const t=LearningPath.question(b);
-        if(c.q.input&&!c.q.help){document.querySelector('#path-answer').value=t.answer;tap('check');continue}
+        if(c.q.input&&!c.q.help){const input=document.querySelector('#path-answer');input.value=t.answer;input.dispatchEvent(new Event('input',{bubbles:true}));tap('check');continue}
         document.querySelector('[data-i="'+t.choices.indexOf(t.answer)+'"]').click();
       }
     });

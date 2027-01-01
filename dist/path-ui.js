@@ -192,26 +192,28 @@
     },left);
   }
   // A touch keypad keeps the prompt in view. Always accept hardware-keyboard input too.
-  // The two visible fraction fields share the existing one-string draft.
+  // Split fraction and clock inputs share the existing answer pipeline.
   function entryPad(q,t){
     const {symbols,unit,placeholder}=GardenAnswers.pad(q,t);
     const initial=q.input==='letters'&&/^[A-Z]/.test(t.answer)?t.answer[0]:'';
-    const split=q.input==='number'&&symbols.includes('/');
-    const keys=[...symbols].map(s=>button('key',esc(s===initial.toLowerCase()?initial:s),'path-key','data-key="'+esc(s)+'"'+
-      (split&&s==='/'?' aria-label="分母へ"':''))).join('');
+    const split=q.input==='number'&&symbols.includes('/'),time=q.input==='time';
+    const tiles=time?[...'1234567890','じ',...(q.id==='hour'?['ちょうど','はん']:[])]:[...symbols];
+    const keys=tiles.map(s=>button('key',esc(s===initial.toLowerCase()?initial:s),'path-key'+(time&&s==='ちょうど'?' path-just':''),'data-key="'+esc(s)+'"'+
+      (split&&s==='/'?' aria-label="分母へ"':time&&s==='じ'?' aria-label="分へ"':'') )).join('');
     const erase=button('key','⌫','path-key erase','data-key="back" aria-label="ひとつ けす"');
     const model=GardenAnswers.model(q)?'<div class="unit-copy">お手本を見て うつそう　<b lang="en">'+esc(t.answer)+'</b></div>':'';
     const field=(id,name,hint)=>'<input id="'+id+'" inputmode="none" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="'+(split?12:24)+'" aria-label="'+name+'" placeholder="'+hint+'">';
-    const fields=split?field('path-answer','分子','分子')+'<span aria-hidden="true">/</span>'+field('path-bottom','分母','分母'):field('path-answer','こたえ',placeholder);
-    return model+'<div class="path-try'+(split?' path-fraction':'')+'">'+fields+
+    const fields=split?field('path-answer','分子','分子')+'<span aria-hidden="true">/</span>'+field('path-bottom','分母','分母'):
+      time?field('path-answer','なんじ','')+'<span aria-hidden="true">じ</span>'+field('path-minute','なんぷん','')+'<span aria-hidden="true">ふん</span>':field('path-answer','こたえ',placeholder);
+    return model+'<div class="path-try'+(split?' path-fraction':time?' path-clock':'')+'">'+fields+
       (unit?'<strong>'+esc(unit)+'</strong>':'')+button('check','決定')+'</div>'+
-      (split?'<div class="path-note" role="status"></div>':'')+
+      (split||time?'<div class="path-note" role="status"></div>':'')+
       '<div class="path-pad'+(q.input==='time'?' pad-time':'')+(symbols.length%4===3?' pad-last':'')+'" aria-label="こたえのキー">'+keys+erase+'</div>';
   }
   function bindEntry(box,q){
     const top=box.querySelector('#path-answer');
     if(!top)return;
-    const bottom=box.querySelector('#path-bottom'),check=box.querySelector('[data-month$="check"]');
+    const time=q.input==='time',bottom=box.querySelector(time?'#path-minute':'#path-bottom'),check=box.querySelector('[data-month$="check"]');
     const dot=box.querySelector('[data-key="."]');
     const draft=String(q.draft||'');
     let active=top;
@@ -222,25 +224,44 @@
     function update(write){
       const value=entryValue(box);
       check.disabled=GardenAnswers.unfinished(q,value)||!!dot&&!value;
-      if(bottom){
+      if(time){
+        box.querySelector('.path-note').textContent=check.disabled&&(top.value||bottom.value)?'じ と ふんを たしかめよう。':'';
+      }else if(bottom){
         const zero=/^0+$/.test(bottom.value);
         bottom.setAttribute('aria-invalid',String(zero));
         box.querySelector('.path-note').textContent=zero?'分母には 0 以外の数を入れよう。':'';
       }
       if(dot)dot.disabled=value.includes('.');
       if(write){
-        q.draft=bottom&&!bottom.value&&active===top?top.value:value;
+        q.draft=!time&&bottom&&!bottom.value&&active===top?top.value:value;
+        if(time){q.timeField=active===bottom?'minute':'hour';q.timeDraft=[top.value,bottom.value]}
         save();
       }
     }
-    if(bottom){
+    if(time){
+      const parts=GardenAnswers.timeParts(draft),partial=draft.match(/^(\d*):(\d*)$/);
+      if(Array.isArray(q.timeDraft)&&q.timeDraft.length===2&&q.timeDraft.every(v=>typeof v==='string'))[top.value,bottom.value]=q.timeDraft;
+      else if(partial){top.value=partial[1];bottom.value=partial[2]}
+      else if(parts){top.value=parts.hour;bottom.value=parts.minute}
+      else top.value=draft;
+      select(q.timeField==='minute'||!q.timeField&&partial?.[1]?bottom:top);
+      if(draft)active.focus({preventScroll:true});
+    }else if(bottom){
       const [n,d]=draft.split('/');
       top.value=n;
       bottom.value=d||'';
       select(d===undefined?top:bottom);
     }else top.value=draft;
     for(const input of [top,bottom].filter(Boolean)){
-      input.addEventListener('focus',()=>select(input));
+      input.addEventListener('focus',()=>{
+        select(input);
+        if(time&&(top.value||bottom.value)&&q.timeField!==(input===bottom?'minute':'hour'))update(true);
+      });
+      if(time)input.addEventListener('paste',e=>{
+        const parts=GardenAnswers.timeParts(e.clipboardData?.getData('text')||'');
+        if(!parts)return;
+        e.preventDefault();top.value=parts.hour;bottom.value=parts.minute;update(true);
+      });
       input.addEventListener('input',()=>{
         if(q.input==='number'){
           const raw=input.value.normalize('NFKC');
@@ -260,7 +281,9 @@
       });
       input.addEventListener('keydown',e=>{
         if(e.isComposing)return;
-        if(bottom&&input===top&&(e.key==='/'||e.key==='Enter'&&!input.value.includes('.'))){
+        if(time&&input===top&&(e.key===':'||e.key==='Enter'&&/^\d+$/.test(top.value.normalize('NFKC'))&&!bottom.value)){
+          e.preventDefault();bottom.focus({preventScroll:true});update(true);
+        }else if(!time&&bottom&&input===top&&(e.key==='/'||e.key==='Enter'&&!input.value.includes('.'))){
           e.preventDefault();bottom.focus({preventScroll:true});update(true);
         }else if(e.key==='Enter'){e.preventDefault();check.click()}
       });
@@ -269,6 +292,15 @@
       const key=e.target.closest('[data-key]');
       if(!key||key.disabled)return;
       const k=key.dataset.key;
+      if(time){
+        if(k==='じ'){bottom.focus({preventScroll:true});update(true);return}
+        if(k==='はん'||k==='ちょうど'){
+          bottom.value=k==='はん'?'30':'0';
+          bottom.focus({preventScroll:true});update(true);return;
+        }
+        if(k==='back'&&active===bottom&&!bottom.value){top.focus({preventScroll:true});update(true);return}
+        active.focus({preventScroll:true});
+      }
       if(bottom&&k==='/'){select(bottom);update(true);return}
       if(bottom&&active===bottom&&k==='back'&&!bottom.value){select(top);update(true);return}
       active.value=(k==='back'?active.value.slice(0,-1):active.value+(active.value?k:key.textContent)).slice(0,active.maxLength);
@@ -277,7 +309,13 @@
     update(false);
   }
   function entryValue(box){
-    const a=box.querySelector('#path-answer').value.trim(),b=box.querySelector('#path-bottom');
+    const a=box.querySelector('#path-answer').value.trim(),b=box.querySelector('#path-bottom'),minute=box.querySelector('#path-minute');
+    if(minute){
+      // A pasted or typed complete clock expression is also accepted.
+      const h=a.normalize('NFKC'),m=minute.value.trim();
+      if(!/^\d*$/.test(h)&&!m)return a;
+      return a+':'+m;
+    }
     // A hardware keyboard may supply an equivalent decimal in one field.
     if(!b||a.includes('/')||(!b.value&&a.includes('.')))return a;
     return a+'/'+b.value.trim();
@@ -650,6 +688,7 @@
     const task=M.question(b),date=todayKey();
     const value=a==='check'?entryValue(currentRoot):Number(el.dataset.i);
     if(value==='')return currentRoot.querySelector('#path-answer').focus();
+    if(a==='check'&&GardenAnswers.unfinished(c.q,value))return;
     const ms=timer.read(c.q);
     const snapshot=JSON.stringify(person()),progress=M.progress(b);
     const success=M.answer(b,value,date,ms>=450,ms);
