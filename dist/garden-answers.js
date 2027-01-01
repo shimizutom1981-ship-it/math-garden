@@ -77,16 +77,26 @@
     const [whole,decimal='']=s.split('.');
     return [BigInt(whole+decimal),10n**BigInt(decimal.length)];
   }
-  function time(text){
-    const match=text.match(/^(\d{1,2})(?:じ|時|:)(はん|半|\d{1,2})?(?:分|ふん|ぷん)?$/);
-    if(!match)return;
-    const min=/はん|半/.test(match[2])?30:Number(match[2]||0);
-    if(min>=60||Number(match[1])<1||Number(match[1])>12)return;
-    return Number(match[1])*60+min;
+  // Only complete clock notation can be scored. Whitespace may separate
+  // tokens, but never digits within a number.
+  function timeParts(text){
+    const value=norm(text);
+    const colon=value.match(/^(\d{1,2})\s*:\s*(\d{1,2})$/);
+    const named=value.match(/^(\d{1,2})\s*(?:じ|時)(?:\s*(はん|半)|(\s*\d{1,2})\s*(?:分|ふん|ぷん))?$/);
+    if(!colon&&!named)return;
+    const hour=Number((colon||named)[1]),minute=colon?Number(colon[2]):named[2]?30:Number(named[3]||0);
+    if(hour<1||hour>12||minute>=60)return;
+    return {hour,minute};
   }
-  // Do not score a partial number as a mathematical mistake.
+  function time(text){
+    const parts=timeParts(text);
+    if(parts)return parts.hour*60+parts.minute;
+  }
+  // Input that does not yet form an answer is not a mathematical mistake.
   function unfinished(q,raw){
-    if(q.input!=='number'||typeof raw!=='string')return false;
+    if(typeof raw!=='string')return false;
+    if(q.input==='time')return raw.length>32||!timeParts(raw);
+    if(q.input!=='number')return false;
     const s=numberParts(raw.trim())?.digits||norm(raw);
     if(s.includes('/'))return !/^\d+\/\d+$/.test(s)||/\/0+$/.test(s);
     return s.includes('.')&&!/^\d+\.\d+$/.test(s);
@@ -94,8 +104,8 @@
   function matches(q,t,raw){
     if(typeof raw!=='string'||!raw.trim()||raw.length>32)return false;
     const value=norm(raw),answer=norm(t.answer);
-    if(value===answer)return true;
     if(q.input==='time')return time(answer)!=null&&time(value)===time(answer);
+    if(value===answer)return true;
     if(q.input!=='number')return false;
     const parts=numberParts(t.answer);
     if(!parts)return false;
@@ -133,5 +143,5 @@
   const picture=(id,s)=>id==='jpFirst'&&s.startsWith('<svg ')&&s.endsWith('</svg>');
   const label=s=>s.replace(/<svg [^>]*aria-label="([^"]+)"[^>]*>[\s\S]*?<\/svg>/g,'$1');
   const choice=(id,s)=>picture(id,s)?s:esc(s);
-  root.GardenAnswers={choice,picture,label,supports,mode,prepare,enable,model,record,demonstrated,unfinished,matches,pad};
+  root.GardenAnswers={choice,picture,label,supports,mode,prepare,enable,model,record,demonstrated,timeParts,unfinished,matches,pad};
 })(globalThis);

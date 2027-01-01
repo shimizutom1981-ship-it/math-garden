@@ -144,9 +144,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
           const {unit}=GardenAnswers.pad(b.current.q,t);
           return t.answer.replace(unit,'').trim().toLowerCase();
         });
-        for(const ch of expected)await tap('[data-key="'+ch+'"]');
-        const values=await p.locator('.path-try input').evaluateAll(inputs=>inputs.map(i=>i.value));
-        assert.equal(values.join('/'),expected);
+        if(id==='clock'){
+          const parts=await p.evaluate(a=>GardenAnswers.timeParts(a),expected);
+          for(const ch of String(parts.hour))await tap('[data-key="'+ch+'"]');
+          await tap('[data-key="じ"]');
+          for(const ch of String(parts.minute))await tap('[data-key="'+ch+'"]');
+          assert.equal(await p.inputValue('#path-answer'),String(parts.hour));
+          assert.equal(await p.inputValue('#path-minute'),String(parts.minute));
+        }else{
+          for(const ch of expected)await tap('[data-key="'+ch+'"]');
+          const values=await p.locator('.path-try input').evaluateAll(inputs=>inputs.map(i=>i.value));
+          assert.equal(values.join('/'),expected);
+        }
         await act('check');
         assert.equal((await state()).current.phase,'right');
       }

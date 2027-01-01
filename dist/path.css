@@ -376,8 +376,13 @@ button.gro-quiet{text-decoration:underline;text-underline-offset:4px}
 .path-try{align-items:center}
 .path-note:empty{display:none}
 .path-note{color:#874219;text-align:center;font-weight:700}
-.path-fraction input{width:5.5em;min-height:44px;padding:5px;text-align:center}
-.path-fraction input.path-active{border-color:#136d58;box-shadow:0 0 0 2px #136d58;background:#eefcf2}
+.path-fraction input,.path-clock input{width:5.5em;min-height:44px;padding:5px;text-align:center}
+.path-fraction input.path-active,.path-clock input.path-active{border-color:#136d58;box-shadow:0 0 0 2px #136d58;background:#eefcf2}
+.path-clock{gap:5px}
+.path-clock input{width:4em;flex:1;max-width:5.5em}
+.path-clock span{white-space:nowrap}
+.path-pad.pad-time .path-key.erase{grid-column:span 1}
+.path-pad .path-just{grid-column:span 2;font-size:16px}
 .path-try button:disabled,.path-key:disabled{opacity:.55;box-shadow:none}
 .path-try strong{font-size:18px;white-space:nowrap}
 .path-pad.pad-last .path-key.erase{grid-column:span 1}
